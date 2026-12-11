@@ -1,0 +1,2715 @@
+<!--
+================================================================================
+  MOTO PIT LOG - GARAGE EDITION
+  Created by : マコト
+  Created at : 2026-12-11 17:36
+  Distribution: Free distribution permitted (Credit to マコト appreciated)
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MOTO PIT LOG">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="author" content="マコト">
+  <meta name="copyright" content="Copyright (c) 2026 マコト. Free to distribute (Non-commercial / Attribution requested).">
+  <title>MOTO PIT LOG - バイク整備・消耗品・燃費管理</title>
+  <style>
+    :root {
+      --bg-primary: #0f1115;
+      --bg-card: #181b21;
+      --bg-input: #22262f;
+      --border-color: #2e3440;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent: #84cc16;
+      --accent-hover: #65a30d;
+      --accent-dim: rgba(132, 204, 22, 0.15);
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      line-height: 1.5;
+      padding-bottom: calc(76px + var(--safe-bottom));
+    }
+
+    /* Header */
+    header {
+      background-color: #14171c;
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-inner {
+      max-width: 800px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .brand-badge {
+      font-size: 0.65rem;
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid rgba(132, 204, 22, 0.35);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .created-date {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .icon-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Card */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-btn-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+
+    /* Bike Photo Banner */
+    .bike-photo-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 280px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #12151a;
+      border: 1px solid var(--border-color);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bike-photo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .bike-photo-img.has-photo {
+      display: block;
+      cursor: zoom-in;
+    }
+
+    .bike-photo-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+    }
+
+    .bike-photo-placeholder.hidden {
+      display: none;
+    }
+
+    .bike-photo-actions {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      display: flex;
+      gap: 6px;
+      z-index: 5;
+    }
+
+    .photo-overlay-btn {
+      background: rgba(15, 17, 21, 0.82);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text-primary);
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .photo-overlay-btn:active {
+      transform: scale(0.96);
+    }
+
+    .photo-overlay-btn.danger {
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    /* Bike Status & Odometer */
+    .bike-name-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .bike-name {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .odo-box {
+      background: #12151a;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .odo-label {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .undo-odo-btn {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--warning);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .undo-odo-btn:active {
+      transform: scale(0.97);
+    }
+
+    .odo-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .odo-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--accent);
+      font-size: 1.5rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      padding: 8px 12px;
+      border-radius: 8px;
+      text-align: right;
+    }
+
+    .odo-unit {
+      font-weight: 700;
+      color: var(--text-secondary);
+      font-size: 1rem;
+    }
+
+    .quick-odo-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .quick-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      min-height: 44px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .quick-btn:active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .quick-btn.primary {
+      background: var(--accent);
+      color: #0f1115;
+      border-color: var(--accent);
+    }
+
+    /* Spec Accordion */
+    .spec-toggle {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .spec-panel {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      background: #12151a;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+    }
+
+    .spec-panel.open {
+      display: block;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .spec-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .spec-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .spec-item label {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .spec-item span {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* Desktop Tabs */
+    .desktop-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      min-height: 46px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    @media (max-width: 640px) {
+      .desktop-tabs {
+        display: none;
+      }
+    }
+
+    /* Bottom Navigation (Mobile) */
+    .bottom-nav {
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: #14171c;
+        border-top: 1px solid var(--border-color);
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        padding-bottom: var(--safe-bottom);
+        z-index: 60;
+      }
+
+      .bottom-nav-btn {
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        min-height: 58px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .bottom-nav-btn.active {
+        color: var(--accent);
+      }
+
+      .bottom-nav-icon {
+        font-size: 1.2rem;
+      }
+    }
+
+    /* Buttons */
+    .btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f1115;
+    }
+
+    .btn-primary:active {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-input);
+      border-color: var(--border-color);
+      color: var(--text-primary);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: var(--danger);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 0 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    /* Consumables Summary & List */
+    .cons-summary-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .summary-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #12151a;
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+
+    .summary-pill.due {
+      border-color: rgba(239, 68, 68, 0.5);
+      color: var(--danger);
+    }
+
+    .summary-pill.warn {
+      border-color: rgba(245, 158, 11, 0.5);
+      color: var(--warning);
+    }
+
+    .consumable-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .consumable-item {
+      background: #12151a;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .consumable-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .consumable-name {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .consumable-meta {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .consumable-elapsed {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      background: rgba(148, 163, 184, 0.12);
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .status-ok {
+      background: rgba(132, 204, 22, 0.15);
+      color: var(--accent);
+    }
+
+    .status-warn {
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--warning);
+    }
+
+    .status-due {
+      background: rgba(239, 68, 68, 0.18);
+      color: var(--danger);
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .consumable-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .action-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Preset Picker List */
+    .preset-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 55vh;
+      overflow-y: auto;
+      margin-bottom: 12px;
+    }
+
+    .preset-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #12151a;
+      border: 1px solid var(--border-color);
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .preset-row.registered {
+      opacity: 0.65;
+      border-style: dashed;
+    }
+
+    .preset-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .preset-info {
+      flex: 1;
+    }
+
+    .preset-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .preset-sub {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    /* Filter & Search */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-bar input, .filter-bar select {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    /* Summary Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: #12151a;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Monthly Cost Summary */
+    .monthly-box {
+      background: #12151a;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .monthly-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .monthly-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+
+    .monthly-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      padding: 6px 8px;
+      background: var(--bg-card);
+      border-radius: 8px;
+      border: 1px solid rgba(46, 52, 64, 0.7);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .monthly-month {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .monthly-breakdown {
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+    }
+
+    .monthly-total {
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    /* Log Cards */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .log-item {
+      background: #12151a;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .log-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .log-date-cat {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+
+    .cat-tag {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .log-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .log-cost {
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .log-note {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      white-space: pre-wrap;
+    }
+
+    .log-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-color);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    /* Form Controls */
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      font-size: 16px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .checkbox-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      color: var(--text-primary);
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .checkbox-inline input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+
+
+    /* Lightbox Modal */
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 120;
+      padding: 16px;
+    }
+
+    .lightbox-backdrop.open {
+      display: flex;
+    }
+
+    .lightbox-inner {
+      position: relative;
+      max-width: 92vw;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 80vh;
+      border-radius: 12px;
+      object-fit: contain;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 130;
+    }
+
+    .stat-sub {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .consumable-warning-note {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 0;
+    }
+
+    @media (min-width: 641px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 16px calc(20px + var(--safe-bottom));
+    }
+
+    @media (min-width: 641px) {
+      .modal-box {
+        border-radius: 16px;
+        padding: 20px;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .tab-section {
+      display: none;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    footer {
+      max-width: 800px;
+      margin: 12px auto 0;
+      padding: 12px 16px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-title">
+          <span>MOTO PIT LOG</span>
+          <span class="brand-badge">GARAGE EDITION</span>
+        </div>
+        <div class="created-date">アプリ作成日時: 2026-12-11 17:36</div>
+      </div>
+      <button type="button" class="icon-btn" onclick="openSettingsModal()" aria-label="設定・バックアップ">⚙️</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 愛車＆オドメーターカード -->
+    <section class="card">
+      <!-- 愛車写真バナー -->
+      <div class="bike-photo-box" id="bikePhotoBox">
+        <img id="bikePhotoImg" class="bike-photo-img" alt="愛車の写真" onclick="openPhotoLightbox()">
+        <div class="bike-photo-placeholder" id="bikePhotoPlaceholder">
+          <div style="font-size:1.5rem;">📷</div>
+          <div>スマホの写真フォルダから愛車の写真を選択できます</div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="triggerBikePhotoPicker()">写真を選ぶ</button>
+        </div>
+        <div class="bike-photo-actions" id="bikePhotoActions">
+          <button type="button" class="photo-overlay-btn" onclick="triggerBikePhotoPicker()">📷 写真変更</button>
+          <button type="button" class="photo-overlay-btn danger" id="removeBikePhotoBtn" style="display:none;" onclick="removeBikePhoto()">削除</button>
+        </div>
+        <input type="file" id="bikePhotoInput" accept="image/*" style="display:none;" onchange="handleBikePhotoChange(event)">
+      </div>
+
+      <div class="bike-name-row">
+        <div>
+          <div style="font-size:0.72rem; color:var(--text-secondary);">MY MACHINE</div>
+          <div class="bike-name" id="displayBikeName">Kawasaki Ninja ZX-4RR</div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="openBikeModal()">車両・スペック編集</button>
+      </div>
+
+      <div class="odo-box">
+        <div class="odo-label">
+          <span>現在の総走行距離 (ODO)</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button type="button" id="undoOdoBtn" class="undo-odo-btn" style="display:none;" onclick="undoOdometer()">↩ 直前に戻す</button>
+            <span id="odoSavedBadge" style="color:var(--accent);">保存済み</span>
+          </div>
+        </div>
+        <div class="odo-input-row">
+          <input type="number" id="odoInput" class="odo-input" inputmode="numeric" step="1" min="0" onchange="updateOdometerFromInput()">
+          <span class="odo-unit">km</span>
+        </div>
+        <div class="quick-odo-grid">
+          <button type="button" class="quick-btn" onclick="addOdometer(10)">+10 km</button>
+          <button type="button" class="quick-btn" onclick="addOdometer(50)">+50 km</button>
+          <button type="button" class="quick-btn" onclick="addOdometer(100)">+100 km</button>
+          <button type="button" class="quick-btn primary" onclick="updateOdometerFromInput()">確定</button>
+        </div>
+      </div>
+
+      <!-- 愛車スペック折りたたみ -->
+      <button type="button" class="spec-toggle" onclick="toggleSpecPanel()">
+        <span>📋 愛車スペック・規定値メモ（空気圧・オイル・トルク）</span>
+        <span id="specArrow">▼</span>
+      </button>
+      <div class="spec-panel" id="specPanel">
+        <div class="spec-grid">
+          <div class="spec-item">
+            <label>指定タイヤ空気圧 (前 / 後)</label>
+            <span id="specTire">F: 225 kPa / R: 250 kPa</span>
+          </div>
+          <div class="spec-item">
+            <label>エンジンオイル粘度 / 交換量</label>
+            <span id="specOil">10W-40 全合成油 / 2.3L (フィルター時 2.6L)</span>
+          </div>
+          <div class="spec-item">
+            <label>ドレンボルト / アクスル規定トルク</label>
+            <span id="specTorque">ドレン: 29 N·m / リアアクスル: 108 N·m</span>
+          </div>
+          <div class="spec-item">
+            <label>チェーン遊び / その他メモ</label>
+            <span id="specChain">20〜30 mm / プラグ: CR9EIA-9</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PC用タブ切り替え -->
+    <div class="desktop-tabs">
+      <button type="button" class="tab-btn active" data-tab="consumables" onclick="switchTab('consumables')">🔧 消耗品サイクル</button>
+      <button type="button" class="tab-btn" data-tab="maintenance" onclick="switchTab('maintenance')">📝 整備・カスタム履歴</button>
+      <button type="button" class="tab-btn" data-tab="fuel" onclick="switchTab('fuel')">⛽ 給油・燃費ログ</button>
+    </div>
+
+    <!-- タブ1: 消耗品サイクル -->
+    <section id="tab-consumables" class="tab-section active">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🔧 消耗品・定期メンテナンス</div>
+          <div class="header-btn-group">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="openPresetModal()">📋 定番一括追加</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openConsumableModal()">＋ 個別追加</button>
+          </div>
+        </div>
+        <div class="cons-summary-bar" id="consSummaryBar"></div>
+        <div class="consumable-list" id="consumableList"></div>
+      </div>
+    </section>
+
+    <!-- タブ2: 整備・カスタム履歴 -->
+    <section id="tab-maintenance" class="tab-section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📝 整備・カスタム履歴</div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openMaintModal()">＋ 記録追加</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">累計整備・パーツ費用</div>
+            <div class="stat-value" id="totalMaintCost">¥0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">記録件数 / 年間維持費計</div>
+            <div class="stat-value" id="totalMaintCount">0件</div>
+          </div>
+        </div>
+
+        <!-- 月別コスト集計（整備＋給油） -->
+        <div class="monthly-box">
+          <div class="monthly-header">
+            <span>📅 月別維持費サマリー（整備・パーツ ＋ 給油代）</span>
+            <span id="grandTotalCost" style="color:var(--accent); font-size:0.82rem;">累計: ¥0</span>
+          </div>
+          <div class="monthly-list" id="monthlyCostList"></div>
+        </div>
+
+        <div class="filter-bar">
+          <input type="text" id="maintSearch" placeholder="キーワード検索 (例: オイル, タイヤ)" oninput="renderMaintenance()">
+          <select id="maintCatFilter" onchange="renderMaintenance()">
+            <option value="ALL">すべてのカテゴリー</option>
+            <option value="オイル・油脂類">オイル・油脂類</option>
+            <option value="タイヤ・足回り">タイヤ・足回り</option>
+            <option value="チェーン・駆動系">チェーン・駆動系</option>
+            <option value="ブレーキ">ブレーキ</option>
+            <option value="カスタム・電装">カスタム・電装</option>
+            <option value="点検・車検・その他">点検・車検・その他</option>
+          </select>
+        </div>
+
+        <div class="log-list" id="maintList"></div>
+      </div>
+    </section>
+
+    <!-- タブ3: 給油・燃費ログ -->
+    <section id="tab-fuel" class="tab-section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">⛽ 給油・燃費ログ</div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openFuelModal()">＋ 給油記録</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">平均燃費 (満タン法・一部給油合算対応)</div>
+            <div class="stat-value" id="avgFuelEconomy">-- km/L</div>
+            <div class="stat-sub" id="avgFuelUnitPrice">直近単価: -- 円/L</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">最新区間燃費 / 累計燃料代</div>
+            <div class="stat-value" id="latestFuelEconomy">-- km/L</div>
+            <div class="stat-sub" id="totalFuelCostSub">累計燃料代: ¥0</div>
+          </div>
+        </div>
+
+        <div class="log-list" id="fuelList"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>MOTO PIT LOG | Created by <strong>マコト</strong> | 作成日時: 2026-12-11 17:36</div>
+    <div style="margin-top:4px; font-size:0.7rem; opacity:0.85;">無料配布版（作成者クレジット表記あり・無断商用転売はご遠慮ください）</div>
+  </footer>
+
+  <!-- スマホ下部固定ナビゲーション -->
+  <nav class="bottom-nav">
+    <button type="button" class="bottom-nav-btn active" data-tab="consumables" onclick="switchTab('consumables')">
+      <span class="bottom-nav-icon">🔧</span>
+      <span>消耗品</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-tab="maintenance" onclick="switchTab('maintenance')">
+      <span class="bottom-nav-icon">📝</span>
+      <span>整備履歴</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-tab="fuel" onclick="switchTab('fuel')">
+      <span class="bottom-nav-icon">⛽</span>
+      <span>給油・燃費</span>
+    </button>
+  </nav>
+
+  <!-- 写真拡大ライトボックス -->
+  <div class="lightbox-backdrop" id="photoLightbox" onclick="closePhotoLightbox(event)">
+    <button type="button" class="icon-btn lightbox-close" onclick="closePhotoLightbox()" aria-label="拡大写真を閉じる">✕</button>
+    <div class="lightbox-inner" onclick="event.stopPropagation()">
+      <img id="lightboxImg" class="lightbox-img" alt="愛車拡大プレビュー">
+      <div id="lightboxCaption" style="font-size:0.84rem; color:var(--text-secondary);"></div>
+    </div>
+  </div>
+
+  <!-- モーダル1: 車両＆スペック編集 -->
+  <div class="modal-backdrop" id="bikeModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">愛車・規定値スペック編集</div>
+        <button type="button" class="icon-btn" onclick="closeModal('bikeModal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>愛車の写真 (スマホの写真フォルダから選択)</label>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="triggerBikePhotoPicker()">📷 写真フォルダから選ぶ</button>
+          <button type="button" class="btn btn-danger btn-sm" id="modalRemovePhotoBtn" onclick="removeBikePhoto()">写真を削除</button>
+          <span id="modalPhotoStatus" style="font-size:0.78rem; color:var(--text-secondary);"></span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>車種名</label>
+        <input type="text" id="editBikeName">
+      </div>
+      <div class="form-group">
+        <label>指定タイヤ空気圧 (前 / 後)</label>
+        <input type="text" id="editSpecTire">
+      </div>
+      <div class="form-group">
+        <label>エンジンオイル粘度 / 交換量</label>
+        <input type="text" id="editSpecOil">
+      </div>
+      <div class="form-group">
+        <label>規定トルクメモ</label>
+        <input type="text" id="editSpecTorque">
+      </div>
+      <div class="form-group">
+        <label>チェーン遊び / その他規定値</label>
+        <input type="text" id="editSpecChain">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('bikeModal')">キャンセル</button>
+        <button type="button" class="btn btn-primary" onclick="saveBikeSpec()">保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル2: 消耗品追加・編集 -->
+  <div class="modal-backdrop" id="consumableModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="consumableModalTitle">消耗品アイテム追加</div>
+        <button type="button" class="icon-btn" onclick="closeModal('consumableModal')">✕</button>
+      </div>
+      <input type="hidden" id="editConsumableId">
+      <div class="form-group">
+        <label>項目名 (例: エンジンオイル交換)</label>
+        <input type="text" id="consName" placeholder="エンジンオイル交換">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>交換サイクル (km)</label>
+          <input type="number" id="consInterval" inputmode="numeric" min="1" placeholder="3500">
+        </div>
+        <div class="form-group">
+          <label>前回実施時の走行距離 (km)</label>
+          <input type="number" id="consLastOdo" inputmode="numeric" min="0">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>前回実施日</label>
+        <input type="date" id="consLastDate">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('consumableModal')">キャンセル</button>
+        <button type="button" class="btn btn-primary" onclick="saveConsumable()">保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル2B: 定番消耗品プリセット一括追加 -->
+  <div class="modal-backdrop" id="presetModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">📋 定番消耗品プリセット一括追加</div>
+        <button type="button" class="icon-btn" onclick="closeModal('presetModal')">✕</button>
+      </div>
+      <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:10px;">
+        未登録の定番項目を選択して一括追加できます（登録済みの項目は重複防止のため自動で除外されます）。
+      </p>
+      <div class="preset-list" id="presetListContainer"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('presetModal')">キャンセル</button>
+        <button type="button" class="btn btn-primary" onclick="addSelectedPresets()">選択項目を追加</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル2C: 消耗品 交換・実施完了モーダル -->
+  <div class="modal-backdrop" id="completeConsModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">✓ 交換・実施完了の登録</div>
+        <button type="button" class="icon-btn" onclick="closeModal('completeConsModal')">✕</button>
+      </div>
+      <input type="hidden" id="completeConsId">
+      <div class="form-group">
+        <label>対象メンテナンス項目</label>
+        <input type="text" id="completeConsName" readonly style="opacity:0.85;">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>実施日</label>
+          <input type="date" id="completeConsDate">
+        </div>
+        <div class="form-group">
+          <label>実施時走行距離 (km)</label>
+          <input type="number" id="completeConsOdo" inputmode="numeric" min="0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>カテゴリー (履歴用)</label>
+          <select id="completeConsCategory">
+            <option value="オイル・油脂類">オイル・油脂類</option>
+            <option value="タイヤ・足回り">タイヤ・足回り</option>
+            <option value="チェーン・駆動系">チェーン・駆動系</option>
+            <option value="ブレーキ">ブレーキ</option>
+            <option value="カスタム・電装">カスタム・電装</option>
+            <option value="点検・車検・その他">点検・車検・その他</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>費用 (円・任意)</label>
+          <input type="number" id="completeConsCost" inputmode="numeric" min="0" placeholder="0">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>作業メモ (銘柄・パーツ・備考など)</label>
+        <input type="text" id="completeConsNote" placeholder="例: モチュール 300V 10W-40 交換">
+      </div>
+      <label class="checkbox-inline">
+        <input type="checkbox" id="completeConsLogCheck" checked>
+        <span>整備・カスタム履歴にも同時に記録する</span>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('completeConsModal')">キャンセル</button>
+        <button type="button" class="btn btn-primary" onclick="submitCompleteConsumable()">完了してリセット</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル3: 整備・カスタム記録追加・編集 -->
+  <div class="modal-backdrop" id="maintModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="maintModalTitle">整備・カスタム記録</div>
+        <button type="button" class="icon-btn" onclick="closeModal('maintModal')">✕</button>
+      </div>
+      <input type="hidden" id="editMaintId">
+      <div class="form-row">
+        <div class="form-group">
+          <label>作業日</label>
+          <input type="date" id="maintDate">
+        </div>
+        <div class="form-group">
+          <label>作業時走行距離 (km)</label>
+          <input type="number" id="maintOdo" inputmode="numeric" min="0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>カテゴリー</label>
+          <select id="maintCategory">
+            <option value="オイル・油脂類">オイル・油脂類</option>
+            <option value="タイヤ・足回り">タイヤ・足回り</option>
+            <option value="チェーン・駆動系">チェーン・駆動系</option>
+            <option value="ブレーキ">ブレーキ</option>
+            <option value="カスタム・電装">カスタム・電装</option>
+            <option value="点検・車検・その他">点検・車検・その他</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>費用 (円)</label>
+          <input type="number" id="maintCost" inputmode="numeric" min="0" placeholder="0">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>作業内容・パーツ名</label>
+        <input type="text" id="maintTitle" placeholder="例: エンジンオイル交換 (10W-40)">
+      </div>
+      <div class="form-group">
+        <label>メモ (使用オイル銘柄・トルク・次回注意点など)</label>
+        <textarea id="maintNote" rows="3" placeholder="例: ドレンワッシャー新品交換、29N·m締め付け"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('maintModal')">キャンセル</button>
+        <button type="button" class="btn btn-primary" onclick="saveMaintenance()">保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル4: 給油記録追加・編集 -->
+  <div class="modal-backdrop" id="fuelModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="fuelModalTitle">給油記録</div>
+        <button type="button" class="icon-btn" onclick="closeModal('fuelModal')">✕</button>
+      </div>
+      <input type="hidden" id="editFuelId">
+      <div class="form-row">
+        <div class="form-group">
+          <label>給油日</label>
+          <input type="date" id="fuelDate">
+        </div>
+        <div class="form-group">
+          <label>給油時オドメーター (km)</label>
+          <input type="number" id="fuelOdo" inputmode="numeric" min="0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>給油量 (L)</label>
+          <input type="number" id="fuelLiters" inputmode="decimal" step="0.01" min="0.01" placeholder="10.50">
+        </div>
+        <div class="form-group">
+          <label>金額 (円・任意)</label>
+          <input type="number" id="fuelPrice" inputmode="numeric" min="0" placeholder="1850">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>油種・満タン区分</label>
+        <select id="fuelType">
+          <option value="ハイオク (満タン)">ハイオク (満タン)</option>
+          <option value="レギュラー (満タン)">レギュラー (満タン)</option>
+          <option value="ハイオク (一部給油)">ハイオク (一部給油)</option>
+          <option value="レギュラー (一部給油)">レギュラー (一部給油)</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('fuelModal')">キャンセル</button>
+        <button type="button" class="btn btn-primary" onclick="saveFuel()">保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル5: 設定・データ管理 -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">データバックアップ・設定</div>
+        <button type="button" class="icon-btn" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:14px;">
+        データはこの端末のブラウザ内に自動保存されます。機種変更や万が一の消去に備えて定期的にバックアップを書き出してください。
+      </p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button type="button" class="btn btn-primary" onclick="exportJSON()">📥 バックアップ保存 (JSON形式)</button>
+        <button type="button" class="btn btn-secondary" onclick="exportCSV()">📊 整備履歴をCSV出力 (Excel用)</button>
+        <label class="btn btn-secondary" style="cursor:pointer;">
+          📤 JSONバックアップを読み込む
+          <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)">
+        </label>
+        <button type="button" class="btn btn-danger" style="margin-top:8px;" onclick="resetAllData()">⚠️ 全12項目プリセット状態に初期化</button>
+      </div>
+      <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border-color); font-size:0.76rem; color:var(--text-secondary);">
+        <div style="font-weight:700; color:var(--text-primary); margin-bottom:4px;">🛡️ 作成者・配布証明情報</div>
+        <div>作成者: <strong>マコト</strong> / 作成日時: 2026-12-11 17:36</div>
+        <div style="margin-top:2px;">配布条件: 無料配布可（作成者表記「マコト」の維持を推奨）</div>
+        <div style="margin-top:6px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="copyBuildFingerprint()">🔑 ビルド指紋(SHA-256)を表示・コピー</button>
+          <span id="buildHashPreview" style="font-family:monospace; font-size:0.7rem; color:var(--accent); word-break:break-all;"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'moto_pit_log_v3';
+    const memoryStore = {};
+    let previousOdoSnapshot = null;
+
+    const CONSUMABLE_PRESETS = [
+      { name: 'チェーン清掃・注油', interval: 500, cat: 'チェーン・駆動系', desc: '約500〜800kmごとの清掃＆ルブ注油' },
+      { name: 'タイヤ空気圧点検', interval: 1000, cat: 'タイヤ・足回り', desc: '月1回または1,000kmごとの冷間時チェック' },
+      { name: 'エンジンオイル交換 (10W-40)', interval: 3500, cat: 'オイル・油脂類', desc: '3,000〜3,500kmごとの全合成油交換' },
+      { name: 'オイルフィルター交換', interval: 7000, cat: 'オイル・油脂類', desc: 'オイル交換2回に1回（7,000km目安）' },
+      { name: 'フロントタイヤ交換', interval: 10000, cat: 'タイヤ・足回り', desc: 'スリップサイン・偏摩耗チェック（約10,000km）' },
+      { name: 'リアタイヤ交換', interval: 8000, cat: 'タイヤ・足回り', desc: '駆動輪のためフロントより早め（約8,000km）' },
+      { name: 'ブレーキパッド交換 (フロント)', interval: 12000, cat: 'ブレーキ', desc: '残厚1.5〜2.0mm以下で交換（約12,000km）' },
+      { name: 'ブレーキパッド交換 (リア)', interval: 15000, cat: 'ブレーキ', desc: '残厚チェック（約15,000km）' },
+      { name: 'ブレーキフルード交換 (前後)', interval: 12000, cat: 'ブレーキ', desc: 'DOT4 吸湿劣化防止（2年または12,000km）' },
+      { name: 'エアクリーナーエレメント清掃・交換', interval: 12000, cat: '点検・車検・その他', desc: '高回転型の吸気効率維持（約12,000km）' },
+      { name: 'スパークプラグ交換 (4本)', interval: 12000, cat: 'カスタム・電装', desc: 'イリジウムプラグ点検・交換（約12,000km）' },
+      { name: '冷却水 (クーラント / LLC) 交換', interval: 15000, cat: 'オイル・油脂類', desc: 'オーバーヒート・腐食防止（2年または15,000km）' },
+      { name: 'ドライブチェーン＆前後スプロケット交換', interval: 18000, cat: 'チェーン・駆動系', desc: '偏伸び・歯先摩耗時の3点同時交換（約18,000km）' },
+      { name: 'フロントフォークオイル・シール交換', interval: 18000, cat: 'タイヤ・足回り', desc: '減衰力維持・オイル滲み予防（約18,000km）' },
+      { name: 'バッテリー点検・交換', interval: 20000, cat: 'カスタム・電装', desc: '電圧低下・始動性悪化時の予防交換（2〜3年）' }
+    ];
+
+    const defaultData = {
+      bike: {
+        name: 'Kawasaki Ninja ZX-4RR',
+        odometer: 4850,
+        specTire: 'F: 225 kPa / R: 250 kPa',
+        specOil: '10W-40 全合成油 / 2.3L (フィルター時 2.6L)',
+        specTorque: 'ドレン: 29 N·m / リアアクスル: 108 N·m',
+        specChain: '20〜30 mm / プラグ: CR9EIA-9'
+      },
+      consumables: [
+        { id: 'c1', name: 'チェーン清掃・注油', interval: 500, lastOdo: 4520, lastDate: '2026-11-28' },
+        { id: 'c2', name: 'タイヤ空気圧点検', interval: 1000, lastOdo: 4520, lastDate: '2026-11-28' },
+        { id: 'c3', name: 'エンジンオイル交換 (10W-40)', interval: 3500, lastOdo: 3500, lastDate: '2026-10-15' },
+        { id: 'c4', name: 'オイルフィルター交換', interval: 7000, lastOdo: 3500, lastDate: '2026-10-15' },
+        { id: 'c5', name: 'リアタイヤ交換', interval: 8000, lastOdo: 0, lastDate: '2026-06-10' },
+        { id: 'c6', name: 'フロントタイヤ交換', interval: 10000, lastOdo: 0, lastDate: '2026-06-10' },
+        { id: 'c7', name: 'ブレーキパッド交換 (フロント)', interval: 12000, lastOdo: 0, lastDate: '2026-06-10' },
+        { id: 'c8', name: 'ブレーキフルード交換 (前後)', interval: 12000, lastOdo: 0, lastDate: '2026-06-10' },
+        { id: 'c9', name: 'エアクリーナーエレメント清掃・交換', interval: 12000, lastOdo: 0, lastDate: '2026-06-10' },
+        { id: 'c10', name: 'スパークプラグ交換 (4本)', interval: 12000, lastOdo: 0, lastDate: '2026-06-10' },
+        { id: 'c11', name: '冷却水 (クーラント / LLC) 交換', interval: 15000, lastOdo: 0, lastDate: '2026-06-10' },
+        { id: 'c12', name: 'ドライブチェーン＆前後スプロケット交換', interval: 18000, lastOdo: 0, lastDate: '2026-06-10' }
+      ],
+      maintenance: [
+        {
+          id: 'm1',
+          date: '2026-11-28',
+          odo: 4520,
+          category: 'チェーン・駆動系',
+          title: 'チェーン清掃＆ルブ注油・空気圧点検',
+          cost: 0,
+          note: 'チェーン遊び25mm確認。冷間時空気圧 F:225 / R:250kPa 調整。'
+        },
+        {
+          id: 'm2',
+          date: '2026-10-15',
+          odo: 3500,
+          category: 'オイル・油脂類',
+          title: 'エンジンオイル＆フィルター交換',
+          cost: 6800,
+          note: '10W-40 100%化学合成油使用。ドレンボルト29N·m締め付け。'
+        }
+      ],
+      fuel: [
+        { id: 'f1', date: '2026-11-10', odo: 4410, liters: 10.20, price: 1815, type: 'ハイオク (満タン)' },
+        { id: 'f2', date: '2026-11-29', odo: 4655, liters: 11.40, price: 2029, type: 'ハイオク (満タン)' }
+      ]
+    };
+
+    function isValidData(obj) {
+      return Boolean(
+        obj &&
+        typeof obj === 'object' &&
+        obj.bike &&
+        typeof obj.bike.name === 'string' &&
+        Array.isArray(obj.consumables) &&
+        Array.isArray(obj.maintenance) &&
+        Array.isArray(obj.fuel)
+      );
+    }
+
+    function loadData() {
+      try {
+        if (window.localStorage) {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (isValidData(parsed)) {
+              parsed.bike.odometer = Math.max(0, parseInt(parsed.bike.odometer, 10) || 0);
+              return parsed;
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('localStorage load fallback:', e);
+      }
+      if (memoryStore[STORAGE_KEY] && isValidData(memoryStore[STORAGE_KEY])) {
+        return JSON.parse(JSON.stringify(memoryStore[STORAGE_KEY]));
+      }
+      return JSON.parse(JSON.stringify(defaultData));
+    }
+
+    let appData = loadData();
+
+    function saveData() {
+      appData.bike.odometer = Math.max(0, parseInt(appData.bike.odometer, 10) || 0);
+      const serialized = JSON.stringify(appData);
+      memoryStore[STORAGE_KEY] = JSON.parse(serialized);
+      let quotaExceeded = false;
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem(STORAGE_KEY, serialized);
+        }
+      } catch (e) {
+        console.warn('localStorage save fallback:', e);
+        if (e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22)) {
+          quotaExceeded = true;
+        }
+      }
+      const badge = document.getElementById('odoSavedBadge');
+      if (quotaExceeded) {
+        if (badge) {
+          badge.style.color = 'var(--danger)';
+          badge.textContent = '保存容量上限 ⚠️';
+        }
+        alert('ブラウザの保存容量上限に達したため、変更を保存できませんでした。愛車の写真を削除するか、別の画像をお試しください。');
+        return false;
+      }
+      if (badge) {
+        badge.style.color = 'var(--accent)';
+        badge.textContent = '自動保存完了 ✓';
+        setTimeout(() => { badge.textContent = '保存済み'; }, 1500);
+      }
+      return true;
+    }
+
+    function todayStr() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function guessCategory(name) {
+      const s = String(name || '');
+      if (s.includes('オイル') || s.includes('クーラント') || s.includes('LLC')) return 'オイル・油脂類';
+      if (s.includes('タイヤ') || s.includes('フォーク')) return 'タイヤ・足回り';
+      if (s.includes('チェーン') || s.includes('スプロケット')) return 'チェーン・駆動系';
+      if (s.includes('ブレーキ')) return 'ブレーキ';
+      if (s.includes('プラグ') || s.includes('バッテリー')) return 'カスタム・電装';
+      return '点検・車検・その他';
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('tab-' + tabName);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.tab-btn, .bottom-nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+    }
+
+    function toggleSpecPanel() {
+      const panel = document.getElementById('specPanel');
+      const arrow = document.getElementById('specArrow');
+      if (!panel || !arrow) return;
+      const isOpen = panel.classList.toggle('open');
+      arrow.textContent = isOpen ? '▲' : '▼';
+    }
+
+    function updateUndoButton() {
+      const btn = document.getElementById('undoOdoBtn');
+      if (!btn) return;
+      if (previousOdoSnapshot !== null && previousOdoSnapshot !== appData.bike.odometer) {
+        btn.style.display = 'inline-block';
+        btn.textContent = `↩ ${previousOdoSnapshot.toLocaleString()}km に戻す`;
+      } else {
+        btn.style.display = 'none';
+      }
+    }
+
+
+    function compressImageFile(file, maxWidth = 1080, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          const img = new Image();
+          img.onload = function() {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              reject(new Error('Canvas context unavailable'));
+              return;
+            }
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve(dataUrl);
+          };
+          img.onerror = () => reject(new Error('Image load failed'));
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => reject(new Error('File read failed'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function triggerBikePhotoPicker() {
+      const input = document.getElementById('bikePhotoInput');
+      if (input) input.click();
+    }
+
+    async function handleBikePhotoChange(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        alert('画像ファイルを選択してください。');
+        return;
+      }
+
+      try {
+        const prevPhoto = appData.bike.photo || '';
+        const compressedDataUrl = await compressImageFile(file, 1024, 0.72);
+        appData.bike.photo = compressedDataUrl;
+        const ok = saveData();
+        if (!ok) {
+          appData.bike.photo = prevPhoto;
+          memoryStore[STORAGE_KEY] = JSON.parse(JSON.stringify(appData));
+        }
+        renderBikePhoto();
+        updateModalPhotoStatus();
+      } catch (err) {
+        alert('写真の読み込みに失敗しました。別の写真をお試しください。');
+      }
+    }
+
+    function removeBikePhoto() {
+      if (!appData.bike.photo) return;
+      if (!confirm('登録されている愛車の写真を削除しますか？')) return;
+      appData.bike.photo = '';
+      saveData();
+      renderBikePhoto();
+      updateModalPhotoStatus();
+    }
+
+    function renderBikePhoto() {
+      const imgEl = document.getElementById('bikePhotoImg');
+      const placeholderEl = document.getElementById('bikePhotoPlaceholder');
+      const removeBtn = document.getElementById('removeBikePhotoBtn');
+      if (!imgEl || !placeholderEl) return;
+
+      const photo = appData.bike && appData.bike.photo ? appData.bike.photo : '';
+      if (photo) {
+        imgEl.src = photo;
+        imgEl.classList.add('has-photo');
+        placeholderEl.classList.add('hidden');
+        if (removeBtn) removeBtn.style.display = 'inline-flex';
+      } else {
+        imgEl.removeAttribute('src');
+        imgEl.classList.remove('has-photo');
+        placeholderEl.classList.remove('hidden');
+        if (removeBtn) removeBtn.style.display = 'none';
+      }
+    }
+
+
+    function openPhotoLightbox() {
+      const photo = appData.bike && appData.bike.photo ? appData.bike.photo : '';
+      if (!photo) return;
+      const lbImg = document.getElementById('lightboxImg');
+      const lbCap = document.getElementById('lightboxCaption');
+      if (lbImg) lbImg.src = photo;
+      if (lbCap) {
+        lbCap.textContent = `${appData.bike.name || '愛車'} / ODO: ${(Number(appData.bike.odometer) || 0).toLocaleString()} km`;
+      }
+      const lb = document.getElementById('photoLightbox');
+      if (lb) lb.classList.add('open');
+    }
+
+    function closePhotoLightbox(event) {
+      if (event && event.target && event.target.closest('.lightbox-inner')) return;
+      const lb = document.getElementById('photoLightbox');
+      if (lb) lb.classList.remove('open');
+    }
+
+    function updateModalPhotoStatus() {
+      const statusEl = document.getElementById('modalPhotoStatus');
+      const removeBtn = document.getElementById('modalRemovePhotoBtn');
+      const hasPhoto = Boolean(appData.bike && appData.bike.photo);
+      if (statusEl) {
+        statusEl.textContent = hasPhoto ? '写真設定済み ✓' : '未設定';
+      }
+      if (removeBtn) {
+        removeBtn.style.display = hasPhoto ? 'inline-flex' : 'none';
+      }
+    }
+
+    function renderBike() {
+      document.getElementById('displayBikeName').textContent = appData.bike.name || '愛車';
+      renderBikePhoto();
+      document.getElementById('odoInput').value = appData.bike.odometer;
+      document.getElementById('specTire').textContent = appData.bike.specTire || '-';
+      document.getElementById('specOil').textContent = appData.bike.specOil || '-';
+      document.getElementById('specTorque').textContent = appData.bike.specTorque || '-';
+      document.getElementById('specChain').textContent = appData.bike.specChain || '-';
+      updateUndoButton();
+    }
+
+    function setOdometerSafely(newVal, skipConfirmDecrease = false) {
+      const current = Math.max(0, parseInt(appData.bike.odometer, 10) || 0);
+      if (isNaN(newVal) || newVal < 0) {
+        document.getElementById('odoInput').value = current;
+        return;
+      }
+      if (newVal === current) return;
+
+      if (!skipConfirmDecrease && newVal < current) {
+        if (!confirm(`走行距離を ${current.toLocaleString()} km から ${newVal.toLocaleString()} km に減らしますか？`)) {
+          document.getElementById('odoInput').value = current;
+          return;
+        }
+      }
+
+      previousOdoSnapshot = current;
+      appData.bike.odometer = newVal;
+      saveData();
+      renderAll();
+    }
+
+    function updateOdometerFromInput() {
+      const val = parseInt(document.getElementById('odoInput').value, 10);
+      setOdometerSafely(val, false);
+    }
+
+    function addOdometer(km) {
+      const current = Math.max(0, parseInt(appData.bike.odometer, 10) || 0);
+      setOdometerSafely(current + km, true);
+    }
+
+    function undoOdometer() {
+      if (previousOdoSnapshot === null) return;
+      const restoreVal = previousOdoSnapshot;
+      previousOdoSnapshot = null;
+      appData.bike.odometer = restoreVal;
+      saveData();
+      renderAll();
+    }
+
+    function renderConsumables() {
+      const container = document.getElementById('consumableList');
+      const summaryBar = document.getElementById('consSummaryBar');
+      const currentOdo = Math.max(0, parseInt(appData.bike.odometer, 10) || 0);
+
+      if (!appData.consumables.length) {
+        summaryBar.innerHTML = '';
+        container.innerHTML = '<div class="empty-state">消耗品項目が登録されていません。「📋 定番一括追加」または「＋ 個別追加」から登録してください。</div>';
+        return;
+      }
+
+      let dueCount = 0;
+      let warnCount = 0;
+
+      const sorted = appData.consumables.slice().sort((a, b) => {
+        const intervalA = Math.max(1, Number(a.interval) || 1);
+        const intervalB = Math.max(1, Number(b.interval) || 1);
+        const remA = intervalA - Math.max(0, currentOdo - (Number(a.lastOdo) || 0));
+        const remB = intervalB - Math.max(0, currentOdo - (Number(b.lastOdo) || 0));
+        return remA - remB;
+      });
+
+      container.innerHTML = sorted.map(item => {
+        const interval = Math.max(1, parseInt(item.interval, 10) || 1);
+        const lastOdo = Math.max(0, parseInt(item.lastOdo, 10) || 0);
+        const used = Math.max(0, currentOdo - lastOdo);
+        const remaining = interval - used;
+        const pct = Math.min(100, Math.max(0, (used / interval) * 100));
+
+        const warnThresholdKm = Math.round(interval * 0.8);
+        const kmToWarn = warnThresholdKm - used;
+
+        let statusClass = 'status-ok';
+        let statusText = `残り ${remaining.toLocaleString()} km`;
+        let barColor = 'var(--accent)';
+        let warnHintText = `警告ライン(80%)まであと ${Math.max(0, kmToWarn).toLocaleString()} km`;
+
+        if (remaining <= 0) {
+          dueCount++;
+          statusClass = 'status-due';
+          statusText = `超過 ${Math.abs(remaining).toLocaleString()} km`;
+          barColor = 'var(--danger)';
+          warnHintText = `交換時期を ${Math.abs(remaining).toLocaleString()} km 超過中`;
+        } else if (pct >= 80) {
+          warnCount++;
+          statusClass = 'status-warn';
+          statusText = `まもなく (残 ${remaining.toLocaleString()} km)`;
+          barColor = 'var(--warning)';
+          warnHintText = `推奨交換ラインまであと ${remaining.toLocaleString()} km`;
+        }
+
+        return `
+          <div class="consumable-item">
+            <div class="consumable-top">
+              <div>
+                <div class="consumable-name">${escapeHtml(item.name)}</div>
+                <div class="consumable-meta">前回: ${lastOdo.toLocaleString()} km (${escapeHtml(item.lastDate || '-')}) / 周期: ${interval.toLocaleString()} km</div>
+                <div class="consumable-elapsed">前回から走行: ${used.toLocaleString()} km (${Math.round(pct)}%)</div>
+                <div class="consumable-warning-note">${warnHintText}</div>
+              </div>
+              <span class="status-badge ${statusClass}">${statusText}</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" style="width:${pct}%; background:${barColor};"></div>
+            </div>
+            <div class="consumable-actions">
+              <button type="button" class="btn btn-primary btn-sm" onclick="openCompleteConsModal('${escapeHtml(item.id)}')">✓ 交換・実施完了</button>
+              <div class="action-group">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openConsumableModal('${escapeHtml(item.id)}')">編集</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteConsumable('${escapeHtml(item.id)}')">削除</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      summaryBar.innerHTML = `
+        <span class="summary-pill">全 ${appData.consumables.length} 項目</span>
+        ${dueCount > 0 ? `<span class="summary-pill due">⚠️ 交換時期超過: ${dueCount}件</span>` : ''}
+        ${warnCount > 0 ? `<span class="summary-pill warn">🔔 まもなく交換: ${warnCount}件</span>` : ''}
+      `;
+    }
+
+    function openCompleteConsModal(id) {
+      const item = appData.consumables.find(c => c.id === id);
+      if (!item) return;
+      document.getElementById('completeConsId').value = item.id;
+      document.getElementById('completeConsName').value = item.name;
+      document.getElementById('completeConsDate').value = todayStr();
+      document.getElementById('completeConsOdo').value = appData.bike.odometer;
+      document.getElementById('completeConsCategory').value = guessCategory(item.name);
+      document.getElementById('completeConsCost').value = '';
+      document.getElementById('completeConsNote').value = '';
+      document.getElementById('completeConsLogCheck').checked = true;
+      openModal('completeConsModal');
+    }
+
+    function submitCompleteConsumable() {
+      const id = document.getElementById('completeConsId').value;
+      const item = appData.consumables.find(c => c.id === id);
+      if (!item) return;
+
+      const doneDate = document.getElementById('completeConsDate').value || todayStr();
+      const doneOdo = Math.max(0, parseInt(document.getElementById('completeConsOdo').value, 10) || 0);
+      const category = document.getElementById('completeConsCategory').value;
+      const cost = Math.max(0, parseInt(document.getElementById('completeConsCost').value, 10) || 0);
+      const note = document.getElementById('completeConsNote').value.trim();
+      const addLog = document.getElementById('completeConsLogCheck').checked;
+
+      item.lastOdo = doneOdo;
+      item.lastDate = doneDate;
+
+      if (doneOdo > appData.bike.odometer) {
+        previousOdoSnapshot = appData.bike.odometer;
+        appData.bike.odometer = doneOdo;
+      }
+
+      if (addLog) {
+        appData.maintenance.unshift({
+          id: 'm_' + Date.now(),
+          date: doneDate,
+          odo: doneOdo,
+          category: category,
+          title: `${item.name} (定期メンテナンス)`,
+          cost: cost,
+          note: note || '消耗品サイクルから完了登録'
+        });
+      }
+
+      saveData();
+      renderAll();
+      closeModal('completeConsModal');
+    }
+
+    function normalizeName(str) {
+      return String(str || '').trim().toLowerCase().replace(/\s+/g, '');
+    }
+
+    function openPresetModal() {
+      const container = document.getElementById('presetListContainer');
+      const existingNormalized = new Set(appData.consumables.map(c => normalizeName(c.name)));
+
+      container.innerHTML = CONSUMABLE_PRESETS.map((p, idx) => {
+        const already = existingNormalized.has(normalizeName(p.name));
+        return `
+          <label class="preset-row ${already ? 'registered' : ''}">
+            <input type="checkbox" class="preset-chk" value="${idx}" ${already ? 'disabled' : 'checked'}>
+            <div class="preset-info">
+              <div class="preset-title">${escapeHtml(p.name)} ${already ? '<span style="font-size:0.72rem; color:var(--accent);">✓ 登録済み</span>' : ''}</div>
+              <div class="preset-sub">周期: ${p.interval.toLocaleString()} km / ${escapeHtml(p.desc)}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      openModal('presetModal');
+    }
+
+    function addSelectedPresets() {
+      const checked = Array.from(document.querySelectorAll('.preset-chk:checked:not(:disabled)'));
+      if (!checked.length) {
+        alert('追加できる未登録項目が選択されていません。');
+        return;
+      }
+
+      const today = todayStr();
+      const currentOdo = appData.bike.odometer;
+      const existingNormalized = new Set(appData.consumables.map(c => normalizeName(c.name)));
+      let addedCount = 0;
+
+      checked.forEach((chk, i) => {
+        const preset = CONSUMABLE_PRESETS[parseInt(chk.value, 10)];
+        if (preset && !existingNormalized.has(normalizeName(preset.name))) {
+          appData.consumables.push({
+            id: 'c_' + Date.now() + '_' + i,
+            name: preset.name,
+            interval: preset.interval,
+            lastOdo: currentOdo,
+            lastDate: today
+          });
+          existingNormalized.add(normalizeName(preset.name));
+          addedCount++;
+        }
+      });
+
+      if (addedCount > 0) {
+        saveData();
+        renderConsumables();
+      }
+      closeModal('presetModal');
+    }
+
+    function renderMonthlyCosts() {
+      const listEl = document.getElementById('monthlyCostList');
+      const grandEl = document.getElementById('grandTotalCost');
+      if (!listEl || !grandEl) return;
+
+      const monthMap = {};
+      let grandMaint = 0;
+      let grandFuel = 0;
+
+      appData.maintenance.forEach(m => {
+        const ym = String(m.date || '').slice(0, 7) || '日付不明';
+        const c = Math.max(0, Number(m.cost) || 0);
+        if (!monthMap[ym]) monthMap[ym] = { maint: 0, fuel: 0 };
+        monthMap[ym].maint += c;
+        grandMaint += c;
+      });
+
+      appData.fuel.forEach(f => {
+        const ym = String(f.date || '').slice(0, 7) || '日付不明';
+        const p = Math.max(0, Number(f.price) || 0);
+        if (!monthMap[ym]) monthMap[ym] = { maint: 0, fuel: 0 };
+        monthMap[ym].fuel += p;
+        grandFuel += p;
+      });
+
+      const grandTotal = grandMaint + grandFuel;
+      grandEl.textContent = `累計: ¥${grandTotal.toLocaleString()}`;
+
+      const months = Object.keys(monthMap).sort((a, b) => b.localeCompare(a));
+      if (!months.length) {
+        listEl.innerHTML = '<div style="font-size:0.8rem; color:var(--text-secondary); padding:4px;">月別データがありません。</div>';
+        return;
+      }
+
+      listEl.innerHTML = months.map(ym => {
+        const { maint, fuel } = monthMap[ym];
+        const sum = maint + fuel;
+        return `
+          <div class="monthly-row">
+            <div>
+              <div class="monthly-month">${escapeHtml(ym)}</div>
+              <div class="monthly-breakdown">整備 ¥${maint.toLocaleString()} / 給油 ¥${fuel.toLocaleString()}</div>
+            </div>
+            <div class="monthly-total">¥${sum.toLocaleString()}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMaintenance() {
+      const container = document.getElementById('maintList');
+      const keyword = (document.getElementById('maintSearch').value || '').toLowerCase();
+      const catFilter = document.getElementById('maintCatFilter').value;
+
+      const totalCost = appData.maintenance.reduce((sum, m) => sum + (Number(m.cost) || 0), 0);
+      document.getElementById('totalMaintCost').textContent = '¥' + totalCost.toLocaleString();
+      document.getElementById('totalMaintCount').textContent = appData.maintenance.length + '件';
+
+      renderMonthlyCosts();
+
+      const filtered = appData.maintenance
+        .slice()
+        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || (Number(b.odo) || 0) - (Number(a.odo) || 0))
+        .filter(m => {
+          const matchCat = catFilter === 'ALL' || m.category === catFilter;
+          const matchKey = !keyword ||
+            (m.title && m.title.toLowerCase().includes(keyword)) ||
+            (m.note && m.note.toLowerCase().includes(keyword));
+          return matchCat && matchKey;
+        });
+
+      if (!filtered.length) {
+        container.innerHTML = '<div class="empty-state">該当する整備記録がありません。</div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(m => `
+        <div class="log-item">
+          <div class="log-top">
+            <div>
+              <div class="log-date-cat">
+                <span>${escapeHtml(m.date || '-')}</span>
+                <span class="cat-tag">${escapeHtml(m.category)}</span>
+              </div>
+              <div class="log-title">${escapeHtml(m.title)}</div>
+            </div>
+            <div class="log-cost">¥${(Number(m.cost) || 0).toLocaleString()}</div>
+          </div>
+          ${m.note ? `<div class="log-note">${escapeHtml(m.note)}</div>` : ''}
+          <div class="log-footer">
+            <span>走行距離: ${(Number(m.odo) || 0).toLocaleString()} km</span>
+            <div class="action-group">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openMaintModal('${escapeHtml(m.id)}')">編集</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteMaintenance('${escapeHtml(m.id)}')">削除</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderFuel() {
+      const container = document.getElementById('fuelList');
+      // 日付昇順を優先し、同日なら走行距離昇順で並べることで同ODO・日付逆転のエッジケースを防止
+      const sortedAsc = appData.fuel.slice().sort((a, b) => {
+        const dateCmp = String(a.date || '').localeCompare(String(b.date || ''));
+        if (dateCmp !== 0) return dateCmp;
+        return (Number(a.odo) || 0) - (Number(b.odo) || 0);
+      });
+
+      let totalDist = 0;
+      let totalLiters = 0;
+      const economyMap = {};
+      const anomalyMap = {};
+
+      let anchorFull = null;
+      let pendingLiters = 0;
+      let partialCount = 0;
+      let prevOdo = null;
+
+      for (let i = 0; i < sortedAsc.length; i++) {
+        const entry = sortedAsc[i];
+        const isFull = String(entry.type || '').includes('満タン');
+        const liters = Number(entry.liters) || 0;
+        const odo = Number(entry.odo) || 0;
+
+        if (prevOdo !== null && odo < prevOdo) {
+          anomalyMap[entry.id] = 'ODO逆転';
+        }
+        prevOdo = odo;
+
+        if (!anchorFull) {
+          if (isFull) {
+            anchorFull = entry;
+            pendingLiters = 0;
+            partialCount = 0;
+          }
+          continue;
+        }
+
+        if (isFull) {
+          const dist = odo - (Number(anchorFull.odo) || 0);
+          const spanLiters = pendingLiters + liters;
+          if (dist > 0 && spanLiters > 0) {
+            const eco = dist / spanLiters;
+            economyMap[entry.id] = { eco, dist, partialCount };
+            totalDist += dist;
+            totalLiters += spanLiters;
+          }
+          anchorFull = entry;
+          pendingLiters = 0;
+          partialCount = 0;
+        } else {
+          pendingLiters += liters;
+          partialCount++;
+        }
+      }
+
+      const avgEco = totalLiters > 0 ? (totalDist / totalLiters).toFixed(2) + ' km/L' : '-- km/L';
+      document.getElementById('avgFuelEconomy').textContent = avgEco;
+
+      const sortedDesc = sortedAsc.slice().reverse();
+      const latestWithEco = sortedDesc.find(f => economyMap[f.id]);
+      document.getElementById('latestFuelEconomy').textContent = latestWithEco
+        ? economyMap[latestWithEco.id].eco.toFixed(2) + ' km/L'
+        : '-- km/L';
+
+      const totalFuelPrice = appData.fuel.reduce((sum, f) => sum + (Number(f.price) || 0), 0);
+      const totalFuelCostSubEl = document.getElementById('totalFuelCostSub');
+      if (totalFuelCostSubEl) {
+        totalFuelCostSubEl.textContent = `累計燃料代: ¥${totalFuelPrice.toLocaleString()}`;
+      }
+
+      const latestWithPrice = sortedDesc.find(f => (Number(f.price) || 0) > 0 && (Number(f.liters) || 0) > 0);
+      const avgUnitPriceEl = document.getElementById('avgFuelUnitPrice');
+      if (avgUnitPriceEl) {
+        if (latestWithPrice) {
+          const unitPrice = ((Number(latestWithPrice.price) || 0) / (Number(latestWithPrice.liters) || 1)).toFixed(1);
+          avgUnitPriceEl.textContent = `直近単価: ${unitPrice} 円/L`;
+        } else {
+          avgUnitPriceEl.textContent = '直近単価: -- 円/L';
+        }
+      }
+
+      if (!sortedDesc.length) {
+        container.innerHTML = '<div class="empty-state">給油記録がありません。「＋ 給油記録」から追加してください。</div>';
+        return;
+      }
+
+      container.innerHTML = sortedDesc.map(f => {
+        const info = economyMap[f.id];
+        const anomaly = anomalyMap[f.id];
+        const liters = Number(f.liters) || 0;
+        const price = Number(f.price) || 0;
+        const partialNote = info && info.partialCount > 0 ? ` / 一部${info.partialCount}回合算` : '';
+        let ecoBadge = `<span class="cat-tag">${escapeHtml(f.type)}</span>`;
+        if (anomaly) {
+          ecoBadge = `<span class="status-badge status-due">⚠️ ${anomaly}</span>`;
+        } else if (info) {
+          ecoBadge = `<span class="status-badge status-ok">${info.eco.toFixed(2)} km/L (+${info.dist}km${partialNote})</span>`;
+        }
+
+        return `
+          <div class="log-item">
+            <div class="log-top">
+              <div>
+                <div class="log-date-cat">
+                  <span>${escapeHtml(f.date || '-')}</span>
+                  <span>ODO: ${(Number(f.odo) || 0).toLocaleString()} km</span>
+                </div>
+                <div class="log-title">${liters.toFixed(2)} L ${price > 0 ? `/ ¥${price.toLocaleString()}` : ''}</div>
+              </div>
+              ${ecoBadge}
+            </div>
+            <div class="log-footer">
+              <span>${escapeHtml(f.type)}</span>
+              <div class="action-group">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openFuelModal('${escapeHtml(f.id)}')">編集</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteFuel('${escapeHtml(f.id)}')">削除</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderBike();
+      renderConsumables();
+      renderMaintenance();
+      renderFuel();
+    }
+
+    /* Modals Logic */
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('open');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
+
+    function closeAllModals() {
+      document.querySelectorAll('.modal-backdrop.open').forEach(el => el.classList.remove('open'));
+    }
+
+    function openBikeModal() {
+      document.getElementById('editBikeName').value = appData.bike.name || '';
+      updateModalPhotoStatus();
+      document.getElementById('editSpecTire').value = appData.bike.specTire || '';
+      document.getElementById('editSpecOil').value = appData.bike.specOil || '';
+      document.getElementById('editSpecTorque').value = appData.bike.specTorque || '';
+      document.getElementById('editSpecChain').value = appData.bike.specChain || '';
+      openModal('bikeModal');
+    }
+
+    function saveBikeSpec() {
+      const name = document.getElementById('editBikeName').value.trim();
+      if (name) appData.bike.name = name;
+      if (typeof appData.bike.photo !== 'string') appData.bike.photo = '';
+      appData.bike.specTire = document.getElementById('editSpecTire').value.trim();
+      appData.bike.specOil = document.getElementById('editSpecOil').value.trim();
+      appData.bike.specTorque = document.getElementById('editSpecTorque').value.trim();
+      appData.bike.specChain = document.getElementById('editSpecChain').value.trim();
+      saveData();
+      renderBike();
+      closeModal('bikeModal');
+    }
+
+    function openConsumableModal(editId = '') {
+      document.getElementById('editConsumableId').value = editId;
+      if (editId) {
+        const item = appData.consumables.find(c => c.id === editId);
+        if (!item) return;
+        document.getElementById('consumableModalTitle').textContent = '消耗品アイテム編集';
+        document.getElementById('consName').value = item.name;
+        document.getElementById('consInterval').value = item.interval;
+        document.getElementById('consLastOdo').value = item.lastOdo;
+        document.getElementById('consLastDate').value = item.lastDate || todayStr();
+      } else {
+        document.getElementById('consumableModalTitle').textContent = '消耗品アイテム追加';
+        document.getElementById('consName').value = '';
+        document.getElementById('consInterval').value = '3500';
+        document.getElementById('consLastOdo').value = appData.bike.odometer;
+        document.getElementById('consLastDate').value = todayStr();
+      }
+      openModal('consumableModal');
+    }
+
+    function saveConsumable() {
+      const editId = document.getElementById('editConsumableId').value;
+      const name = document.getElementById('consName').value.trim();
+      const interval = parseInt(document.getElementById('consInterval').value, 10);
+      const lastOdo = Math.max(0, parseInt(document.getElementById('consLastOdo').value, 10) || 0);
+      const lastDate = document.getElementById('consLastDate').value;
+
+      if (!name || isNaN(interval) || interval <= 0) {
+        alert('項目名と1以上の交換サイクル(km)を入力してください。');
+        return;
+      }
+
+      const duplicate = appData.consumables.find(c => c.id !== editId && normalizeName(c.name) === normalizeName(name));
+      if (duplicate) {
+        if (!confirm(`同じ名前の項目「${duplicate.name}」がすでに登録されています。重複して登録しますか？`)) {
+          return;
+        }
+      }
+
+      if (editId) {
+        const item = appData.consumables.find(c => c.id === editId);
+        if (item) {
+          item.name = name;
+          item.interval = interval;
+          item.lastOdo = lastOdo;
+          item.lastDate = lastDate;
+        }
+      } else {
+        appData.consumables.push({
+          id: 'c_' + Date.now(),
+          name,
+          interval,
+          lastOdo,
+          lastDate
+        });
+      }
+
+      saveData();
+      renderConsumables();
+      closeModal('consumableModal');
+    }
+
+    function deleteConsumable(id) {
+      if (!confirm('この消耗品項目を削除しますか？')) return;
+      appData.consumables = appData.consumables.filter(c => c.id !== id);
+      saveData();
+      renderConsumables();
+    }
+
+    function openMaintModal(editId = '') {
+      document.getElementById('editMaintId').value = editId;
+      if (editId) {
+        const m = appData.maintenance.find(x => x.id === editId);
+        if (!m) return;
+        document.getElementById('maintModalTitle').textContent = '整備・カスタム記録編集';
+        document.getElementById('maintDate').value = m.date;
+        document.getElementById('maintOdo').value = m.odo;
+        document.getElementById('maintCategory').value = m.category;
+        document.getElementById('maintCost').value = m.cost;
+        document.getElementById('maintTitle').value = m.title;
+        document.getElementById('maintNote').value = m.note || '';
+      } else {
+        document.getElementById('maintModalTitle').textContent = '整備・カスタム記録追加';
+        document.getElementById('maintDate').value = todayStr();
+        document.getElementById('maintOdo').value = appData.bike.odometer;
+        document.getElementById('maintCategory').value = 'オイル・油脂類';
+        document.getElementById('maintCost').value = '';
+        document.getElementById('maintTitle').value = '';
+        document.getElementById('maintNote').value = '';
+      }
+      openModal('maintModal');
+    }
+
+    function saveMaintenance() {
+      const editId = document.getElementById('editMaintId').value;
+      const date = document.getElementById('maintDate').value || todayStr();
+      const odo = Math.max(0, parseInt(document.getElementById('maintOdo').value, 10) || 0);
+      const category = document.getElementById('maintCategory').value;
+      const cost = Math.max(0, parseInt(document.getElementById('maintCost').value, 10) || 0);
+      const title = document.getElementById('maintTitle').value.trim();
+      const note = document.getElementById('maintNote').value.trim();
+
+      if (!title) {
+        alert('作業内容・パーツ名を入力してください。');
+        return;
+      }
+
+      if (editId) {
+        const m = appData.maintenance.find(x => x.id === editId);
+        if (m) {
+          Object.assign(m, { date, odo, category, cost, title, note });
+        }
+      } else {
+        appData.maintenance.unshift({
+          id: 'm_' + Date.now(),
+          date,
+          odo,
+          category,
+          cost,
+          title,
+          note
+        });
+        if (odo > appData.bike.odometer) {
+          previousOdoSnapshot = appData.bike.odometer;
+          appData.bike.odometer = odo;
+        }
+      }
+
+      saveData();
+      renderAll();
+      closeModal('maintModal');
+    }
+
+    function deleteMaintenance(id) {
+      if (!confirm('この整備記録を削除しますか？')) return;
+      appData.maintenance = appData.maintenance.filter(m => m.id !== id);
+      saveData();
+      renderMaintenance();
+    }
+
+    function openFuelModal(editId = '') {
+      document.getElementById('editFuelId').value = editId;
+      if (editId) {
+        const f = appData.fuel.find(x => x.id === editId);
+        if (!f) return;
+        document.getElementById('fuelModalTitle').textContent = '給油記録編集';
+        document.getElementById('fuelDate').value = f.date;
+        document.getElementById('fuelOdo').value = f.odo;
+        document.getElementById('fuelLiters').value = f.liters;
+        document.getElementById('fuelPrice').value = f.price || '';
+        document.getElementById('fuelType').value = f.type;
+      } else {
+        document.getElementById('fuelModalTitle').textContent = '給油記録追加';
+        document.getElementById('fuelDate').value = todayStr();
+        document.getElementById('fuelOdo').value = appData.bike.odometer;
+        document.getElementById('fuelLiters').value = '';
+        document.getElementById('fuelPrice').value = '';
+        document.getElementById('fuelType').value = 'ハイオク (満タン)';
+      }
+      openModal('fuelModal');
+    }
+
+    function saveFuel() {
+      const editId = document.getElementById('editFuelId').value;
+      const date = document.getElementById('fuelDate').value || todayStr();
+      const odo = Math.max(0, parseInt(document.getElementById('fuelOdo').value, 10) || 0);
+      const liters = parseFloat(document.getElementById('fuelLiters').value);
+      const price = Math.max(0, parseInt(document.getElementById('fuelPrice').value, 10) || 0);
+      const type = document.getElementById('fuelType').value;
+
+      if (!odo || isNaN(liters) || liters <= 0) {
+        alert('給油時オドメーターと0より大きい給油量(L)を入力してください。');
+        return;
+      }
+
+      if (editId) {
+        const f = appData.fuel.find(x => x.id === editId);
+        if (f) {
+          Object.assign(f, { date, odo, liters, price, type });
+        }
+      } else {
+        appData.fuel.push({
+          id: 'f_' + Date.now(),
+          date,
+          odo,
+          liters,
+          price,
+          type
+        });
+        if (odo > appData.bike.odometer) {
+          previousOdoSnapshot = appData.bike.odometer;
+          appData.bike.odometer = odo;
+        }
+      }
+
+      saveData();
+      renderAll();
+      closeModal('fuelModal');
+    }
+
+    function deleteFuel(id) {
+      if (!confirm('この給油記録を削除しますか？')) return;
+      appData.fuel = appData.fuel.filter(f => f.id !== id);
+      saveData();
+      renderAll();
+    }
+
+
+    async function copyBuildFingerprint() {
+      const previewEl = document.getElementById('buildHashPreview');
+      const payload = 'MOTO PIT LOG|Creator:マコト|Created:2026-12-11 17:36|App:moto_pit_log_v7';
+      let digestHex = '';
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const enc = new TextEncoder().encode(payload);
+          const buf = await window.crypto.subtle.digest('SHA-256', enc);
+          digestHex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {
+        digestHex = '';
+      }
+      if (!digestHex) {
+        let h = 2166136261;
+        for (let i = 0; i < payload.length; i++) {
+          h ^= payload.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        digestHex = 'fnv1a-' + (h >>> 0).toString(16);
+      }
+      const proofText = `作成者: マコト | 作成日時: 2026-12-11 17:36 | SHA-256: ${digestHex}`;
+      if (previewEl) previewEl.textContent = proofText;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(proofText);
+          alert('作成者証明＆ビルド指紋をクリップボードにコピーしました。\n\n' + proofText);
+        } else {
+          alert(proofText);
+        }
+      } catch (e) {
+        alert(proofText);
+      }
+    }
+
+    function openSettingsModal() {
+      openModal('settingsModal');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      downloadBlob(blob, `moto_pit_log_${todayStr()}.json`);
+    }
+
+    function csvCell(val) {
+      return `"${String(val === null || val === undefined ? '' : val).replace(/"/g, '""')}"`;
+    }
+
+    function exportCSV() {
+      const headers = ['日付', '走行距離(km)', 'カテゴリー', '作業内容', '費用(円)', 'メモ'].map(csvCell);
+      const rows = appData.maintenance.map(m => [
+        csvCell(m.date || ''),
+        csvCell(m.odo || 0),
+        csvCell(m.category || ''),
+        csvCell(m.title || ''),
+        csvCell(m.cost || 0),
+        csvCell(m.note || '')
+      ]);
+      const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      downloadBlob(blob, `moto_maintenance_${todayStr()}.csv`);
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function importJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (isValidData(parsed)) {
+            appData = parsed;
+            previousOdoSnapshot = null;
+            saveData();
+            renderAll();
+            closeModal('settingsModal');
+            alert('バックアップデータを復元しました。');
+          } else {
+            alert('不正なファイル形式です。');
+          }
+        } catch (err) {
+          alert('ファイルの読み込みに失敗しました。');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      if (!confirm('すべてのデータを全12項目プリセット状態に戻しますか？')) return;
+      appData = JSON.parse(JSON.stringify(defaultData));
+      previousOdoSnapshot = null;
+      saveData();
+      renderAll();
+      closeModal('settingsModal');
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // 数値入力欄のマイナス記号手入力を防止
+    document.querySelectorAll('input[type="number"]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        if (inp.value.includes('-')) {
+          inp.value = inp.value.replace(/-/g, '');
+        }
+      });
+    });
+
+    // モーダル背景タップ＆Escキーで閉じる
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) {
+          backdrop.classList.remove('open');
+        }
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAllModals();
+        closePhotoLightbox();
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>
