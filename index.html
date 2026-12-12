@@ -2,7 +2,7 @@
 ================================================================================
   MOTO PIT LOG - GARAGE EDITION
   Created by : マコト🏍
-  Updated at : 2026-12-12 17:46 (Debug Pass 8: History-wipe warning & save-to-JSON backup sync)
+  Updated at : 2026-12-12 18:00 (Debug Pass 11: Auto JSON snapshot recovery & file link)
   Distribution: Free distribution permitted (Credit to マコト🏍 appreciated)
 ================================================================================
 -->
@@ -167,6 +167,26 @@
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
+    }
+
+    .recovery-notice {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .recovery-notice.visible {
+      display: flex;
     }
 
     .shaken-banner {
@@ -1109,6 +1129,16 @@
       line-height: 1.45;
     }
 
+    .snapshot-box {
+      background: #12151a;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
     .form-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1317,13 +1347,18 @@
           <span>MOTO PIT LOG</span>
           <span class="brand-badge">GARAGE EDITION</span>
         </div>
-        <div class="created-date">作成者: マコト🏍 | 作成日時: 2026-12-12 17:46</div>
+        <div class="created-date">作成者: マコト🏍 | 作成日時: 2026-12-12 18:00</div>
       </div>
       <button type="button" class="icon-btn" onclick="openSettingsModal()" aria-label="設定・カラー変更・バックアップ">⚙️</button>
     </div>
   </header>
 
   <main>
+    <div class="recovery-notice" id="recoveryNotice">
+      <span id="recoveryNoticeText">保存済みJSONスナップショットからデータを自動復元しました。</span>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="dismissRecoveryNotice()">閉じる</button>
+    </div>
+
     <section class="card">
       <div class="shaken-banner shaken-none" id="shakenBanner">
         <div class="shaken-left">
@@ -1496,7 +1531,7 @@
   </main>
 
   <footer>
-    <div>MOTO PIT LOG | Created by <strong>マコト🏍</strong> | 作成日時: 2026-12-12 17:46</div>
+    <div>MOTO PIT LOG | Created by <strong>マコト🏍</strong> | 作成日時: 2026-12-12 18:00</div>
     <div style="margin-top:4px; font-size:0.7rem; opacity:0.85;">無料配布版（作成者クレジット表記あり・無断商用転売はご遠慮ください）</div>
   </footer>
 
@@ -1583,7 +1618,7 @@
 
       <label class="checkbox-inline">
         <input type="checkbox" id="bikeSaveSyncJsonCheck" checked>
-        <span>保存と同時にバックアップ保存 (JSON形式) も実行する</span>
+        <span>保存と同時にJSONバックアップ出力＆スナップショット保存を実行する</span>
       </label>
 
       <div class="wipe-warning-box">
@@ -1823,7 +1858,7 @@
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-box">
       <div class="modal-header">
-        <div class="modal-title">テーマカラー・バックアップ・設定</div>
+        <div class="modal-title">テーマカラー・JSONバックアップ・設定</div>
         <button type="button" class="icon-btn" onclick="closeModal('settingsModal')">✕</button>
       </div>
 
@@ -1832,22 +1867,28 @@
         <div class="theme-grid" id="themeGrid"></div>
       </div>
 
+      <div class="snapshot-box" id="jsonSnapshotStatus">
+        最新JSONスナップショット: 確認中...
+      </div>
+
       <div class="wipe-warning-box" style="margin-top:0; margin-bottom:14px;">
-        ⚠️ <strong>ネット履歴・サイトデータ削除の注意：</strong>ブラウザの履歴やサイトデータを削除すると、端末内の保存データ（localStorage / IndexedDB）も消去されます。履歴を消す前や重要な変更後は、必ず「バックアップ保存 (JSON形式)」で保存してください。
+        ⚠️ <strong>履歴削除とJSON復元の仕組み：</strong>ブラウザの履歴やサイトデータを消去すると保存領域が消える場合があります。直前にJSONバックアップ保存した最新スナップショットは起動時に自動復元を試みますが、確実な退避のためJSONファイルも手元に残してください。
       </div>
 
       <div style="display:flex; flex-direction:column; gap:10px;">
-        <button type="button" class="btn btn-primary" onclick="exportJSON()">📥 バックアップ保存 (JSON形式)</button>
+        <button type="button" class="btn btn-primary" onclick="exportJSON()">📥 バックアップ保存 (JSON形式・スナップショット更新)</button>
+        <button type="button" class="btn btn-secondary" id="restoreSnapshotBtn" onclick="restoreFromLatestSnapshot(false)">♻️ 最新JSONスナップショットから今すぐ復元</button>
+        <button type="button" class="btn btn-secondary" id="reloadLinkedJsonBtn" style="display:none;" onclick="reloadLinkedJsonFile()">🔄 紐づけたJSONファイルを再読み込み</button>
         <button type="button" class="btn btn-secondary" onclick="exportCSV()">📊 整備履歴をCSV出力 (Excel用)</button>
         <label class="btn btn-secondary" style="cursor:pointer;">
-          📤 JSONバックアップを読み込む
-          <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)">
+          📤 JSONバックアップファイルを選択して読み込む
+          <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event)">
         </label>
         <button type="button" class="btn btn-danger" style="margin-top:8px;" onclick="resetAllData()">⚠️ データを初期状態にリセット</button>
       </div>
       <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border-color); font-size:0.76rem; color:var(--text-secondary);">
         <div style="font-weight:700; color:var(--text-primary); margin-bottom:4px;">🛡️ 作成者・配布証明情報</div>
-        <div>作成者: <strong>マコト🏍</strong> / 作成日時: <strong>2026-12-12 17:46</strong></div>
+        <div>作成者: <strong>マコト🏍</strong> / 作成日時: <strong>2026-12-12 18:00</strong></div>
         <div style="margin-top:2px;">配布条件: 無料配布可（作成者表記「マコト🏍」の維持を推奨）</div>
         <div style="margin-top:6px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary btn-sm" onclick="copyBuildFingerprint()">🔑 ビルド指紋(SHA-256)を表示・コピー</button>
@@ -1858,12 +1899,14 @@
   </div>
 
   <script>
-    const BUILD_DATE = '2026-12-12 17:46';
-    const STORAGE_KEY = 'moto_pit_log_v8';
-    const PREV_STORAGE_KEYS = ['moto_pit_log_v7', 'moto_pit_log_v6', 'moto_pit_log_v5', 'moto_pit_log_v4', 'moto_pit_log_v3'];
+    const BUILD_DATE = '2026-12-12 18:00';
+    const STORAGE_KEY = 'moto_pit_log_v11';
+    const PREV_STORAGE_KEYS = ['moto_pit_log_v10', 'moto_pit_log_v9', 'moto_pit_log_v8', 'moto_pit_log_v7', 'moto_pit_log_v6', 'moto_pit_log_v5', 'moto_pit_log_v4', 'moto_pit_log_v3'];
     const IDB_NAME = 'MotoPitLogDB';
     const IDB_STORE = 'pit_store';
     const IDB_RECORD_KEY = 'current_state';
+    const IDB_JSON_SNAPSHOT_KEY = 'latest_json_snapshot';
+    const IDB_FILE_HANDLE_KEY = 'linked_json_handle';
     const HASH_PREFIX = '#mpl=';
     const DAYS_PER_MONTH = 30.4375;
     const SHAKEN_ALERT_DAYS = 30;
@@ -1873,6 +1916,8 @@
     let previousOdo = null;
     let startupShakenAlertShown = false;
     let lastExplicitSaveAt = 0;
+    let linkedFileHandle = null;
+    let latestSnapshotMeta = null;
 
     const THEME_PRESETS = {
       kawasaki: {
@@ -2019,6 +2064,19 @@
       const jsonStr = JSON.stringify(String(str === null || str === undefined ? '' : str));
       const inner = jsonStr.slice(1, -1).replace(/'/g, "\\'");
       return escapeHtml(inner);
+    }
+
+    function showRecoveryNotice(msg) {
+      const el = document.getElementById('recoveryNotice');
+      const txt = document.getElementById('recoveryNoticeText');
+      if (!el || !txt) return;
+      txt.textContent = msg;
+      el.classList.add('visible');
+    }
+
+    function dismissRecoveryNotice() {
+      const el = document.getElementById('recoveryNotice');
+      if (el) el.classList.remove('visible');
     }
 
     function applyTheme(themeKey) {
@@ -2230,14 +2288,14 @@
       });
     }
 
-    async function saveToIDB(serialized) {
+    async function idbPut(key, val) {
       const db = await openIDB();
       if (!db) return false;
       return new Promise((resolve) => {
         try {
           const tx = db.transaction(IDB_STORE, 'readwrite');
           const store = tx.objectStore(IDB_STORE);
-          store.put(serialized, IDB_RECORD_KEY);
+          store.put(val, key);
           tx.oncomplete = () => resolve(true);
           tx.onerror = () => resolve(false);
         } catch (e) {
@@ -2246,14 +2304,14 @@
       });
     }
 
-    async function loadFromIDB() {
+    async function idbGet(key) {
       const db = await openIDB();
       if (!db) return null;
       return new Promise((resolve) => {
         try {
           const tx = db.transaction(IDB_STORE, 'readonly');
           const store = tx.objectStore(IDB_STORE);
-          const req = store.get(IDB_RECORD_KEY);
+          const req = store.get(key);
           req.onsuccess = () => resolve(req.result || null);
           req.onerror = () => resolve(null);
         } catch (e) {
@@ -2262,11 +2320,84 @@
       });
     }
 
+    async function saveToIDB(serialized) {
+      return idbPut(IDB_RECORD_KEY, serialized);
+    }
+
+    async function loadFromIDB() {
+      return idbGet(IDB_RECORD_KEY);
+    }
+
+    async function saveJsonSnapshot(serialized, fileName = '') {
+      const payload = {
+        savedAt: new Date().toISOString(),
+        savedAtLabel: new Date().toLocaleString('ja-JP'),
+        fileName: fileName || buildBackupFileName(),
+        jsonText: serialized
+      };
+      latestSnapshotMeta = {
+        savedAtLabel: payload.savedAtLabel,
+        fileName: payload.fileName
+      };
+      memoryStore[IDB_JSON_SNAPSHOT_KEY] = payload;
+      await idbPut(IDB_JSON_SNAPSHOT_KEY, payload);
+      renderSnapshotStatus();
+    }
+
+    async function loadJsonSnapshot() {
+      if (memoryStore[IDB_JSON_SNAPSHOT_KEY]) {
+        return memoryStore[IDB_JSON_SNAPSHOT_KEY];
+      }
+      const snap = await idbGet(IDB_JSON_SNAPSHOT_KEY);
+      if (snap && typeof snap === 'object' && typeof snap.jsonText === 'string') {
+        memoryStore[IDB_JSON_SNAPSHOT_KEY] = snap;
+        latestSnapshotMeta = {
+          savedAtLabel: snap.savedAtLabel || '',
+          fileName: snap.fileName || ''
+        };
+        return snap;
+      }
+      return null;
+    }
+
+    async function saveLinkedFileHandle(handle) {
+      linkedFileHandle = handle || null;
+      if (handle) {
+        await idbPut(IDB_FILE_HANDLE_KEY, handle);
+      }
+      renderSnapshotStatus();
+    }
+
+    async function loadLinkedFileHandle() {
+      if (linkedFileHandle) return linkedFileHandle;
+      const h = await idbGet(IDB_FILE_HANDLE_KEY);
+      if (h && typeof h.getFile === 'function') {
+        linkedFileHandle = h;
+        return h;
+      }
+      return null;
+    }
+
+    function renderSnapshotStatus() {
+      const box = document.getElementById('jsonSnapshotStatus');
+      const reloadBtn = document.getElementById('reloadLinkedJsonBtn');
+      if (reloadBtn) {
+        reloadBtn.style.display = linkedFileHandle ? 'inline-flex' : 'none';
+      }
+      if (!box) return;
+      if (latestSnapshotMeta && latestSnapshotMeta.savedAtLabel) {
+        const linkedText = linkedFileHandle ? ` / 紐づけファイル: ${escapeHtml(linkedFileHandle.name || 'あり')}` : '';
+        box.innerHTML = `最新JSONスナップショット: <strong>${escapeHtml(latestSnapshotMeta.savedAtLabel)}</strong> (${escapeHtml(latestSnapshotMeta.fileName || 'JSON')})${linkedText}`;
+      } else {
+        box.textContent = '最新JSONスナップショット: 未作成（「バックアップ保存 (JSON形式)」を実行すると自動保存されます）';
+      }
+    }
+
     function readLocalStorageRaw() {
       try {
         if (!window.localStorage) return null;
-        const rawV8 = window.localStorage.getItem(STORAGE_KEY);
-        if (rawV8) return rawV8;
+        const rawV11 = window.localStorage.getItem(STORAGE_KEY);
+        if (rawV11) return rawV11;
         for (const oldKey of PREV_STORAGE_KEYS) {
           const rawOld = window.localStorage.getItem(oldKey);
           if (rawOld) return rawOld;
@@ -2295,12 +2426,15 @@
     function applyHashMetaFallback(record, meta, hadPersistentStorage) {
       if (!meta || typeof meta !== 'object') return record;
       const next = normalizeSingleRecord(record, record.theme);
-      if (hadPersistentStorage) {
+      if (hadPersistentStorage || meta.sd) {
         if (!next.bike.shakenDate && typeof meta.sd === 'string' && meta.sd) {
           next.bike.shakenDate = meta.sd;
         }
         if (typeof meta.k === 'string' && meta.k.trim() && (!next.bike.kind || next.bike.kind === 'バイク')) {
           next.bike.kind = meta.k.trim();
+        }
+        if (typeof meta.n === 'string' && meta.n.trim() && !hadPersistentStorage) {
+          next.bike.name = meta.n.trim();
         }
       }
       return next;
@@ -2341,9 +2475,42 @@
       return `moto_pit_log_${safeBike}_${y}-${m}-${d}_${hh}${mm}.json`;
     }
 
-    function triggerJsonBackupDownload(silent = false) {
-      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
-      downloadBlob(blob, buildBackupFileName());
+    async function triggerJsonBackupDownload(silent = false) {
+      const serialized = JSON.stringify(appData, null, 2);
+      const fileName = buildBackupFileName();
+      await saveJsonSnapshot(serialized, fileName);
+
+      if (typeof window.showSaveFilePicker === 'function') {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: fileName,
+            types: [{
+              description: 'JSON Backup File',
+              accept: { 'application/json': ['.json'] }
+            }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(serialized);
+          await writable.close();
+          await saveLinkedFileHandle(handle);
+          if (!silent) {
+            const badge = document.getElementById('odoSavedBadge');
+            if (badge) {
+              badge.style.color = 'var(--accent)';
+              badge.textContent = 'JSON保存＆連携 ✓';
+              setTimeout(() => { badge.textContent = '保存済み'; }, 1800);
+            }
+          }
+          return;
+        } catch (errPicker) {
+          if (errPicker && errPicker.name === 'AbortError') {
+            return;
+          }
+        }
+      }
+
+      const blob = new Blob([serialized], { type: 'application/json' });
+      downloadBlob(blob, fileName);
       if (!silent) {
         const badge = document.getElementById('odoSavedBadge');
         if (badge) {
@@ -2382,13 +2549,86 @@
       return true;
     }
 
+    async function restoreFromLatestSnapshot(isAutoOnStartup = false) {
+      const snap = await loadJsonSnapshot();
+      if (!snap || !snap.jsonText) {
+        if (!isAutoOnStartup) {
+          alert('保存されている最新JSONスナップショットが見つかりませんでした。');
+        }
+        return false;
+      }
+      try {
+        const parsed = JSON.parse(snap.jsonText);
+        if (!isValidMultiData(parsed) && !isValidSingleData(parsed)) {
+          if (!isAutoOnStartup) alert('スナップショットのデータ形式が正しくありません。');
+          return false;
+        }
+        appData = normalizeStoreData(parsed);
+        applyTheme(appData.theme);
+        previousOdo = null;
+        saveData();
+        renderAll();
+        renderSnapshotStatus();
+        if (isAutoOnStartup) {
+          showRecoveryNotice(`最新JSONスナップショット（${snap.savedAtLabel || '保存済み'}）からデータを自動復元しました。`);
+        } else {
+          closeModal('settingsModal');
+          alert(`最新JSONスナップショット（${snap.savedAtLabel || '保存済み'}）から復元しました。`);
+        }
+        return true;
+      } catch (e) {
+        if (!isAutoOnStartup) alert('スナップショットの復元に失敗しました。');
+        return false;
+      }
+    }
+
+    async function reloadLinkedJsonFile() {
+      const handle = await loadLinkedFileHandle();
+      if (!handle || typeof handle.getFile !== 'function') {
+        alert('紐づけられたJSONファイルがありません。JSONファイルを選択して読み込んでください。');
+        return;
+      }
+      try {
+        if (typeof handle.queryPermission === 'function') {
+          let perm = await handle.queryPermission({ mode: 'read' });
+          if (perm !== 'granted' && typeof handle.requestPermission === 'function') {
+            perm = await handle.requestPermission({ mode: 'read' });
+          }
+          if (perm !== 'granted') {
+            alert('ファイルの読み取り許可が得られませんでした。');
+            return;
+          }
+        }
+        const file = await handle.getFile();
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!isValidMultiData(parsed) && !isValidSingleData(parsed)) {
+          alert('不正なJSONファイル形式です。');
+          return;
+        }
+        appData = normalizeStoreData(parsed);
+        applyTheme(appData.theme);
+        previousOdo = null;
+        saveData();
+        await saveJsonSnapshot(JSON.stringify(appData, null, 2), file.name);
+        renderAll();
+        closeModal('settingsModal');
+        alert(`紐づけJSON（${file.name}）を再読み込みしました。`);
+      } catch (e) {
+        alert('紐づけたJSONファイルの再読み込みに失敗しました。');
+      }
+    }
+
     async function hydrateFromMultiStorageOnStartup() {
       const rawLs = readLocalStorageRaw();
       const rawIdb = await loadFromIDB();
+      const snap = await loadJsonSnapshot();
+      await loadLinkedFileHandle();
       const hashMeta = readHashMeta();
 
       let lsRec = null;
       let idbRec = null;
+      let snapRec = null;
 
       if (rawLs) {
         try {
@@ -2404,9 +2644,30 @@
           idbRec = null;
         }
       }
+      if (snap && snap.jsonText) {
+        try {
+          snapRec = normalizeStoreData(JSON.parse(snap.jsonText));
+        } catch (e) {
+          snapRec = null;
+        }
+      }
 
-      let restored = null;
       const hadStorage = Boolean(lsRec || idbRec);
+      let restored = null;
+
+      if (!hadStorage && snapRec) {
+        restored = snapRec;
+        if ((restored.updatedAt || 0) >= lastExplicitSaveAt) {
+          restored = applyHashMetaFallback(restored, hashMeta, true);
+          appData = restored;
+          applyTheme(appData.theme);
+          saveData();
+          renderAll();
+          showRecoveryNotice(`最新JSONスナップショット（${snap.savedAtLabel || '保存済み'}）から車検情報・記録を自動復元しました。`);
+        }
+        return;
+      }
+
       if (lsRec && idbRec) {
         restored = (idbRec.updatedAt || 0) > (lsRec.updatedAt || 0) ? idbRec : lsRec;
       } else {
@@ -3575,7 +3836,7 @@
 
       if (shouldExportJson) {
         setTimeout(() => {
-          triggerJsonBackupDownload(false);
+          void triggerJsonBackupDownload(false);
         }, 60);
       }
 
@@ -3822,7 +4083,7 @@
 
     async function copyBuildFingerprint() {
       const previewEl = document.getElementById('buildHashPreview');
-      const payload = `MOTO PIT LOG|Creator:マコト🏍|Created:${BUILD_DATE}|App:moto_pit_log_v8_single_bike`;
+      const payload = `MOTO PIT LOG|Creator:マコト🏍|Created:${BUILD_DATE}|App:moto_pit_log_v11_single_bike`;
       let digestHex = '';
       try {
         if (window.crypto && window.crypto.subtle) {
@@ -3855,13 +4116,16 @@
       }
     }
 
-    function openSettingsModal() {
+    async function openSettingsModal() {
       renderThemeSelector();
+      await loadJsonSnapshot();
+      await loadLinkedFileHandle();
+      renderSnapshotStatus();
       openModal('settingsModal');
     }
 
     function exportJSON() {
-      triggerJsonBackupDownload(false);
+      void triggerJsonBackupDownload(false);
     }
 
     function csvCell(val) {
@@ -3899,7 +4163,7 @@
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function(e) {
+      reader.onload = async function(e) {
         try {
           const parsed = JSON.parse(e.target.result);
           if (isValidMultiData(parsed) || isValidSingleData(parsed)) {
@@ -3907,9 +4171,10 @@
             applyTheme(appData.theme);
             previousOdo = null;
             saveData();
+            await saveJsonSnapshot(JSON.stringify(appData, null, 2), file.name);
             renderAll();
             closeModal('settingsModal');
-            alert('バックアップデータを復元しました。');
+            alert('バックアップデータを復元し、スナップショットも更新しました。');
           } else {
             alert('不正なファイル形式です。');
           }
