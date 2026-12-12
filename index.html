@@ -1,9 +1,9 @@
 <!--
 ================================================================================
   MOTO PIT LOG - GARAGE EDITION
-  Created by : マコト
-  Updated at : 2026-12-12 (Single-vehicle mode + Shaken-synced cycle + Shaken renewal on completion + 0km interval + Oil-change count sync + Rear brake pad preset + NFKC norm)
-  Distribution: Free distribution permitted (Credit to マコト appreciated)
+  Created by : マコト🏍
+  Updated at : 2026-12-12 14:18 (Fix: decouple status signal colors from theme accent)
+  Distribution: Free distribution permitted (Credit to マコト🏍 appreciated)
 ================================================================================
 -->
 <!DOCTYPE html>
@@ -15,8 +15,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="MOTO PIT LOG">
   <meta name="theme-color" content="#0f1115">
-  <meta name="author" content="マコト">
-  <meta name="copyright" content="Copyright (c) 2026 マコト. Free to distribute (Non-commercial / Attribution requested).">
+  <meta name="author" content="マコト🏍">
+  <meta name="copyright" content="Copyright (c) 2026 マコト🏍. Free to distribute (Non-commercial / Attribution requested).">
   <title>MOTO PIT LOG - バイク整備・消耗品・燃費管理</title>
   <style>
     :root {
@@ -29,6 +29,17 @@
       --accent: #84cc16;
       --accent-hover: #65a30d;
       --accent-dim: rgba(132, 204, 22, 0.15);
+      --accent-border: rgba(132, 204, 22, 0.4);
+      --accent-soft-bg: rgba(132, 204, 22, 0.08);
+      --accent-on-text: #0f1115;
+
+      /* ステータス専用カラー（テーマカラーとは独立して常に信号色を維持） */
+      --ok-color: #22c55e;
+      --ok-text: #86efac;
+      --ok-dim: rgba(34, 197, 94, 0.16);
+      --ok-border: rgba(34, 197, 94, 0.45);
+      --ok-soft-bg: rgba(34, 197, 94, 0.09);
+
       --warning: #f59e0b;
       --danger: #ef4444;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -82,13 +93,14 @@
       font-weight: 800;
       letter-spacing: 0.04em;
       color: var(--accent);
+      transition: color 0.2s ease;
     }
 
     .brand-badge {
       font-size: 0.65rem;
       background: var(--accent-dim);
       color: var(--accent);
-      border: 1px solid rgba(132, 204, 22, 0.35);
+      border: 1px solid var(--accent-border);
       padding: 1px 6px;
       border-radius: 4px;
       font-weight: 700;
@@ -98,6 +110,7 @@
       font-size: 0.7rem;
       color: var(--text-secondary);
       margin-top: 2px;
+      font-variant-numeric: tabular-nums;
     }
 
     .icon-btn {
@@ -171,8 +184,8 @@
     }
 
     .shaken-banner.shaken-green {
-      background: rgba(132, 204, 22, 0.08);
-      border-color: rgba(132, 204, 22, 0.35);
+      background: var(--ok-soft-bg);
+      border-color: var(--ok-border);
     }
 
     .shaken-banner.shaken-yellow {
@@ -222,9 +235,9 @@
     }
 
     .shaken-pill.green {
-      background: rgba(132, 204, 22, 0.2);
-      color: #bef264;
-      border: 1px solid rgba(132, 204, 22, 0.45);
+      background: var(--ok-dim);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
     }
 
     .shaken-pill.yellow {
@@ -252,7 +265,7 @@
       border-radius: 999px;
       background: var(--accent-dim);
       color: var(--accent);
-      border: 1px solid rgba(132, 204, 22, 0.35);
+      border: 1px solid var(--accent-border);
       display: inline-block;
       margin-left: 6px;
       vertical-align: middle;
@@ -435,7 +448,7 @@
 
     .quick-btn.primary {
       background: var(--accent);
-      color: #0f1115;
+      color: var(--accent-on-text);
       border-color: var(--accent);
     }
 
@@ -584,7 +597,7 @@
 
     .btn-primary {
       background: var(--accent);
-      color: #0f1115;
+      color: var(--accent-on-text);
     }
 
     .btn-primary:active {
@@ -629,8 +642,9 @@
     }
 
     .summary-pill.ok {
-      border-color: rgba(132, 204, 22, 0.45);
-      color: var(--accent);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+      background: var(--ok-soft-bg);
     }
 
     .summary-pill.due {
@@ -704,8 +718,8 @@
     }
 
     .state-green {
-      border-color: rgba(132, 204, 22, 0.35) !important;
-      background: linear-gradient(180deg, rgba(132, 204, 22, 0.05) 0%, #12151a 100%) !important;
+      border-color: var(--ok-border) !important;
+      background: linear-gradient(180deg, var(--ok-soft-bg) 0%, #12151a 100%) !important;
     }
 
     .state-yellow {
@@ -721,9 +735,9 @@
     }
 
     .badge-green {
-      background: rgba(132, 204, 22, 0.18);
-      color: #bef264;
-      border: 1px solid rgba(132, 204, 22, 0.45);
+      background: var(--ok-dim);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
     }
 
     .badge-yellow {
@@ -793,9 +807,9 @@
     }
 
     .status-ok {
-      background: rgba(132, 204, 22, 0.18);
-      color: #bef264;
-      border: 1px solid rgba(132, 204, 22, 0.4);
+      background: var(--ok-dim);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
     }
 
     .status-warn {
@@ -1108,6 +1122,42 @@
       flex-shrink: 0;
     }
 
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .theme-btn {
+      background: #12151a;
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .theme-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .theme-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
     .lightbox-backdrop {
       position: fixed;
       inset: 0;
@@ -1244,6 +1294,7 @@
       text-align: center;
       font-size: 0.75rem;
       color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
     }
   </style>
 </head>
@@ -1256,9 +1307,9 @@
           <span>MOTO PIT LOG</span>
           <span class="brand-badge">GARAGE EDITION</span>
         </div>
-        <div class="created-date">作成者: マコト | 更新日: 2026-12-12</div>
+        <div class="created-date">作成者: マコト🏍 | 作成日時: 2026-12-12 14:18</div>
       </div>
-      <button type="button" class="icon-btn" onclick="openSettingsModal()" aria-label="設定・バックアップ">⚙️</button>
+      <button type="button" class="icon-btn" onclick="openSettingsModal()" aria-label="設定・カラー変更・バックアップ">⚙️</button>
     </div>
   </header>
 
@@ -1383,7 +1434,7 @@
             <div class="stat-value" id="totalMaintCost">¥0</div>
           </div>
           <div class="stat-box">
-            <div class="stat-label">記録件数 / 年間維持費計</div>
+            <div class="stat-label">記録件数</div>
             <div class="stat-value" id="totalMaintCount">0件</div>
           </div>
         </div>
@@ -1440,7 +1491,7 @@
   </main>
 
   <footer>
-    <div>MOTO PIT LOG | Created by <strong>マコト</strong> | 更新日: 2026-12-12</div>
+    <div>MOTO PIT LOG | Created by <strong>マコト🏍</strong> | 作成日時: 2026-12-12 14:18</div>
     <div style="margin-top:4px; font-size:0.7rem; opacity:0.85;">無料配布版（作成者クレジット表記あり・無断商用転売はご遠慮ください）</div>
   </footer>
 
@@ -1761,13 +1812,19 @@
     </div>
   </div>
 
-  <!-- モーダル5: 設定・データ管理 -->
+  <!-- モーダル5: 設定・テーマカラー・データ管理 -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-box">
       <div class="modal-header">
-        <div class="modal-title">データバックアップ・設定</div>
+        <div class="modal-title">テーマカラー・バックアップ・設定</div>
         <button type="button" class="icon-btn" onclick="closeModal('settingsModal')">✕</button>
       </div>
+
+      <div class="form-group">
+        <label>🎨 アプリのテーマカラー選択</label>
+        <div class="theme-grid" id="themeGrid"></div>
+      </div>
+
       <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:14px;">
         愛車のデータはこの端末のブラウザ内に自動保存されます。機種変更や万が一の消去に備えて定期的にバックアップを書き出してください。
       </p>
@@ -1782,8 +1839,8 @@
       </div>
       <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border-color); font-size:0.76rem; color:var(--text-secondary);">
         <div style="font-weight:700; color:var(--text-primary); margin-bottom:4px;">🛡️ 作成者・配布証明情報</div>
-        <div>作成者: <strong>マコト</strong> / 更新日: <strong>2026-12-12</strong></div>
-        <div style="margin-top:2px;">配布条件: 無料配布可（作成者表記「マコト」の維持を推奨）</div>
+        <div>作成者: <strong>マコト🏍</strong> / 作成日時: <strong>2026-12-12 14:18</strong></div>
+        <div style="margin-top:2px;">配布条件: 無料配布可（作成者表記「マコト🏍」の維持を推奨）</div>
         <div style="margin-top:6px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary btn-sm" onclick="copyBuildFingerprint()">🔑 ビルド指紋(SHA-256)を表示・コピー</button>
           <span id="buildHashPreview" style="font-family:monospace; font-size:0.7rem; color:var(--accent); word-break:break-all;"></span>
@@ -1793,7 +1850,7 @@
   </div>
 
   <script>
-    const BUILD_DATE = '2026-12-12';
+    const BUILD_DATE = '2026-12-12 14:18';
     const STORAGE_KEY = 'moto_pit_log_v7';
     const PREV_STORAGE_KEYS = ['moto_pit_log_v6', 'moto_pit_log_v5', 'moto_pit_log_v4', 'moto_pit_log_v3'];
     const DAYS_PER_MONTH = 30.4375;
@@ -1802,6 +1859,63 @@
     const memoryStore = {};
     let previousOdo = null;
     let startupShakenAlertShown = false;
+
+    const THEME_PRESETS = {
+      kawasaki: {
+        label: 'カワサキ ライムグリーン',
+        accent: '#84cc16',
+        hover: '#65a30d',
+        dim: 'rgba(132, 204, 22, 0.15)',
+        border: 'rgba(132, 204, 22, 0.42)',
+        softBg: 'rgba(132, 204, 22, 0.08)',
+        onText: '#0f1115'
+      },
+      red: {
+        label: 'ホンダ / ドゥカティ レッド',
+        accent: '#f43f5e',
+        hover: '#e11d48',
+        dim: 'rgba(244, 63, 94, 0.16)',
+        border: 'rgba(244, 63, 94, 0.45)',
+        softBg: 'rgba(244, 63, 94, 0.08)',
+        onText: '#ffffff'
+      },
+      blue: {
+        label: 'ヤマハ / スズキ ブルー',
+        accent: '#38bdf8',
+        hover: '#0284c7',
+        dim: 'rgba(56, 189, 248, 0.16)',
+        border: 'rgba(56, 189, 248, 0.45)',
+        softBg: 'rgba(56, 189, 248, 0.08)',
+        onText: '#0f1115'
+      },
+      yellow: {
+        label: 'インターカラー イエロー',
+        accent: '#facc15',
+        hover: '#eab308',
+        dim: 'rgba(250, 204, 21, 0.16)',
+        border: 'rgba(250, 204, 21, 0.45)',
+        softBg: 'rgba(250, 204, 21, 0.08)',
+        onText: '#0f1115'
+      },
+      orange: {
+        label: 'KTM / レプソル オレンジ',
+        accent: '#fb923c',
+        hover: '#f97316',
+        dim: 'rgba(251, 146, 60, 0.16)',
+        border: 'rgba(251, 146, 60, 0.45)',
+        softBg: 'rgba(251, 146, 60, 0.08)',
+        onText: '#0f1115'
+      },
+      silver: {
+        label: 'モノトーン / シルバー',
+        accent: '#e2e8f0',
+        hover: '#cbd5e1',
+        dim: 'rgba(226, 232, 240, 0.15)',
+        border: 'rgba(226, 232, 240, 0.42)',
+        softBg: 'rgba(226, 232, 240, 0.07)',
+        onText: '#0f1115'
+      }
+    };
 
     const CONSUMABLE_PRESETS = [
       { name: 'チェーン清掃・注油', interval: 500, intervalMonths: 1, oilChangeEveryN: 0, syncWithShaken: false, cat: 'チェーン・駆動系', desc: '500km または 1ヶ月ごと' },
@@ -1822,6 +1936,7 @@
     ];
 
     const defaultData = {
+      theme: 'kawasaki',
       bike: {
         name: 'Kawasaki Ninja ZX-4RR',
         kind: 'バイク',
@@ -1875,6 +1990,39 @@
       ]
     };
 
+    function applyTheme(themeKey) {
+      const key = THEME_PRESETS[themeKey] ? themeKey : 'kawasaki';
+      const t = THEME_PRESETS[key];
+      const root = document.documentElement;
+      root.style.setProperty('--accent', t.accent);
+      root.style.setProperty('--accent-hover', t.hover);
+      root.style.setProperty('--accent-dim', t.dim);
+      root.style.setProperty('--accent-border', t.border);
+      root.style.setProperty('--accent-soft-bg', t.softBg);
+      root.style.setProperty('--accent-on-text', t.onText);
+      if (appData) appData.theme = key;
+    }
+
+    function selectTheme(themeKey) {
+      applyTheme(themeKey);
+      saveData();
+      renderThemeSelector();
+      renderShakenBanner();
+      renderConsumables();
+    }
+
+    function renderThemeSelector() {
+      const grid = document.getElementById('themeGrid');
+      if (!grid) return;
+      const current = THEME_PRESETS[appData.theme] ? appData.theme : 'kawasaki';
+      grid.innerHTML = Object.entries(THEME_PRESETS).map(([key, t]) => `
+        <button type="button" class="theme-btn ${key === current ? 'active' : ''}" onclick="selectTheme('${key}')">
+          <span class="theme-dot" style="background:${t.accent};"></span>
+          <span>${escapeHtml(t.label)}</span>
+        </button>
+      `).join('');
+    }
+
     function normalizeConsumableItem(c) {
       const monthsVal = Math.max(0, parseInt(c && c.intervalMonths, 10) || 0);
       const kmVal = Math.max(0, parseInt(c && c.interval, 10) || 0);
@@ -1892,13 +2040,16 @@
       };
     }
 
-    function normalizeSingleRecord(rec) {
+    function normalizeSingleRecord(rec, overrideTheme) {
       const bikeObj = (rec && rec.bike && typeof rec.bike === 'object') ? rec.bike : {};
       const kindVal = typeof bikeObj.kind === 'string' && bikeObj.kind.trim() ? bikeObj.kind.trim() : 'バイク';
       const hasShakenVal = typeof bikeObj.hasShaken === 'boolean'
         ? bikeObj.hasShaken
         : (kindVal !== '自転車');
+      const rawTheme = overrideTheme || (rec && rec.theme) || 'kawasaki';
+      const validTheme = THEME_PRESETS[rawTheme] ? rawTheme : 'kawasaki';
       return {
+        theme: validTheme,
         bike: {
           name: typeof bikeObj.name === 'string' && bikeObj.name.trim() ? bikeObj.name.trim() : 'Kawasaki Ninja ZX-4RR',
           kind: kindVal,
@@ -1942,7 +2093,7 @@
     function normalizeStoreData(rawObj) {
       if (isValidMultiData(rawObj)) {
         const picked = rawObj.vehicles.find(v => v && v.id === rawObj.activeVehicleId) || rawObj.vehicles[0];
-        return normalizeSingleRecord(picked);
+        return normalizeSingleRecord(picked, rawObj.theme);
       }
       if (isValidSingleData(rawObj)) {
         return normalizeSingleRecord(rawObj);
@@ -1970,11 +2121,11 @@
     }
 
     let appData = loadData();
+    applyTheme(appData.theme);
 
     function saveData() {
-      appData = normalizeSingleRecord(appData);
-      const serialized = JSON.stringify(appData);
-      memoryStore[STORAGE_KEY] = JSON.parse(serialized);
+      const candidate = normalizeSingleRecord(appData, appData.theme);
+      const serialized = JSON.stringify(candidate);
       let quotaExceeded = false;
       try {
         if (window.localStorage) {
@@ -1995,6 +2146,8 @@
         alert('ブラウザの保存容量上限に達したため、変更を保存できませんでした。車両の写真を削除するか、別の画像をお試しください。');
         return false;
       }
+      appData = candidate;
+      memoryStore[STORAGE_KEY] = JSON.parse(serialized);
       if (badge) {
         badge.style.color = 'var(--accent)';
         badge.textContent = '自動保存完了 ✓';
@@ -2496,12 +2649,13 @@
       const barPct = Math.min(100, Math.max(0, activePct));
       const closestRemainingRatio = best.ratioRemaining;
 
+      /* ステータス信号色はテーマカラーと独立して固定（余裕=緑、まもなく=黄、超過=赤） */
       let colorTone = 'green';
       let cardClass = 'state-green';
       let badgeClass = 'badge-green';
       let statusClass = 'status-ok';
-      let barColor = '#84cc16';
-      let prioLabel = '余裕 (緑)';
+      let barColor = '#22c55e';
+      let prioLabel = '余裕';
 
       if (best.isOver) {
         colorTone = 'red';
@@ -2509,14 +2663,14 @@
         badgeClass = 'badge-red';
         statusClass = 'status-due';
         barColor = '#ef4444';
-        prioLabel = '超過・要交換 (赤)';
+        prioLabel = '超過・要交換';
       } else if (best.isSoon) {
         colorTone = 'yellow';
         cardClass = 'state-yellow';
         badgeClass = 'badge-yellow';
         statusClass = 'status-warn';
         barColor = '#f59e0b';
-        prioLabel = 'まもなく (黄)';
+        prioLabel = 'まもなく';
       }
 
       const tier = best.isOver ? 0 : 1;
@@ -2706,9 +2860,9 @@
 
       summaryBar.innerHTML = `
         <span class="summary-pill">距離・期間・オイル回数・車検時の近い順に自動整列（全 ${appData.consumables.length} 項目）</span>
-        ${redCount > 0 ? `<span class="summary-pill due">🔴 超過 (赤): ${redCount}件</span>` : ''}
-        ${yellowCount > 0 ? `<span class="summary-pill warn">🟡 まもなく (黄): ${yellowCount}件</span>` : ''}
-        ${greenCount > 0 ? `<span class="summary-pill ok">🟢 余裕あり (緑): ${greenCount}件</span>` : ''}
+        ${redCount > 0 ? `<span class="summary-pill due">🔴 超過: ${redCount}件</span>` : ''}
+        ${yellowCount > 0 ? `<span class="summary-pill warn">🟡 まもなく: ${yellowCount}件</span>` : ''}
+        ${greenCount > 0 ? `<span class="summary-pill ok">🟢 余裕あり: ${greenCount}件</span>` : ''}
       `;
     }
 
@@ -3317,13 +3471,14 @@
     function saveFuel() {
       const editId = document.getElementById('editFuelId').value;
       const date = document.getElementById('fuelDate').value || todayStr();
-      const odo = Math.max(0, parseInt(document.getElementById('fuelOdo').value, 10) || 0);
+      const rawOdo = parseInt(document.getElementById('fuelOdo').value, 10);
+      const odo = isNaN(rawOdo) ? NaN : Math.max(0, rawOdo);
       const liters = parseFloat(document.getElementById('fuelLiters').value);
       const price = Math.max(0, parseInt(document.getElementById('fuelPrice').value, 10) || 0);
       const type = document.getElementById('fuelType').value;
 
-      if (!odo || isNaN(liters) || liters <= 0) {
-        alert('給油時オドメーターと0より大きい給油量(L)を入力してください。');
+      if (isNaN(odo) || odo < 0 || isNaN(liters) || liters <= 0) {
+        alert('給油時オドメーター(0以上)と0より大きい給油量(L)を入力してください。');
         return;
       }
 
@@ -3361,7 +3516,7 @@
 
     async function copyBuildFingerprint() {
       const previewEl = document.getElementById('buildHashPreview');
-      const payload = `MOTO PIT LOG|Creator:マコト|Updated:${BUILD_DATE}|App:moto_pit_log_v7_single_bike`;
+      const payload = `MOTO PIT LOG|Creator:マコト🏍|Created:${BUILD_DATE}|App:moto_pit_log_v7_single_bike`;
       let digestHex = '';
       try {
         if (window.crypto && window.crypto.subtle) {
@@ -3380,7 +3535,7 @@
         }
         digestHex = 'fnv1a-' + (h >>> 0).toString(16);
       }
-      const proofText = `作成者: マコト | 更新日: ${BUILD_DATE} | SHA-256: ${digestHex}`;
+      const proofText = `作成者: マコト🏍 | 作成日時: ${BUILD_DATE} | SHA-256: ${digestHex}`;
       if (previewEl) previewEl.textContent = proofText;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -3395,6 +3550,7 @@
     }
 
     function openSettingsModal() {
+      renderThemeSelector();
       openModal('settingsModal');
     }
 
@@ -3443,6 +3599,7 @@
           const parsed = JSON.parse(e.target.result);
           if (isValidMultiData(parsed) || isValidSingleData(parsed)) {
             appData = normalizeStoreData(parsed);
+            applyTheme(appData.theme);
             previousOdo = null;
             saveData();
             renderAll();
@@ -3462,6 +3619,7 @@
     function resetAllData() {
       if (!confirm('データを初期状態（Ninja ZX-4RR プリセット）に戻しますか？')) return;
       appData = JSON.parse(JSON.stringify(defaultData));
+      applyTheme(appData.theme);
       previousOdo = null;
       saveData();
       renderAll();
