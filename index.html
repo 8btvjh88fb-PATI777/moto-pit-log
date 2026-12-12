@@ -2,7 +2,7 @@
 ================================================================================
   MOTO PIT LOG - GARAGE EDITION
   Created by : マコト
-  Updated at : 2026-12-12 (Single-vehicle mode + Shaken-synced cycle + Shaken renewal on completion + 0km interval + Oil-change count sync + NFKC norm)
+  Updated at : 2026-12-12 (Single-vehicle mode + Shaken-synced cycle + Shaken renewal on completion + 0km interval + Oil-change count sync + Rear brake pad preset + NFKC norm)
   Distribution: Free distribution permitted (Credit to マコト appreciated)
 ================================================================================
 -->
@@ -1650,7 +1650,7 @@
       </div>
       <div class="form-group">
         <label>作業メモ (銘柄・パーツ・備考など)</label>
-        <input type="text" id="completeConsNote" placeholder="例: オイルフィルター新品交換">
+        <input type="text" id="completeConsNote" placeholder="例: ブレーキパッド新品交換">
       </div>
       <label class="checkbox-inline">
         <input type="checkbox" id="completeConsLogCheck" checked>
@@ -1811,6 +1811,7 @@
       { name: 'リアタイヤ交換', interval: 8000, intervalMonths: 24, oilChangeEveryN: 0, syncWithShaken: true, cat: 'タイヤ・足回り', desc: '8,000km / 24ヶ月 / 車検時' },
       { name: 'フロントタイヤ交換', interval: 10000, intervalMonths: 24, oilChangeEveryN: 0, syncWithShaken: true, cat: 'タイヤ・足回り', desc: '10,000km / 24ヶ月 / 車検時' },
       { name: 'ブレーキパッド交換 (フロント)', interval: 12000, intervalMonths: 24, oilChangeEveryN: 0, syncWithShaken: true, cat: 'ブレーキ', desc: '12,000km / 24ヶ月 / 車検時' },
+      { name: 'ブレーキパッド交換 (リア)', interval: 15000, intervalMonths: 24, oilChangeEveryN: 0, syncWithShaken: true, cat: 'ブレーキ', desc: '15,000km / 24ヶ月 / 車検時' },
       { name: 'ブレーキフルード交換 (前後)', interval: 12000, intervalMonths: 24, oilChangeEveryN: 0, syncWithShaken: true, cat: 'ブレーキ', desc: '12,000km / 24ヶ月 / 車検時' },
       { name: 'エアクリーナーエレメント清掃・交換', interval: 12000, intervalMonths: 18, oilChangeEveryN: 0, syncWithShaken: true, cat: '点検・車検・その他', desc: '12,000km / 18ヶ月 / 車検時' },
       { name: 'スパークプラグ交換 (4本)', interval: 12000, intervalMonths: 24, oilChangeEveryN: 0, syncWithShaken: true, cat: 'カスタム・電装', desc: '12,000km / 24ヶ月 / 車検時' },
@@ -1841,6 +1842,7 @@
         { id: 'c5', name: 'リアタイヤ交換', interval: 8000, intervalMonths: 24, oilChangeEveryN: 0, syncWithShaken: true, lastOdo: 0, lastDate: '2026-06-10' },
         { id: 'c6', name: 'フロントタイヤ交換', interval: 10000, intervalMonths: 24, oilChangeEveryN: 0, syncWithShaken: true, lastOdo: 0, lastDate: '2026-06-10' },
         { id: 'c7', name: 'ブレーキパッド交換 (フロント)', interval: 12000, intervalMonths: 24, oilChangeEveryN: 0, syncWithShaken: true, lastOdo: 0, lastDate: '2026-06-10' },
+        { id: 'c7b', name: 'ブレーキパッド交換 (リア)', interval: 15000, intervalMonths: 24, oilChangeEveryN: 0, syncWithShaken: true, lastOdo: 0, lastDate: '2026-06-10' },
         { id: 'c8', name: 'ブレーキフルード交換 (前後)', interval: 12000, intervalMonths: 24, oilChangeEveryN: 0, syncWithShaken: true, lastOdo: 0, lastDate: '2026-06-10' },
         { id: 'c9', name: 'エアクリーナーエレメント清掃・交換', interval: 12000, intervalMonths: 18, oilChangeEveryN: 0, syncWithShaken: true, lastOdo: 0, lastDate: '2026-06-10' },
         { id: 'c10', name: 'スパークプラグ交換 (4本)', interval: 12000, intervalMonths: 24, oilChangeEveryN: 0, syncWithShaken: true, lastOdo: 0, lastDate: '2026-06-10' },
