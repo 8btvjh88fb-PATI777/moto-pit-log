@@ -2,7 +2,7 @@
 ================================================================================
   MOTO PIT LOG - GARAGE EDITION
   Created by : マコト
-  Updated at : 2026-12-12 (Shaken-synced cycle + Shaken renewal on completion + 0km interval + NFKC norm)
+  Updated at : 2026-12-12 (Debugged preset sync, oil-cycle target matching & input edge cases)
   Distribution: Free distribution permitted (Credit to マコト appreciated)
 ================================================================================
 -->
@@ -721,6 +721,21 @@
       background: rgba(56, 189, 248, 0.14);
       color: #7dd3fc;
       border: 1px solid rgba(56, 189, 248, 0.35);
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    .oil-sync-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(163, 230, 53, 0.14);
+      color: #bef264;
+      border: 1px solid rgba(163, 230, 53, 0.38);
       margin-left: 4px;
       vertical-align: middle;
     }
@@ -1539,7 +1554,7 @@
       </div>
       <label class="checkbox-inline">
         <input type="checkbox" id="newVehicleSeedPresets">
-        <span>バイク用 定番消耗品プリセット(12項目・車検連動設定付き)を初期登録する</span>
+        <span>バイク用 定番消耗品プリセット(12項目・オイル交換2回連動・車検連動設定付き)を初期登録する</span>
       </label>
       <div class="modal-actions">
         <button type="button" class="btn btn-secondary" onclick="closeModal('addVehicleModal')">キャンセル</button>
@@ -1613,7 +1628,7 @@
     </div>
   </div>
 
-  <!-- モーダル2: 消耗品追加・編集（距離＋期間＋車検時対応） -->
+  <!-- モーダル2: 消耗品追加・編集（候補自動選択＋手打ち対応） -->
   <div class="modal-backdrop" id="consumableModal">
     <div class="modal-box">
       <div class="modal-header">
@@ -1621,15 +1636,22 @@
         <button type="button" class="icon-btn" onclick="closeModal('consumableModal')">✕</button>
       </div>
       <input type="hidden" id="editConsumableId">
+      <div class="form-group" id="consCandidateGroup">
+        <label>定番候補から自動入力（ない場合は手打ちでOK）</label>
+        <select id="consCandidateSelect" onchange="applyConsumableCandidate(this.value)">
+          <option value="">-- 手打ち・自由入力 --</option>
+        </select>
+        <div class="form-hint">候補を選ぶと項目名と標準サイクルが自動入力されます。そのまま手打ちで上書きも可能です。</div>
+      </div>
       <div class="form-group">
-        <label>項目名 (例: ブレーキフルード交換)</label>
-        <input type="text" id="consName" placeholder="ブレーキフルード交換">
+        <label>項目名 (候補にない場合はそのまま手打ち入力)</label>
+        <input type="text" id="consName" placeholder="例: エアフィルター / ステップゴム / 独自項目など">
       </div>
       <div class="form-row">
         <div class="form-group">
           <label>交換サイクル 距離 (km)</label>
           <input type="number" id="consInterval" inputmode="numeric" min="0" placeholder="12000">
-          <div class="form-hint">0で距離判定なし（期間・車検のみ可）</div>
+          <div class="form-hint" id="consIntervalHint">0で距離判定なし（期間・車検のみ可）</div>
         </div>
         <div class="form-group">
           <label>交換サイクル 期間 (ヶ月)</label>
@@ -1648,6 +1670,10 @@
         </div>
       </div>
       <div class="form-group">
+        <label class="checkbox-inline">
+          <input type="checkbox" id="consLinkedOilCycle" onchange="syncConsumableOilCycleUI()">
+          <span>🔄 オイル交換2回ごとに連動する（オイル交換距離×2で自動計算）</span>
+        </label>
         <label class="checkbox-inline">
           <input type="checkbox" id="consSyncWithShaken">
           <span>🏛️ 車検時にも交換・実施サイクルとして判定する（次回車検日と連動）</span>
@@ -1669,7 +1695,7 @@
         <button type="button" class="icon-btn" onclick="closeModal('presetModal')">✕</button>
       </div>
       <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:10px;">
-        距離・期間（ヶ月）・車検時連動を設定済みです。未登録の項目を選択して一括追加できます。
+        距離・期間（ヶ月）・オイル交換2回連動・車検時連動を設定済みです。未登録の項目を選択して一括追加できます。
       </p>
       <div class="preset-list" id="presetListContainer"></div>
       <div class="modal-actions">
@@ -1869,44 +1895,59 @@
     const DAYS_PER_MONTH = 30.4375;
     const SHAKEN_ALERT_DAYS = 30;
     const SHAKEN_CYCLE_HORIZON_DAYS = 730;
+    const OIL_FILTER_CYCLES_DEFAULT = 2;
     const memoryStore = {};
     const previousOdoByVehicle = {};
     let startupShakenAlertShown = false;
 
     const CONSUMABLE_PRESETS = [
-      { name: 'チェーン清掃・注油', interval: 500, intervalMonths: 1, syncWithShaken: false, cat: 'チェーン・駆動系', desc: '500km または 1ヶ月ごと' },
-      { name: 'タイヤ空気圧点検', interval: 1000, intervalMonths: 1, syncWithShaken: false, cat: 'タイヤ・足回り', desc: '1,000km または 1ヶ月ごと' },
-      { name: 'エンジンオイル交換 (10W-40)', interval: 3500, intervalMonths: 6, syncWithShaken: false, cat: 'オイル・油脂類', desc: '3,500km または 6ヶ月ごと' },
-      { name: 'オイルフィルター交換', interval: 7000, intervalMonths: 12, syncWithShaken: false, cat: 'オイル・油脂類', desc: '7,000km または 12ヶ月ごと' },
-      { name: 'リアタイヤ交換', interval: 8000, intervalMonths: 24, syncWithShaken: true, cat: 'タイヤ・足回り', desc: '8,000km / 24ヶ月 / 車検時' },
-      { name: 'フロントタイヤ交換', interval: 10000, intervalMonths: 24, syncWithShaken: true, cat: 'タイヤ・足回り', desc: '10,000km / 24ヶ月 / 車検時' },
-      { name: 'ブレーキパッド交換 (フロント)', interval: 12000, intervalMonths: 24, syncWithShaken: true, cat: 'ブレーキ', desc: '12,000km / 24ヶ月 / 車検時' },
-      { name: 'ブレーキフルード交換 (前後)', interval: 12000, intervalMonths: 24, syncWithShaken: true, cat: 'ブレーキ', desc: '12,000km / 24ヶ月 / 車検時' },
-      { name: 'エアクリーナーエレメント清掃・交換', interval: 12000, intervalMonths: 18, syncWithShaken: true, cat: '点検・車検・その他', desc: '12,000km / 18ヶ月 / 車検時' },
-      { name: 'スパークプラグ交換 (4本)', interval: 12000, intervalMonths: 24, syncWithShaken: true, cat: 'カスタム・電装', desc: '12,000km / 24ヶ月 / 車検時' },
-      { name: '冷却水 (クーラント / LLC) 交換', interval: 15000, intervalMonths: 24, syncWithShaken: true, cat: 'オイル・油脂類', desc: '15,000km / 24ヶ月 / 車検時' },
-      { name: 'ドライブチェーン＆前後スプロケット交換', interval: 18000, intervalMonths: 36, syncWithShaken: true, cat: 'チェーン・駆動系', desc: '18,000km / 36ヶ月 / 車検時' },
-      { name: 'フロントフォークオイル・シール交換', interval: 18000, intervalMonths: 36, syncWithShaken: true, cat: 'タイヤ・足回り', desc: '18,000km / 36ヶ月 / 車検時' },
-      { name: 'バッテリー点検・交換', interval: 20000, intervalMonths: 30, syncWithShaken: true, cat: 'カスタム・電装', desc: '20,000km / 30ヶ月 / 車検時' }
+      { name: 'チェーン清掃・注油', interval: 500, intervalMonths: 1, syncWithShaken: false, linkedOilCycle: false, oilCyclesPerChange: 0, cat: 'チェーン・駆動系', desc: '500km または 1ヶ月ごと' },
+      { name: 'タイヤ空気圧点検', interval: 1000, intervalMonths: 1, syncWithShaken: false, linkedOilCycle: false, oilCyclesPerChange: 0, cat: 'タイヤ・足回り', desc: '1,000km または 1ヶ月ごと' },
+      { name: 'エンジンオイル交換 (10W-40)', interval: 3500, intervalMonths: 6, syncWithShaken: false, linkedOilCycle: false, oilCyclesPerChange: 0, cat: 'オイル・油脂類', desc: '3,500km または 6ヶ月ごと' },
+      { name: 'オイルフィルター交換', interval: 7000, intervalMonths: 12, syncWithShaken: false, linkedOilCycle: true, oilCyclesPerChange: 2, cat: 'オイル・油脂類', desc: 'オイル交換2回ごと（3,500km×2=7,000km） / 12ヶ月' },
+      { name: 'リアタイヤ交換', interval: 8000, intervalMonths: 24, syncWithShaken: true, linkedOilCycle: false, oilCyclesPerChange: 0, cat: 'タイヤ・足回り', desc: '8,000km / 24ヶ月 / 車検時' },
+      { name: 'フロントタイヤ交換', interval: 10000, intervalMonths: 24, syncWithShaken: true, linkedOilCycle: false, oilCyclesPerChange: 0, cat: 'タイヤ・足回り', desc: '10,000km / 24ヶ月 / 車検時' },
+      { name: 'ブレーキパッド交換 (フロント)', interval: 12000, intervalMonths: 24, syncWithShaken: true, linkedOilCycle: false, oilCyclesPerChange: 0, cat: 'ブレーキ', desc: '12,000km / 24ヶ月 / 車検時' },
+      { name: 'ブレーキフルード交換 (前後)', interval: 12000, intervalMonths: 24, syncWithShaken: true, linkedOilCycle: false, oilCyclesPerChange: 0, cat: 'ブレーキ', desc: '12,000km / 24ヶ月 / 車検時' },
+      { name: 'エアクリーナーエレメント清掃・交換', interval: 12000, intervalMonths: 18, syncWithShaken: true, linkedOilCycle: false, oilCyclesPerChange: 0, cat: '点検・車検・その他', desc: '12,000km / 18ヶ月 / 車検時' },
+      { name: 'スパークプラグ交換 (4本)', interval: 12000, intervalMonths: 24, syncWithShaken: true, linkedOilCycle: false, oilCyclesPerChange: 0, cat: 'カスタム・電装', desc: '12,000km / 24ヶ月 / 車検時' },
+      { name: '冷却水 (クーラント / LLC) 交換', interval: 15000, intervalMonths: 24, syncWithShaken: true, linkedOilCycle: false, oilCyclesPerChange: 0, cat: 'オイル・油脂類', desc: '15,000km / 24ヶ月 / 車検時' },
+      { name: 'ドライブチェーン＆前後スプロケット交換', interval: 18000, intervalMonths: 36, syncWithShaken: true, linkedOilCycle: false, oilCyclesPerChange: 0, cat: 'チェーン・駆動系', desc: '18,000km / 36ヶ月 / 車検時' },
+      { name: 'フロントフォークオイル・シール交換', interval: 18000, intervalMonths: 36, syncWithShaken: true, linkedOilCycle: false, oilCyclesPerChange: 0, cat: 'タイヤ・足回り', desc: '18,000km / 36ヶ月 / 車検時' },
+      { name: 'バッテリー点検・交換', interval: 20000, intervalMonths: 30, syncWithShaken: true, linkedOilCycle: false, oilCyclesPerChange: 0, cat: 'カスタム・電装', desc: '20,000km / 30ヶ月 / 車検時' }
     ];
 
-    function createDefaultConsumables(startOdo = 0, startDate = '2026-06-10') {
+    function buildConsumablesFromPresets(presetIndices, startOdo = 0, startDate = '2026-06-10') {
       const odo = Math.max(0, parseInt(startOdo, 10) || 0);
-      return [
-        { id: 'c1', name: 'チェーン清掃・注油', interval: 500, intervalMonths: 1, syncWithShaken: false, lastOdo: odo, lastDate: startDate },
-        { id: 'c2', name: 'タイヤ空気圧点検', interval: 1000, intervalMonths: 1, syncWithShaken: false, lastOdo: odo, lastDate: startDate },
-        { id: 'c3', name: 'エンジンオイル交換 (10W-40)', interval: 3500, intervalMonths: 6, syncWithShaken: false, lastOdo: odo, lastDate: startDate },
-        { id: 'c4', name: 'オイルフィルター交換', interval: 7000, intervalMonths: 12, syncWithShaken: false, lastOdo: odo, lastDate: startDate },
-        { id: 'c5', name: 'リアタイヤ交換', interval: 8000, intervalMonths: 24, syncWithShaken: true, lastOdo: odo, lastDate: startDate },
-        { id: 'c6', name: 'フロントタイヤ交換', interval: 10000, intervalMonths: 24, syncWithShaken: true, lastOdo: odo, lastDate: startDate },
-        { id: 'c7', name: 'ブレーキパッド交換 (フロント)', interval: 12000, intervalMonths: 24, syncWithShaken: true, lastOdo: odo, lastDate: startDate },
-        { id: 'c8', name: 'ブレーキフルード交換 (前後)', interval: 12000, intervalMonths: 24, syncWithShaken: true, lastOdo: odo, lastDate: startDate },
-        { id: 'c9', name: 'エアクリーナーエレメント清掃・交換', interval: 12000, intervalMonths: 18, syncWithShaken: true, lastOdo: odo, lastDate: startDate },
-        { id: 'c10', name: 'スパークプラグ交換 (4本)', interval: 12000, intervalMonths: 24, syncWithShaken: true, lastOdo: odo, lastDate: startDate },
-        { id: 'c11', name: '冷却水 (クーラント / LLC) 交換', interval: 15000, intervalMonths: 24, syncWithShaken: true, lastOdo: odo, lastDate: startDate },
-        { id: 'c12', name: 'ドライブチェーン＆前後スプロケット交換', interval: 18000, intervalMonths: 36, syncWithShaken: true, lastOdo: odo, lastDate: startDate }
-      ];
+      return presetIndices.map((presetIdx, i) => {
+        const p = CONSUMABLE_PRESETS[presetIdx];
+        return {
+          id: 'c' + (i + 1),
+          name: p.name,
+          interval: p.interval,
+          intervalMonths: p.intervalMonths || 0,
+          syncWithShaken: Boolean(p.syncWithShaken),
+          linkedOilCycle: Boolean(p.linkedOilCycle),
+          oilCyclesPerChange: p.linkedOilCycle ? (p.oilCyclesPerChange || OIL_FILTER_CYCLES_DEFAULT) : 0,
+          lastOdo: odo,
+          lastDate: startDate
+        };
+      });
     }
+
+    function createDefaultConsumables(startOdo = 0, startDate = '2026-06-10') {
+      return buildConsumablesFromPresets([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], startOdo, startDate);
+    }
+
+    const initialZx4rrConsumables = createDefaultConsumables(0, '2026-06-10');
+    initialZx4rrConsumables[0].lastOdo = 4520;
+    initialZx4rrConsumables[0].lastDate = '2026-11-28';
+    initialZx4rrConsumables[1].lastOdo = 4520;
+    initialZx4rrConsumables[1].lastDate = '2026-11-28';
+    initialZx4rrConsumables[2].lastOdo = 3500;
+    initialZx4rrConsumables[2].lastDate = '2026-10-15';
+    initialZx4rrConsumables[3].lastOdo = 3500;
+    initialZx4rrConsumables[3].lastDate = '2026-10-15';
 
     const defaultData = {
       activeVehicleId: 'v_zx4rr',
@@ -1925,20 +1966,7 @@
             specTorque: 'ドレン: 29 N·m / リアアクスル: 108 N·m',
             specChain: '20〜30 mm / プラグ: CR9EIA-9'
           },
-          consumables: [
-            { id: 'c1', name: 'チェーン清掃・注油', interval: 500, intervalMonths: 1, syncWithShaken: false, lastOdo: 4520, lastDate: '2026-11-28' },
-            { id: 'c2', name: 'タイヤ空気圧点検', interval: 1000, intervalMonths: 1, syncWithShaken: false, lastOdo: 4520, lastDate: '2026-11-28' },
-            { id: 'c3', name: 'エンジンオイル交換 (10W-40)', interval: 3500, intervalMonths: 6, syncWithShaken: false, lastOdo: 3500, lastDate: '2026-10-15' },
-            { id: 'c4', name: 'オイルフィルター交換', interval: 7000, intervalMonths: 12, syncWithShaken: false, lastOdo: 3500, lastDate: '2026-10-15' },
-            { id: 'c5', name: 'リアタイヤ交換', interval: 8000, intervalMonths: 24, syncWithShaken: true, lastOdo: 0, lastDate: '2026-06-10' },
-            { id: 'c6', name: 'フロントタイヤ交換', interval: 10000, intervalMonths: 24, syncWithShaken: true, lastOdo: 0, lastDate: '2026-06-10' },
-            { id: 'c7', name: 'ブレーキパッド交換 (フロント)', interval: 12000, intervalMonths: 24, syncWithShaken: true, lastOdo: 0, lastDate: '2026-06-10' },
-            { id: 'c8', name: 'ブレーキフルード交換 (前後)', interval: 12000, intervalMonths: 24, syncWithShaken: true, lastOdo: 0, lastDate: '2026-06-10' },
-            { id: 'c9', name: 'エアクリーナーエレメント清掃・交換', interval: 12000, intervalMonths: 18, syncWithShaken: true, lastOdo: 0, lastDate: '2026-06-10' },
-            { id: 'c10', name: 'スパークプラグ交換 (4本)', interval: 12000, intervalMonths: 24, syncWithShaken: true, lastOdo: 0, lastDate: '2026-06-10' },
-            { id: 'c11', name: '冷却水 (クーラント / LLC) 交換', interval: 15000, intervalMonths: 24, syncWithShaken: true, lastOdo: 0, lastDate: '2026-06-10' },
-            { id: 'c12', name: 'ドライブチェーン＆前後スプロケット交換', interval: 18000, intervalMonths: 36, syncWithShaken: true, lastOdo: 0, lastDate: '2026-06-10' }
-          ],
+          consumables: initialZx4rrConsumables,
           maintenance: [
             {
               id: 'm1',
@@ -1970,12 +1998,18 @@
     function normalizeConsumableItem(c) {
       const monthsVal = Math.max(0, parseInt(c && c.intervalMonths, 10) || 0);
       const kmVal = Math.max(0, parseInt(c && c.interval, 10) || 0);
+      const linkedOil = Boolean(c && c.linkedOilCycle);
+      const cyclesCount = linkedOil
+        ? Math.max(1, parseInt(c && c.oilCyclesPerChange, 10) || OIL_FILTER_CYCLES_DEFAULT)
+        : 0;
       return {
         id: (c && typeof c.id === 'string' && c.id) ? c.id : ('c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
         name: (c && typeof c.name === 'string' && c.name.trim()) ? c.name.trim() : '消耗品',
         interval: kmVal,
         intervalMonths: monthsVal,
         syncWithShaken: Boolean(c && c.syncWithShaken),
+        linkedOilCycle: linkedOil,
+        oilCyclesPerChange: cyclesCount,
         lastOdo: Math.max(0, parseInt(c && c.lastOdo, 10) || 0),
         lastDate: (c && typeof c.lastDate === 'string' && c.lastDate) ? c.lastDate : todayStr()
       };
@@ -2155,6 +2189,45 @@
 
     function normalizeName(str) {
       return String(str || '').normalize('NFKC').trim().toLowerCase().replace(/\s+/g, '');
+    }
+
+    function findLinkedOilConsumable(consumablesList, excludeId = '') {
+      if (!Array.isArray(consumablesList)) return null;
+      const candidates = consumablesList.filter(c => {
+        if (!c || c.id === excludeId || c.linkedOilCycle) return false;
+        const n = normalizeName(c.name);
+        if ((parseInt(c.interval, 10) || 0) <= 0) return false;
+        if (n.includes('フィルター') || n.includes('filter') || n.includes('フォーク') || n.includes('fork') || n.includes('ギア') || n.includes('gear')) {
+          return false;
+        }
+        return n.includes('エンジンオイル') || n.includes('オイル') || n.includes('oil') || /\d+w-\d+/.test(n);
+      });
+      if (!candidates.length) return null;
+      return candidates.find(c => normalizeName(c.name).includes('エンジン')) || candidates[0];
+    }
+
+    function resolveEffectiveIntervalKm(item, consumablesList) {
+      const rawInterval = Math.max(0, parseInt(item && item.interval, 10) || 0);
+      if (!item || !item.linkedOilCycle) {
+        return {
+          intervalKm: rawInterval,
+          isOilLinked: false,
+          cyclesCount: 0,
+          oilIntervalKm: 0,
+          oilItemName: ''
+        };
+      }
+      const cyclesCount = Math.max(1, parseInt(item.oilCyclesPerChange, 10) || OIL_FILTER_CYCLES_DEFAULT);
+      const oilItem = findLinkedOilConsumable(consumablesList, item.id);
+      const oilIntervalKm = oilItem ? Math.max(0, parseInt(oilItem.interval, 10) || 0) : 0;
+      const effectiveKm = oilIntervalKm > 0 ? oilIntervalKm * cyclesCount : rawInterval;
+      return {
+        intervalKm: effectiveKm,
+        isOilLinked: true,
+        cyclesCount,
+        oilIntervalKm,
+        oilItemName: oilItem ? oilItem.name : ''
+      };
     }
 
     function computeShakenStatus(bikeObj) {
@@ -2603,8 +2676,9 @@
       renderAll();
     }
 
-    function computeConsumableMetrics(item, currentOdo, shakenStatus) {
-      const intervalKm = Math.max(0, parseInt(item.interval, 10) || 0);
+    function computeConsumableMetrics(item, currentOdo, shakenStatus, allConsumables = []) {
+      const resolved = resolveEffectiveIntervalKm(item, allConsumables);
+      const intervalKm = resolved.intervalKm;
       const hasDistCycle = intervalKm > 0;
       const lastOdo = Math.max(0, parseInt(item.lastOdo, 10) || 0);
       const usedKm = Math.max(0, currentOdo - lastOdo);
@@ -2727,6 +2801,10 @@
       return {
         hasDistCycle,
         intervalKm,
+        isOilLinked: resolved.isOilLinked,
+        oilCyclesCount: resolved.cyclesCount,
+        oilIntervalKm: resolved.oilIntervalKm,
+        oilItemName: resolved.oilItemName,
         lastOdo,
         usedKm,
         remainingKm,
@@ -2775,7 +2853,7 @@
 
       const enriched = active.consumables.map(item => ({
         item,
-        m: computeConsumableMetrics(item, currentOdo, shakenStatus)
+        m: computeConsumableMetrics(item, currentOdo, shakenStatus, active.consumables)
       }));
 
       enriched.sort((a, b) => {
@@ -2797,6 +2875,10 @@
 
         const shakenSyncChip = m.syncWithShaken
           ? `<span class="shaken-sync-chip">${m.hasShakenTarget ? `車検連動 (${m.shakenDateStr})` : '車検連動 (車検日未設定)'}</span>`
+          : '';
+
+        const oilSyncChip = m.isOilLinked
+          ? `<span class="oil-sync-chip">🔄 オイル交換${m.oilCyclesCount}回ごと${m.oilIntervalKm > 0 ? ` (${m.oilIntervalKm.toLocaleString()}km×${m.oilCyclesCount})` : ''}</span>`
           : '';
 
         const distCycleText = m.hasDistCycle
@@ -2837,19 +2919,22 @@
             detailHintText = `時期が近い（期限目安: ${m.dueDateStr || '-'} / ${remKmLabel}）`;
           }
         } else {
+          const oilCyclePrefix = m.isOilLinked
+            ? `オイル交換${m.oilCyclesCount}回サイクル（目標: ${(m.lastOdo + m.intervalKm).toLocaleString()}km）`
+            : `目安: ${(m.lastOdo + m.intervalKm).toLocaleString()}km`;
           if (!m.hasDistCycle) {
             statusText = '要サイクル設定';
             detailHintText = '距離・期間・車検連動のいずれかを設定してください。';
           } else if (m.remainingKm <= 0) {
             const overKm = Math.abs(m.remainingKm);
             statusText = `距離超過 ${overKm.toLocaleString()}km`;
-            detailHintText = `交換距離を ${overKm.toLocaleString()}km 超過${remDayLabel ? `（${remDayLabel}）` : ''}${m.hasShakenTarget ? ` / 車検まで${Math.max(0, m.daysUntilShaken)}日` : ''}`;
+            detailHintText = `交換距離を ${overKm.toLocaleString()}km 超過（${oilCyclePrefix}）${remDayLabel ? ` / ${remDayLabel}` : ''}${m.hasShakenTarget ? ` / 車検まで${Math.max(0, m.daysUntilShaken)}日` : ''}`;
           } else if (m.colorTone === 'yellow') {
             statusText = `まもなく (残 ${m.remainingKm.toLocaleString()}km)`;
-            detailHintText = `距離が80%超（目安: ${(m.lastOdo + m.intervalKm).toLocaleString()}km${m.hasShakenTarget ? ` / 車検まで${Math.max(0, m.daysUntilShaken)}日` : ''}）`;
+            detailHintText = `距離が80%超（${oilCyclePrefix}${m.hasShakenTarget ? ` / 車検まで${Math.max(0, m.daysUntilShaken)}日` : ''}）`;
           } else {
             statusText = `残 ${m.remainingKm.toLocaleString()}km${remDayLabel ? ` / ${remDayLabel}` : ''}`;
-            detailHintText = `距離が近い（目安: ${(m.lastOdo + m.intervalKm).toLocaleString()}km${m.hasShakenTarget ? ` / 車検まで${Math.max(0, m.daysUntilShaken)}日` : ''}）`;
+            detailHintText = `距離が近い（${oilCyclePrefix}${m.hasShakenTarget ? ` / 車検まで${Math.max(0, m.daysUntilShaken)}日` : ''}）`;
           }
         }
 
@@ -2860,6 +2945,7 @@
                 <div class="consumable-name">
                   <span class="priority-rank-badge ${m.badgeClass}">#${index + 1} ${m.prioLabel}</span>
                   <span class="trigger-source-chip">${driverBadgeText}</span>
+                  ${oilSyncChip}
                   ${shakenSyncChip}
                   ${escapeHtml(item.name)}
                 </div>
@@ -2972,13 +3058,14 @@
 
       container.innerHTML = CONSUMABLE_PRESETS.map((p, idx) => {
         const already = existingNormalized.has(normalizeName(p.name));
+        const oilTag = p.linkedOilCycle ? ` [オイル交換${p.oilCyclesPerChange || 2}回ごと]` : '';
         const shakenTag = p.syncWithShaken ? ' [車検時連動]' : '';
         return `
           <label class="preset-row ${already ? 'registered' : ''}">
             <input type="checkbox" class="preset-chk" value="${idx}" ${already ? 'disabled' : 'checked'}>
             <div class="preset-info">
               <div class="preset-title">${escapeHtml(p.name)} ${already ? '<span style="font-size:0.72rem; color:var(--accent);">✓ 登録済み</span>' : ''}</div>
-              <div class="preset-sub">${escapeHtml(p.desc + shakenTag)}（距離 ${p.interval.toLocaleString()}km / ${p.intervalMonths}ヶ月）</div>
+              <div class="preset-sub">${escapeHtml(p.desc + oilTag + shakenTag)}（距離 ${p.interval.toLocaleString()}km / ${p.intervalMonths}ヶ月）</div>
             </div>
           </label>
         `;
@@ -3009,6 +3096,8 @@
             interval: preset.interval,
             intervalMonths: preset.intervalMonths || 0,
             syncWithShaken: Boolean(preset.syncWithShaken),
+            linkedOilCycle: Boolean(preset.linkedOilCycle),
+            oilCyclesPerChange: preset.linkedOilCycle ? (preset.oilCyclesPerChange || OIL_FILTER_CYCLES_DEFAULT) : 0,
             lastOdo: currentOdo,
             lastDate: today
           });
@@ -3316,28 +3405,93 @@
       }
     }
 
+    function populateConsumableCandidateSelect(selectedIndex = '') {
+      const selectEl = document.getElementById('consCandidateSelect');
+      if (!selectEl) return;
+      const optionsHtml = ['<option value="">-- 手打ち・自由入力 --</option>'].concat(
+        CONSUMABLE_PRESETS.map((p, idx) => {
+          const cycleSummary = p.linkedOilCycle
+            ? `オイル${p.oilCyclesPerChange || 2}回ごと / ${p.intervalMonths}ヶ月`
+            : `${p.interval.toLocaleString()}km / ${p.intervalMonths}ヶ月${p.syncWithShaken ? ' / 車検' : ''}`;
+          return `<option value="${idx}">${escapeHtml(p.name)}（${escapeHtml(cycleSummary)}）</option>`;
+        })
+      );
+      selectEl.innerHTML = optionsHtml.join('');
+      selectEl.value = String(selectedIndex);
+    }
+
+    function applyConsumableCandidate(indexStr) {
+      if (indexStr === '' || indexStr === null || indexStr === undefined) {
+        syncConsumableOilCycleUI();
+        return;
+      }
+      const idx = parseInt(indexStr, 10);
+      const preset = CONSUMABLE_PRESETS[idx];
+      if (!preset) return;
+
+      document.getElementById('consName').value = preset.name;
+      document.getElementById('consInterval').value = preset.interval;
+      document.getElementById('consIntervalMonths').value = preset.intervalMonths || 0;
+      document.getElementById('consLinkedOilCycle').checked = Boolean(preset.linkedOilCycle);
+      document.getElementById('consSyncWithShaken').checked = Boolean(preset.syncWithShaken);
+      syncConsumableOilCycleUI();
+    }
+
+    function syncConsumableOilCycleUI() {
+      const active = getActiveVehicle();
+      const editId = document.getElementById('editConsumableId').value;
+      const linkedChk = document.getElementById('consLinkedOilCycle');
+      const intervalInput = document.getElementById('consInterval');
+      const hintEl = document.getElementById('consIntervalHint');
+      if (!linkedChk || !intervalInput) return;
+
+      const isLinked = linkedChk.checked;
+      const oilItem = findLinkedOilConsumable(active.consumables, editId);
+      const oilIntervalKm = oilItem ? Math.max(0, parseInt(oilItem.interval, 10) || 0) : 0;
+
+      if (isLinked) {
+        if (oilIntervalKm > 0) {
+          intervalInput.value = String(oilIntervalKm * OIL_FILTER_CYCLES_DEFAULT);
+        }
+        if (hintEl) {
+          hintEl.textContent = oilIntervalKm > 0
+            ? `${oilItem.name}（${oilIntervalKm.toLocaleString()}km）の2回分＝${(oilIntervalKm * OIL_FILTER_CYCLES_DEFAULT).toLocaleString()}kmで自動計算されます`
+            : 'オイル交換2回連動（エンジンオイル交換項目があると距離×2で自動計算されます）';
+        }
+      } else if (hintEl) {
+        hintEl.textContent = '0で距離判定なし（期間・車検のみ可）';
+      }
+    }
+
     function openConsumableModal(editId = '') {
       const active = getActiveVehicle();
+      const candidateGroup = document.getElementById('consCandidateGroup');
       document.getElementById('editConsumableId').value = editId;
       if (editId) {
         const item = active.consumables.find(c => c.id === editId);
         if (!item) return;
         document.getElementById('consumableModalTitle').textContent = '消耗品アイテム編集';
+        if (candidateGroup) candidateGroup.style.display = 'none';
         document.getElementById('consName').value = item.name;
         document.getElementById('consInterval').value = item.interval;
         document.getElementById('consIntervalMonths').value = item.intervalMonths || 0;
+        document.getElementById('consLinkedOilCycle').checked = Boolean(item.linkedOilCycle);
         document.getElementById('consSyncWithShaken').checked = Boolean(item.syncWithShaken);
         document.getElementById('consLastOdo').value = item.lastOdo;
         document.getElementById('consLastDate').value = item.lastDate || todayStr();
       } else {
         document.getElementById('consumableModalTitle').textContent = '消耗品アイテム追加';
+        if (candidateGroup) candidateGroup.style.display = 'block';
+        populateConsumableCandidateSelect('');
         document.getElementById('consName').value = '';
         document.getElementById('consInterval').value = '12000';
         document.getElementById('consIntervalMonths').value = '24';
+        document.getElementById('consLinkedOilCycle').checked = false;
         document.getElementById('consSyncWithShaken').checked = true;
         document.getElementById('consLastOdo').value = active.bike.odometer;
         document.getElementById('consLastDate').value = todayStr();
       }
+      syncConsumableOilCycleUI();
       openModal('consumableModal');
     }
 
@@ -3346,8 +3500,10 @@
       const editId = document.getElementById('editConsumableId').value;
       const name = document.getElementById('consName').value.trim();
       const rawInterval = parseInt(document.getElementById('consInterval').value, 10);
-      const interval = isNaN(rawInterval) ? 0 : Math.max(0, rawInterval);
+      let interval = isNaN(rawInterval) ? 0 : Math.max(0, rawInterval);
       const intervalMonths = Math.max(0, parseInt(document.getElementById('consIntervalMonths').value, 10) || 0);
+      const linkedOilCycle = document.getElementById('consLinkedOilCycle').checked;
+      const oilCyclesPerChange = linkedOilCycle ? OIL_FILTER_CYCLES_DEFAULT : 0;
       const syncWithShaken = document.getElementById('consSyncWithShaken').checked;
       const lastOdo = Math.max(0, parseInt(document.getElementById('consLastOdo').value, 10) || 0);
       const lastDate = document.getElementById('consLastDate').value || todayStr();
@@ -3357,8 +3513,16 @@
         return;
       }
 
-      if (interval <= 0 && intervalMonths <= 0 && !syncWithShaken) {
-        alert('距離(km)・期間(ヶ月)・車検時連動のいずれか1つ以上を設定してください。');
+      if (linkedOilCycle) {
+        const oilItem = findLinkedOilConsumable(active.consumables, editId);
+        const oilIntervalKm = oilItem ? Math.max(0, parseInt(oilItem.interval, 10) || 0) : 0;
+        if (oilIntervalKm > 0) {
+          interval = oilIntervalKm * oilCyclesPerChange;
+        }
+      }
+
+      if (interval <= 0 && intervalMonths <= 0 && !syncWithShaken && !linkedOilCycle) {
+        alert('距離(km)・期間(ヶ月)・オイル交換2回連動・車検時連動のいずれか1つ以上を設定してください。');
         return;
       }
 
@@ -3375,6 +3539,8 @@
           item.name = name;
           item.interval = interval;
           item.intervalMonths = intervalMonths;
+          item.linkedOilCycle = linkedOilCycle;
+          item.oilCyclesPerChange = oilCyclesPerChange;
           item.syncWithShaken = syncWithShaken;
           item.lastOdo = lastOdo;
           item.lastDate = lastDate;
@@ -3385,6 +3551,8 @@
           name,
           interval,
           intervalMonths,
+          linkedOilCycle,
+          oilCyclesPerChange,
           syncWithShaken,
           lastOdo,
           lastDate
@@ -3550,7 +3718,7 @@
 
     async function copyBuildFingerprint() {
       const previewEl = document.getElementById('buildHashPreview');
-      const payload = `MOTO PIT LOG|Creator:マコト|Updated:${BUILD_DATE}|App:moto_pit_log_v7_shaken_cycle_sync`;
+      const payload = `MOTO PIT LOG|Creator:マコト|Updated:${BUILD_DATE}|App:moto_pit_log_v7_debugged`;
       let digestHex = '';
       try {
         if (window.crypto && window.crypto.subtle) {
@@ -3589,7 +3757,7 @@
 
     function exportJSON() {
       const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
-      downloadBlob(blob, `moto_pit_log_shaken_cycle_${todayStr()}.json`);
+      downloadBlob(blob, `moto_pit_log_debugged_${todayStr()}.json`);
     }
 
     function csvCell(val) {
