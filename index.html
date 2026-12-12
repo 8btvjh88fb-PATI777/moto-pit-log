@@ -2,7 +2,7 @@
 ================================================================================
   MOTO PIT LOG - GARAGE EDITION
   Created by : マコト🏍
-  Updated at : 2026-12-12 17:35 (Debug Pass 5: Save safety, consumable sync & full re-render on delete)
+  Updated at : 2026-12-12 17:46 (Debug Pass 8: History-wipe warning & save-to-JSON backup sync)
   Distribution: Free distribution permitted (Credit to マコト🏍 appreciated)
 ================================================================================
 -->
@@ -1098,6 +1098,17 @@
       margin-top: 3px;
     }
 
+    .wipe-warning-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      font-size: 0.76rem;
+      line-height: 1.45;
+    }
+
     .form-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1306,7 +1317,7 @@
           <span>MOTO PIT LOG</span>
           <span class="brand-badge">GARAGE EDITION</span>
         </div>
-        <div class="created-date">作成者: マコト🏍 | 作成日時: 2026-12-12 17:35</div>
+        <div class="created-date">作成者: マコト🏍 | 作成日時: 2026-12-12 17:46</div>
       </div>
       <button type="button" class="icon-btn" onclick="openSettingsModal()" aria-label="設定・カラー変更・バックアップ">⚙️</button>
     </div>
@@ -1485,7 +1496,7 @@
   </main>
 
   <footer>
-    <div>MOTO PIT LOG | Created by <strong>マコト🏍</strong> | 作成日時: 2026-12-12 17:35</div>
+    <div>MOTO PIT LOG | Created by <strong>マコト🏍</strong> | 作成日時: 2026-12-12 17:46</div>
     <div style="margin-top:4px; font-size:0.7rem; opacity:0.85;">無料配布版（作成者クレジット表記あり・無断商用転売はご遠慮ください）</div>
   </footer>
 
@@ -1569,6 +1580,16 @@
         <label>チェーン遊び / その他規定値</label>
         <input type="text" id="editSpecChain">
       </div>
+
+      <label class="checkbox-inline">
+        <input type="checkbox" id="bikeSaveSyncJsonCheck" checked>
+        <span>保存と同時にバックアップ保存 (JSON形式) も実行する</span>
+      </label>
+
+      <div class="wipe-warning-box">
+        ⚠️ <strong>ご注意ください：</strong>ネットの閲覧履歴・サイトデータを削除すると、ブラウザ内の保存データも消去されます。重要な変更後は「バックアップ保存 (JSON形式)」を残しておくと安心です。
+      </div>
+
       <div class="modal-actions">
         <button type="button" class="btn btn-secondary" onclick="closeModal('bikeModal')">キャンセル</button>
         <button type="button" class="btn btn-primary" onclick="saveBikeSpec()">保存する</button>
@@ -1811,9 +1832,10 @@
         <div class="theme-grid" id="themeGrid"></div>
       </div>
 
-      <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:14px;">
-        データは端末の保存領域（localStorage・IndexedDB）および車検日などの軽量設定をURLハッシュにも退避します。Safariの履歴消去に備え、定期的にJSONバックアップを保存してください。
-      </p>
+      <div class="wipe-warning-box" style="margin-top:0; margin-bottom:14px;">
+        ⚠️ <strong>ネット履歴・サイトデータ削除の注意：</strong>ブラウザの履歴やサイトデータを削除すると、端末内の保存データ（localStorage / IndexedDB）も消去されます。履歴を消す前や重要な変更後は、必ず「バックアップ保存 (JSON形式)」で保存してください。
+      </div>
+
       <div style="display:flex; flex-direction:column; gap:10px;">
         <button type="button" class="btn btn-primary" onclick="exportJSON()">📥 バックアップ保存 (JSON形式)</button>
         <button type="button" class="btn btn-secondary" onclick="exportCSV()">📊 整備履歴をCSV出力 (Excel用)</button>
@@ -1825,7 +1847,7 @@
       </div>
       <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border-color); font-size:0.76rem; color:var(--text-secondary);">
         <div style="font-weight:700; color:var(--text-primary); margin-bottom:4px;">🛡️ 作成者・配布証明情報</div>
-        <div>作成者: <strong>マコト🏍</strong> / 作成日時: <strong>2026-12-12 17:35</strong></div>
+        <div>作成者: <strong>マコト🏍</strong> / 作成日時: <strong>2026-12-12 17:46</strong></div>
         <div style="margin-top:2px;">配布条件: 無料配布可（作成者表記「マコト🏍」の維持を推奨）</div>
         <div style="margin-top:6px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary btn-sm" onclick="copyBuildFingerprint()">🔑 ビルド指紋(SHA-256)を表示・コピー</button>
@@ -1836,9 +1858,9 @@
   </div>
 
   <script>
-    const BUILD_DATE = '2026-12-12 17:35';
-    const STORAGE_KEY = 'moto_pit_log_v7';
-    const PREV_STORAGE_KEYS = ['moto_pit_log_v6', 'moto_pit_log_v5', 'moto_pit_log_v4', 'moto_pit_log_v3'];
+    const BUILD_DATE = '2026-12-12 17:46';
+    const STORAGE_KEY = 'moto_pit_log_v8';
+    const PREV_STORAGE_KEYS = ['moto_pit_log_v7', 'moto_pit_log_v6', 'moto_pit_log_v5', 'moto_pit_log_v4', 'moto_pit_log_v3'];
     const IDB_NAME = 'MotoPitLogDB';
     const IDB_STORE = 'pit_store';
     const IDB_RECORD_KEY = 'current_state';
@@ -1850,6 +1872,7 @@
     let idbInstance = null;
     let previousOdo = null;
     let startupShakenAlertShown = false;
+    let lastExplicitSaveAt = 0;
 
     const THEME_PRESETS = {
       kawasaki: {
@@ -2155,6 +2178,7 @@
     function writeHashMeta(record) {
       try {
         const meta = {
+          u: Number(record && record.updatedAt) || Date.now(),
           t: record.theme || 'kawasaki',
           n: (record.bike && record.bike.name) || '',
           k: (record.bike && record.bike.kind) || 'バイク',
@@ -2172,11 +2196,11 @@
             return;
           }
         } catch (errReplace) {
-          // replaceState不可環境はハッシュ直接更新へフォールバック
+          // フォールバック
         }
         window.location.hash = nextHash;
       } catch (e) {
-        // ハッシュ退避失敗時は無視
+        // 無視
       }
     }
 
@@ -2241,8 +2265,8 @@
     function readLocalStorageRaw() {
       try {
         if (!window.localStorage) return null;
-        const rawV7 = window.localStorage.getItem(STORAGE_KEY);
-        if (rawV7) return rawV7;
+        const rawV8 = window.localStorage.getItem(STORAGE_KEY);
+        if (rawV8) return rawV8;
         for (const oldKey of PREV_STORAGE_KEYS) {
           const rawOld = window.localStorage.getItem(oldKey);
           if (rawOld) return rawOld;
@@ -2271,16 +2295,7 @@
     function applyHashMetaFallback(record, meta, hadPersistentStorage) {
       if (!meta || typeof meta !== 'object') return record;
       const next = normalizeSingleRecord(record, record.theme);
-      if (!hadPersistentStorage) {
-        if (typeof meta.sd === 'string') next.bike.shakenDate = meta.sd;
-        if (typeof meta.hs === 'boolean') next.bike.hasShaken = meta.hs;
-        if (typeof meta.n === 'string' && meta.n.trim()) next.bike.name = meta.n.trim();
-        if (typeof meta.k === 'string' && meta.k.trim()) next.bike.kind = meta.k.trim();
-        if (typeof meta.t === 'string' && THEME_PRESETS[meta.t]) next.theme = meta.t;
-        if (typeof meta.o === 'number' && !isNaN(meta.o) && meta.o >= 0) {
-          next.bike.odometer = Math.max(0, Math.floor(meta.o));
-        }
-      } else {
+      if (hadPersistentStorage) {
         if (!next.bike.shakenDate && typeof meta.sd === 'string' && meta.sd) {
           next.bike.shakenDate = meta.sd;
         }
@@ -2313,9 +2328,36 @@
     applyTheme(appData.theme);
     writeHashMeta(appData);
 
+    function buildBackupFileName() {
+      const safeBike = String((appData && appData.bike && appData.bike.name) || 'bike')
+        .trim()
+        .replace(/[\\/:*?"<>|\s]+/g, '_');
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      return `moto_pit_log_${safeBike}_${y}-${m}-${d}_${hh}${mm}.json`;
+    }
+
+    function triggerJsonBackupDownload(silent = false) {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      downloadBlob(blob, buildBackupFileName());
+      if (!silent) {
+        const badge = document.getElementById('odoSavedBadge');
+        if (badge) {
+          badge.style.color = 'var(--accent)';
+          badge.textContent = '保存＆JSON出力 ✓';
+          setTimeout(() => { badge.textContent = '保存済み'; }, 1800);
+        }
+      }
+    }
+
     function saveData() {
+      const nowTs = Date.now();
       const candidate = normalizeSingleRecord(appData, appData.theme);
-      candidate.updatedAt = Date.now();
+      candidate.updatedAt = Math.max(nowTs, (appData.updatedAt || 0) + 1);
       const serialized = JSON.stringify(candidate);
       const quotaExceeded = writeLocalStorageSafe(serialized);
       const badge = document.getElementById('odoSavedBadge');
@@ -2328,6 +2370,7 @@
         return false;
       }
       appData = candidate;
+      lastExplicitSaveAt = candidate.updatedAt;
       memoryStore[STORAGE_KEY] = JSON.parse(serialized);
       void saveToIDB(serialized);
       writeHashMeta(appData);
@@ -2370,7 +2413,7 @@
         restored = lsRec || idbRec;
       }
 
-      if (restored) {
+      if (restored && (restored.updatedAt || 0) >= lastExplicitSaveAt) {
         restored = applyHashMetaFallback(restored, hashMeta, hadStorage);
         appData = restored;
         applyTheme(appData.theme);
@@ -2380,7 +2423,7 @@
         await saveToIDB(ser);
         writeHashMeta(appData);
         renderAll();
-      } else if (hashMeta) {
+      } else if (!hadStorage && hashMeta) {
         appData = applyHashMetaFallback(appData, hashMeta, false);
         applyTheme(appData.theme);
         saveData();
@@ -3502,28 +3545,43 @@
       document.getElementById('editSpecOil').value = appData.bike.specOil || '';
       document.getElementById('editSpecTorque').value = appData.bike.specTorque || '';
       document.getElementById('editSpecChain').value = appData.bike.specChain || '';
+      const syncJsonChk = document.getElementById('bikeSaveSyncJsonCheck');
+      if (syncJsonChk) syncJsonChk.checked = true;
       openModal('bikeModal');
     }
 
     function saveBikeSpec() {
+      const shakenDateInput = document.getElementById('editShakenDate');
+      if (shakenDateInput) shakenDateInput.blur();
+
       const name = document.getElementById('editBikeName').value.trim();
       if (name) appData.bike.name = name;
       appData.bike.kind = document.getElementById('editVehicleKind').value || 'バイク';
       const hasShaken = document.getElementById('editHasShaken').value === 'yes';
       appData.bike.hasShaken = hasShaken;
-      appData.bike.shakenDate = hasShaken ? (document.getElementById('editShakenDate').value || '') : '';
+      appData.bike.shakenDate = hasShaken ? (shakenDateInput ? (shakenDateInput.value || '') : '') : '';
       if (typeof appData.bike.photo !== 'string') appData.bike.photo = '';
       appData.bike.specTire = document.getElementById('editSpecTire').value.trim();
       appData.bike.specOil = document.getElementById('editSpecOil').value.trim();
       appData.bike.specTorque = document.getElementById('editSpecTorque').value.trim();
       appData.bike.specChain = document.getElementById('editSpecChain').value.trim();
-      saveData();
+
+      const syncJsonChk = document.getElementById('bikeSaveSyncJsonCheck');
+      const shouldExportJson = Boolean(syncJsonChk && syncJsonChk.checked);
+
+      if (!saveData()) return;
       renderAll();
       closeModal('bikeModal');
 
+      if (shouldExportJson) {
+        setTimeout(() => {
+          triggerJsonBackupDownload(false);
+        }, 60);
+      }
+
       const updatedStatus = computeShakenStatus(appData.bike);
       if (updatedStatus.alertMessage) {
-        setTimeout(() => alert(updatedStatus.alertMessage), 80);
+        setTimeout(() => alert(updatedStatus.alertMessage), shouldExportJson ? 240 : 80);
       }
     }
 
@@ -3764,7 +3822,7 @@
 
     async function copyBuildFingerprint() {
       const previewEl = document.getElementById('buildHashPreview');
-      const payload = `MOTO PIT LOG|Creator:マコト🏍|Created:${BUILD_DATE}|App:moto_pit_log_v7_single_bike`;
+      const payload = `MOTO PIT LOG|Creator:マコト🏍|Created:${BUILD_DATE}|App:moto_pit_log_v8_single_bike`;
       let digestHex = '';
       try {
         if (window.crypto && window.crypto.subtle) {
@@ -3803,8 +3861,7 @@
     }
 
     function exportJSON() {
-      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
-      downloadBlob(blob, `moto_pit_log_single_${todayStr()}.json`);
+      triggerJsonBackupDownload(false);
     }
 
     function csvCell(val) {
