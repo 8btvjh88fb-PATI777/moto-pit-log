@@ -2,7 +2,7 @@
 ================================================================================
   MOTO PIT LOG - GARAGE EDITION
   Created by : マコト🏍
-  Updated at : 2026-12-12 14:18 (Fix: decouple status signal colors from theme accent)
+  Updated at : 2026-12-12 17:35 (Debug Pass 5: Save safety, consumable sync & full re-render on delete)
   Distribution: Free distribution permitted (Credit to マコト🏍 appreciated)
 ================================================================================
 -->
@@ -33,7 +33,6 @@
       --accent-soft-bg: rgba(132, 204, 22, 0.08);
       --accent-on-text: #0f1115;
 
-      /* ステータス専用カラー（テーマカラーとは独立して常に信号色を維持） */
       --ok-color: #22c55e;
       --ok-text: #86efac;
       --ok-dim: rgba(34, 197, 94, 0.16);
@@ -1307,16 +1306,14 @@
           <span>MOTO PIT LOG</span>
           <span class="brand-badge">GARAGE EDITION</span>
         </div>
-        <div class="created-date">作成者: マコト🏍 | 作成日時: 2026-12-12 14:18</div>
+        <div class="created-date">作成者: マコト🏍 | 作成日時: 2026-12-12 17:35</div>
       </div>
       <button type="button" class="icon-btn" onclick="openSettingsModal()" aria-label="設定・カラー変更・バックアップ">⚙️</button>
     </div>
   </header>
 
   <main>
-    <!-- 愛車＆オドメーターカード（1台のみ） -->
     <section class="card">
-      <!-- 車検日＆1ヶ月前お知らせバナー -->
       <div class="shaken-banner shaken-none" id="shakenBanner">
         <div class="shaken-left">
           <div class="shaken-headline" id="shakenHeadline">
@@ -1405,7 +1402,6 @@
       <button type="button" class="tab-btn" data-tab="fuel" onclick="switchTab('fuel')">⛽ 給油・燃費ログ</button>
     </div>
 
-    <!-- タブ1: 消耗品サイクル -->
     <section id="tab-consumables" class="tab-section active">
       <div class="card">
         <div class="card-header">
@@ -1420,7 +1416,6 @@
       </div>
     </section>
 
-    <!-- タブ2: 整備・カスタム履歴 -->
     <section id="tab-maintenance" class="tab-section">
       <div class="card">
         <div class="card-header">
@@ -1464,7 +1459,6 @@
       </div>
     </section>
 
-    <!-- タブ3: 給油・燃費ログ -->
     <section id="tab-fuel" class="tab-section">
       <div class="card">
         <div class="card-header">
@@ -1491,7 +1485,7 @@
   </main>
 
   <footer>
-    <div>MOTO PIT LOG | Created by <strong>マコト🏍</strong> | 作成日時: 2026-12-12 14:18</div>
+    <div>MOTO PIT LOG | Created by <strong>マコト🏍</strong> | 作成日時: 2026-12-12 17:35</div>
     <div style="margin-top:4px; font-size:0.7rem; opacity:0.85;">無料配布版（作成者クレジット表記あり・無断商用転売はご遠慮ください）</div>
   </footer>
 
@@ -1510,7 +1504,6 @@
     </button>
   </nav>
 
-  <!-- 写真拡大ライトボックス -->
   <div class="lightbox-backdrop" id="photoLightbox" onclick="closePhotoLightbox(event)">
     <button type="button" class="icon-btn lightbox-close" onclick="closePhotoLightbox()" aria-label="拡大写真を閉じる">✕</button>
     <div class="lightbox-inner" onclick="event.stopPropagation()">
@@ -1519,7 +1512,6 @@
     </div>
   </div>
 
-  <!-- モーダル1: 車両＆車検＆スペック編集 -->
   <div class="modal-backdrop" id="bikeModal">
     <div class="modal-box">
       <div class="modal-header">
@@ -1584,7 +1576,6 @@
     </div>
   </div>
 
-  <!-- モーダル2: 消耗品追加・編集（距離＋期間＋車検時＋オイル交換回数対応） -->
   <div class="modal-backdrop" id="consumableModal">
     <div class="modal-box">
       <div class="modal-header">
@@ -1642,7 +1633,6 @@
     </div>
   </div>
 
-  <!-- モーダル2B: 定番消耗品プリセット一括追加 -->
   <div class="modal-backdrop" id="presetModal">
     <div class="modal-box">
       <div class="modal-header">
@@ -1660,7 +1650,6 @@
     </div>
   </div>
 
-  <!-- モーダル2C: 消耗品 交換・実施完了モーダル -->
   <div class="modal-backdrop" id="completeConsModal">
     <div class="modal-box">
       <div class="modal-header">
@@ -1718,7 +1707,6 @@
     </div>
   </div>
 
-  <!-- モーダル3: 整備・カスタム記録追加・編集 -->
   <div class="modal-backdrop" id="maintModal">
     <div class="modal-box">
       <div class="modal-header">
@@ -1768,7 +1756,6 @@
     </div>
   </div>
 
-  <!-- モーダル4: 給油記録追加・編集 -->
   <div class="modal-backdrop" id="fuelModal">
     <div class="modal-box">
       <div class="modal-header">
@@ -1812,7 +1799,6 @@
     </div>
   </div>
 
-  <!-- モーダル5: 設定・テーマカラー・データ管理 -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-box">
       <div class="modal-header">
@@ -1826,7 +1812,7 @@
       </div>
 
       <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:14px;">
-        愛車のデータはこの端末のブラウザ内に自動保存されます。機種変更や万が一の消去に備えて定期的にバックアップを書き出してください。
+        データは端末の保存領域（localStorage・IndexedDB）および車検日などの軽量設定をURLハッシュにも退避します。Safariの履歴消去に備え、定期的にJSONバックアップを保存してください。
       </p>
       <div style="display:flex; flex-direction:column; gap:10px;">
         <button type="button" class="btn btn-primary" onclick="exportJSON()">📥 バックアップ保存 (JSON形式)</button>
@@ -1839,7 +1825,7 @@
       </div>
       <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border-color); font-size:0.76rem; color:var(--text-secondary);">
         <div style="font-weight:700; color:var(--text-primary); margin-bottom:4px;">🛡️ 作成者・配布証明情報</div>
-        <div>作成者: <strong>マコト🏍</strong> / 作成日時: <strong>2026-12-12 14:18</strong></div>
+        <div>作成者: <strong>マコト🏍</strong> / 作成日時: <strong>2026-12-12 17:35</strong></div>
         <div style="margin-top:2px;">配布条件: 無料配布可（作成者表記「マコト🏍」の維持を推奨）</div>
         <div style="margin-top:6px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary btn-sm" onclick="copyBuildFingerprint()">🔑 ビルド指紋(SHA-256)を表示・コピー</button>
@@ -1850,13 +1836,18 @@
   </div>
 
   <script>
-    const BUILD_DATE = '2026-12-12 14:18';
+    const BUILD_DATE = '2026-12-12 17:35';
     const STORAGE_KEY = 'moto_pit_log_v7';
     const PREV_STORAGE_KEYS = ['moto_pit_log_v6', 'moto_pit_log_v5', 'moto_pit_log_v4', 'moto_pit_log_v3'];
+    const IDB_NAME = 'MotoPitLogDB';
+    const IDB_STORE = 'pit_store';
+    const IDB_RECORD_KEY = 'current_state';
+    const HASH_PREFIX = '#mpl=';
     const DAYS_PER_MONTH = 30.4375;
     const SHAKEN_ALERT_DAYS = 30;
     const SHAKEN_CYCLE_HORIZON_DAYS = 730;
     const memoryStore = {};
+    let idbInstance = null;
     let previousOdo = null;
     let startupShakenAlertShown = false;
 
@@ -1936,6 +1927,7 @@
     ];
 
     const defaultData = {
+      updatedAt: 0,
       theme: 'kawasaki',
       bike: {
         name: 'Kawasaki Ninja ZX-4RR',
@@ -1990,6 +1982,22 @@
       ]
     };
 
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJsSingleAttr(str) {
+      const jsonStr = JSON.stringify(String(str === null || str === undefined ? '' : str));
+      const inner = jsonStr.slice(1, -1).replace(/'/g, "\\'");
+      return escapeHtml(inner);
+    }
+
     function applyTheme(themeKey) {
       const key = THEME_PRESETS[themeKey] ? themeKey : 'kawasaki';
       const t = THEME_PRESETS[key];
@@ -2016,7 +2024,7 @@
       if (!grid) return;
       const current = THEME_PRESETS[appData.theme] ? appData.theme : 'kawasaki';
       grid.innerHTML = Object.entries(THEME_PRESETS).map(([key, t]) => `
-        <button type="button" class="theme-btn ${key === current ? 'active' : ''}" onclick="selectTheme('${key}')">
+        <button type="button" class="theme-btn ${key === current ? 'active' : ''}" onclick="selectTheme('${escapeJsSingleAttr(key)}')">
           <span class="theme-dot" style="background:${t.accent};"></span>
           <span>${escapeHtml(t.label)}</span>
         </button>
@@ -2048,7 +2056,11 @@
         : (kindVal !== '自転車');
       const rawTheme = overrideTheme || (rec && rec.theme) || 'kawasaki';
       const validTheme = THEME_PRESETS[rawTheme] ? rawTheme : 'kawasaki';
+      const updatedAtVal = (rec && typeof rec.updatedAt === 'number' && !isNaN(rec.updatedAt))
+        ? Math.max(0, rec.updatedAt)
+        : 0;
       return {
+        updatedAt: updatedAtVal,
         theme: validTheme,
         bike: {
           name: typeof bikeObj.name === 'string' && bikeObj.name.trim() ? bikeObj.name.trim() : 'Kawasaki Ninja ZX-4RR',
@@ -2101,31 +2113,147 @@
       return JSON.parse(JSON.stringify(defaultData));
     }
 
-    function loadData() {
+    function encodeUtf8ToBase64(str) {
+      if (window.TextEncoder) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) {
+          bin += String.fromCharCode(bytes[i]);
+        }
+        return btoa(bin);
+      }
+      return btoa(unescape(encodeURIComponent(str)));
+    }
+
+    function decodeBase64ToUtf8(b64) {
+      const bin = atob(b64);
+      if (window.TextDecoder) {
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        return new TextDecoder().decode(bytes);
+      }
+      return decodeURIComponent(escape(bin));
+    }
+
+    function readHashMeta() {
       try {
-        if (window.localStorage) {
-          const rawV7 = window.localStorage.getItem(STORAGE_KEY);
-          if (rawV7) return normalizeStoreData(JSON.parse(rawV7));
-          for (const oldKey of PREV_STORAGE_KEYS) {
-            const rawOld = window.localStorage.getItem(oldKey);
-            if (rawOld) return normalizeStoreData(JSON.parse(rawOld));
+        const h = window.location.hash || '';
+        if (!h.startsWith(HASH_PREFIX)) return null;
+        const encoded = h.slice(HASH_PREFIX.length);
+        if (!encoded) return null;
+        const jsonStr = decodeBase64ToUtf8(encoded);
+        const parsed = JSON.parse(jsonStr);
+        if (!parsed || typeof parsed !== 'object') return null;
+        return parsed;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function writeHashMeta(record) {
+      try {
+        const meta = {
+          t: record.theme || 'kawasaki',
+          n: (record.bike && record.bike.name) || '',
+          k: (record.bike && record.bike.kind) || 'バイク',
+          hs: record.bike ? record.bike.hasShaken !== false : true,
+          sd: (record.bike && record.bike.shakenDate) || '',
+          o: (record.bike && Number(record.bike.odometer)) || 0
+        };
+        const jsonStr = JSON.stringify(meta);
+        if (jsonStr.length > 1800) return;
+        const nextHash = HASH_PREFIX + encodeUtf8ToBase64(jsonStr);
+        if (window.location.hash === nextHash) return;
+        try {
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search + nextHash);
+            return;
           }
+        } catch (errReplace) {
+          // replaceState不可環境はハッシュ直接更新へフォールバック
+        }
+        window.location.hash = nextHash;
+      } catch (e) {
+        // ハッシュ退避失敗時は無視
+      }
+    }
+
+    function openIDB() {
+      if (idbInstance) return Promise.resolve(idbInstance);
+      return new Promise((resolve) => {
+        try {
+          if (!window.indexedDB) {
+            resolve(null);
+            return;
+          }
+          const req = window.indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = (ev) => {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = (ev) => {
+            idbInstance = ev.target.result;
+            resolve(idbInstance);
+          };
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function saveToIDB(serialized) {
+      const db = await openIDB();
+      if (!db) return false;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          const store = tx.objectStore(IDB_STORE);
+          store.put(serialized, IDB_RECORD_KEY);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (e) {
+          resolve(false);
+        }
+      });
+    }
+
+    async function loadFromIDB() {
+      const db = await openIDB();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const store = tx.objectStore(IDB_STORE);
+          const req = store.get(IDB_RECORD_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    function readLocalStorageRaw() {
+      try {
+        if (!window.localStorage) return null;
+        const rawV7 = window.localStorage.getItem(STORAGE_KEY);
+        if (rawV7) return rawV7;
+        for (const oldKey of PREV_STORAGE_KEYS) {
+          const rawOld = window.localStorage.getItem(oldKey);
+          if (rawOld) return rawOld;
         }
       } catch (e) {
         console.warn('localStorage load fallback:', e);
       }
-      if (memoryStore[STORAGE_KEY]) {
-        return normalizeStoreData(memoryStore[STORAGE_KEY]);
-      }
-      return JSON.parse(JSON.stringify(defaultData));
+      return null;
     }
 
-    let appData = loadData();
-    applyTheme(appData.theme);
-
-    function saveData() {
-      const candidate = normalizeSingleRecord(appData, appData.theme);
-      const serialized = JSON.stringify(candidate);
+    function writeLocalStorageSafe(serialized) {
       let quotaExceeded = false;
       try {
         if (window.localStorage) {
@@ -2137,6 +2265,59 @@
           quotaExceeded = true;
         }
       }
+      return quotaExceeded;
+    }
+
+    function applyHashMetaFallback(record, meta, hadPersistentStorage) {
+      if (!meta || typeof meta !== 'object') return record;
+      const next = normalizeSingleRecord(record, record.theme);
+      if (!hadPersistentStorage) {
+        if (typeof meta.sd === 'string') next.bike.shakenDate = meta.sd;
+        if (typeof meta.hs === 'boolean') next.bike.hasShaken = meta.hs;
+        if (typeof meta.n === 'string' && meta.n.trim()) next.bike.name = meta.n.trim();
+        if (typeof meta.k === 'string' && meta.k.trim()) next.bike.kind = meta.k.trim();
+        if (typeof meta.t === 'string' && THEME_PRESETS[meta.t]) next.theme = meta.t;
+        if (typeof meta.o === 'number' && !isNaN(meta.o) && meta.o >= 0) {
+          next.bike.odometer = Math.max(0, Math.floor(meta.o));
+        }
+      } else {
+        if (!next.bike.shakenDate && typeof meta.sd === 'string' && meta.sd) {
+          next.bike.shakenDate = meta.sd;
+        }
+        if (typeof meta.k === 'string' && meta.k.trim() && (!next.bike.kind || next.bike.kind === 'バイク')) {
+          next.bike.kind = meta.k.trim();
+        }
+      }
+      return next;
+    }
+
+    function loadData() {
+      const hashMeta = readHashMeta();
+      const rawLs = readLocalStorageRaw();
+      if (rawLs) {
+        try {
+          const normalized = normalizeStoreData(JSON.parse(rawLs));
+          return applyHashMetaFallback(normalized, hashMeta, true);
+        } catch (e) {
+          console.warn('localStorage parse error:', e);
+        }
+      }
+      if (memoryStore[STORAGE_KEY]) {
+        return applyHashMetaFallback(normalizeStoreData(memoryStore[STORAGE_KEY]), hashMeta, true);
+      }
+      const base = JSON.parse(JSON.stringify(defaultData));
+      return applyHashMetaFallback(base, hashMeta, false);
+    }
+
+    let appData = loadData();
+    applyTheme(appData.theme);
+    writeHashMeta(appData);
+
+    function saveData() {
+      const candidate = normalizeSingleRecord(appData, appData.theme);
+      candidate.updatedAt = Date.now();
+      const serialized = JSON.stringify(candidate);
+      const quotaExceeded = writeLocalStorageSafe(serialized);
       const badge = document.getElementById('odoSavedBadge');
       if (quotaExceeded) {
         if (badge) {
@@ -2148,12 +2329,63 @@
       }
       appData = candidate;
       memoryStore[STORAGE_KEY] = JSON.parse(serialized);
+      void saveToIDB(serialized);
+      writeHashMeta(appData);
       if (badge) {
         badge.style.color = 'var(--accent)';
         badge.textContent = '自動保存完了 ✓';
         setTimeout(() => { badge.textContent = '保存済み'; }, 1500);
       }
       return true;
+    }
+
+    async function hydrateFromMultiStorageOnStartup() {
+      const rawLs = readLocalStorageRaw();
+      const rawIdb = await loadFromIDB();
+      const hashMeta = readHashMeta();
+
+      let lsRec = null;
+      let idbRec = null;
+
+      if (rawLs) {
+        try {
+          lsRec = normalizeStoreData(JSON.parse(rawLs));
+        } catch (e) {
+          lsRec = null;
+        }
+      }
+      if (rawIdb) {
+        try {
+          idbRec = normalizeStoreData(JSON.parse(rawIdb));
+        } catch (e) {
+          idbRec = null;
+        }
+      }
+
+      let restored = null;
+      const hadStorage = Boolean(lsRec || idbRec);
+      if (lsRec && idbRec) {
+        restored = (idbRec.updatedAt || 0) > (lsRec.updatedAt || 0) ? idbRec : lsRec;
+      } else {
+        restored = lsRec || idbRec;
+      }
+
+      if (restored) {
+        restored = applyHashMetaFallback(restored, hashMeta, hadStorage);
+        appData = restored;
+        applyTheme(appData.theme);
+        const ser = JSON.stringify(appData);
+        writeLocalStorageSafe(ser);
+        memoryStore[STORAGE_KEY] = JSON.parse(ser);
+        await saveToIDB(ser);
+        writeHashMeta(appData);
+        renderAll();
+      } else if (hashMeta) {
+        appData = applyHashMetaFallback(appData, hashMeta, false);
+        applyTheme(appData.theme);
+        saveData();
+        renderAll();
+      }
     }
 
     function todayStr() {
@@ -2173,8 +2405,13 @@
 
     function addMonthsToDateStr(dateStr, months) {
       const base = parseLocalDateStart(dateStr);
-      if (!base || !months || months <= 0) return '';
-      const d = new Date(base.getFullYear(), base.getMonth() + months, base.getDate());
+      const mNum = parseInt(months, 10) || 0;
+      if (!base || mNum <= 0) return '';
+      const targetYear = base.getFullYear();
+      const targetMonthIndex = base.getMonth() + mNum;
+      const maxDayInMonth = new Date(targetYear, targetMonthIndex + 1, 0).getDate();
+      const safeDay = Math.min(base.getDate(), maxDayInMonth);
+      const d = new Date(targetYear, targetMonthIndex, safeDay);
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
@@ -2487,7 +2724,8 @@
       document.getElementById('displayBikeName').textContent = appData.bike.name || 'Kawasaki Ninja ZX-4RR';
       document.getElementById('displayVehicleKind').textContent = appData.bike.kind || 'バイク';
       renderBikePhoto();
-      document.getElementById('odoInput').value = appData.bike.odometer;
+      const odoEl = document.getElementById('odoInput');
+      if (odoEl) odoEl.value = String(Math.max(0, parseInt(appData.bike.odometer, 10) || 0));
       document.getElementById('specTire').textContent = appData.bike.specTire || '-';
       document.getElementById('specOil').textContent = appData.bike.specOil || '-';
       document.getElementById('specTorque').textContent = appData.bike.specTorque || '-';
@@ -2649,7 +2887,6 @@
       const barPct = Math.min(100, Math.max(0, activePct));
       const closestRemainingRatio = best.ratioRemaining;
 
-      /* ステータス信号色はテーマカラーと独立して固定（余裕=緑、まもなく=黄、超過=赤） */
       let colorTone = 'green';
       let cardClass = 'state-green';
       let badgeClass = 'badge-green';
@@ -2827,6 +3064,8 @@
           }
         }
 
+        const safeId = escapeJsSingleAttr(item.id);
+
         return `
           <div class="consumable-item ${m.cardClass}">
             <div class="consumable-top">
@@ -2848,10 +3087,10 @@
               <div class="progress-bar-fill" style="width:${m.barPct}%; background:${m.barColor};"></div>
             </div>
             <div class="consumable-actions">
-              <button type="button" class="btn btn-primary btn-sm" onclick="openCompleteConsModal('${escapeHtml(item.id)}')">✓ 交換・実施完了</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openCompleteConsModal('${safeId}')">✓ 交換・実施完了</button>
               <div class="action-group">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="openConsumableModal('${escapeHtml(item.id)}')">編集</button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="deleteConsumable('${escapeHtml(item.id)}')">削除</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openConsumableModal('${safeId}')">編集</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteConsumable('${safeId}')">削除</button>
               </div>
             </div>
           </div>
@@ -3073,28 +3312,31 @@
         return;
       }
 
-      container.innerHTML = filtered.map(m => `
-        <div class="log-item">
-          <div class="log-top">
-            <div>
-              <div class="log-date-cat">
-                <span>${escapeHtml(m.date || '-')}</span>
-                <span class="cat-tag">${escapeHtml(m.category)}</span>
+      container.innerHTML = filtered.map(m => {
+        const safeId = escapeJsSingleAttr(m.id);
+        return `
+          <div class="log-item">
+            <div class="log-top">
+              <div>
+                <div class="log-date-cat">
+                  <span>${escapeHtml(m.date || '-')}</span>
+                  <span class="cat-tag">${escapeHtml(m.category)}</span>
+                </div>
+                <div class="log-title">${escapeHtml(m.title)}</div>
               </div>
-              <div class="log-title">${escapeHtml(m.title)}</div>
+              <div class="log-cost">¥${(Number(m.cost) || 0).toLocaleString()}</div>
             </div>
-            <div class="log-cost">¥${(Number(m.cost) || 0).toLocaleString()}</div>
-          </div>
-          ${m.note ? `<div class="log-note">${escapeHtml(m.note)}</div>` : ''}
-          <div class="log-footer">
-            <span>走行距離: ${(Number(m.odo) || 0).toLocaleString()} km</span>
-            <div class="action-group">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="openMaintModal('${escapeHtml(m.id)}')">編集</button>
-              <button type="button" class="btn btn-danger btn-sm" onclick="deleteMaintenance('${escapeHtml(m.id)}')">削除</button>
+            ${m.note ? `<div class="log-note">${escapeHtml(m.note)}</div>` : ''}
+            <div class="log-footer">
+              <span>走行距離: ${(Number(m.odo) || 0).toLocaleString()} km</span>
+              <div class="action-group">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openMaintModal('${safeId}')">編集</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteMaintenance('${safeId}')">削除</button>
+              </div>
             </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function renderFuel() {
@@ -3201,6 +3443,7 @@
         } else if (info) {
           ecoBadge = `<span class="status-badge status-ok">${info.eco.toFixed(2)} km/L (+${info.dist}km${partialNote})</span>`;
         }
+        const safeId = escapeJsSingleAttr(f.id);
 
         return `
           <div class="log-item">
@@ -3217,8 +3460,8 @@
             <div class="log-footer">
               <span>${escapeHtml(f.type)}</span>
               <div class="action-group">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="openFuelModal('${escapeHtml(f.id)}')">編集</button>
-                <button type="button" class="btn btn-danger btn-sm" onclick="deleteFuel('${escapeHtml(f.id)}')">削除</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openFuelModal('${safeId}')">編集</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteFuel('${safeId}')">削除</button>
               </div>
             </div>
           </div>
@@ -3302,7 +3545,7 @@
         document.getElementById('consName').value = '';
         document.getElementById('consInterval').value = '7000';
         document.getElementById('consIntervalMonths').value = '12';
-        document.getElementById('consOilEveryN').value = '2';
+        document.getElementById('consOilEveryN').value = '0';
         document.getElementById('consSyncWithShaken').checked = false;
         document.getElementById('consLastOdo').value = appData.bike.odometer;
         document.getElementById('consLastDate').value = todayStr();
@@ -3315,11 +3558,13 @@
       const name = document.getElementById('consName').value.trim();
       const rawInterval = parseInt(document.getElementById('consInterval').value, 10);
       const interval = isNaN(rawInterval) ? 0 : Math.max(0, rawInterval);
-      const intervalMonths = Math.max(0, parseInt(document.getElementById('consIntervalMonths').value, 10) || 0);
+      const rawMonths = parseInt(document.getElementById('consIntervalMonths').value, 10);
+      const intervalMonths = isNaN(rawMonths) ? 0 : Math.max(0, rawMonths);
       const rawOilEvery = parseInt(document.getElementById('consOilEveryN').value, 10) || 0;
       const oilChangeEveryN = [1, 2, 3].includes(rawOilEvery) ? rawOilEvery : 0;
       const syncWithShaken = document.getElementById('consSyncWithShaken').checked;
-      const lastOdo = Math.max(0, parseInt(document.getElementById('consLastOdo').value, 10) || 0);
+      const rawLastOdo = parseInt(document.getElementById('consLastOdo').value, 10);
+      const lastOdo = isNaN(rawLastOdo) ? 0 : Math.max(0, rawLastOdo);
       const lastDate = document.getElementById('consLastDate').value || todayStr();
 
       if (!name) {
@@ -3402,9 +3647,11 @@
     function saveMaintenance() {
       const editId = document.getElementById('editMaintId').value;
       const date = document.getElementById('maintDate').value || todayStr();
-      const odo = Math.max(0, parseInt(document.getElementById('maintOdo').value, 10) || 0);
+      const rawOdo = parseInt(document.getElementById('maintOdo').value, 10);
+      const odo = isNaN(rawOdo) ? 0 : Math.max(0, rawOdo);
       const category = document.getElementById('maintCategory').value;
-      const cost = Math.max(0, parseInt(document.getElementById('maintCost').value, 10) || 0);
+      const rawCost = parseInt(document.getElementById('maintCost').value, 10);
+      const cost = isNaN(rawCost) ? 0 : Math.max(0, rawCost);
       const title = document.getElementById('maintTitle').value.trim();
       const note = document.getElementById('maintNote').value.trim();
 
@@ -3443,7 +3690,7 @@
       if (!confirm('この整備記録を削除しますか？')) return;
       appData.maintenance = appData.maintenance.filter(m => m.id !== id);
       saveData();
-      renderMaintenance();
+      renderAll();
     }
 
     function openFuelModal(editId = '') {
@@ -3474,7 +3721,8 @@
       const rawOdo = parseInt(document.getElementById('fuelOdo').value, 10);
       const odo = isNaN(rawOdo) ? NaN : Math.max(0, rawOdo);
       const liters = parseFloat(document.getElementById('fuelLiters').value);
-      const price = Math.max(0, parseInt(document.getElementById('fuelPrice').value, 10) || 0);
+      const rawPrice = parseInt(document.getElementById('fuelPrice').value, 10);
+      const price = isNaN(rawPrice) ? 0 : Math.max(0, rawPrice);
       const type = document.getElementById('fuelType').value;
 
       if (isNaN(odo) || odo < 0 || isNaN(liters) || liters <= 0) {
@@ -3626,16 +3874,6 @@
       closeModal('settingsModal');
     }
 
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
     document.querySelectorAll('input[type="number"]').forEach(inp => {
       inp.addEventListener('input', () => {
         if (inp.value.includes('-')) {
@@ -3659,8 +3897,9 @@
       }
     });
 
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       renderAll();
+      await hydrateFromMultiStorageOnStartup();
       checkStartupShakenAlert();
     });
   </script>
