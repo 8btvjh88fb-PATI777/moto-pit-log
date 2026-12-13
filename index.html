@@ -2,7 +2,7 @@
 ================================================================================
   MOTO PIT LOG - GARAGE EDITION
   Created by : マコト🏍
-  Updated at : 2026-12-13 (Debug Pass 10: Fuel station input & autocomplete candidates)
+  Updated at : 2026-12-13 (Debug Pass 11: Show date only in JSON filename display)
   Distribution: Free distribution permitted (Credit to マコト🏍 appreciated)
 ================================================================================
 -->
@@ -559,6 +559,7 @@
       font-weight: 700;
       min-width: 0;
       word-break: break-all;
+      font-variant-numeric: tabular-nums;
     }
 
     .json-status-label {
@@ -1641,7 +1642,7 @@
 
     <div class="json-status-bar" id="jsonStatusBar" aria-live="polite">
       <div class="json-status-file">
-        <span class="json-status-label">現在のJSONファイル：</span>
+        <span class="json-status-label">現在のJSONファイル（日付）：</span>
         <span id="jsonStatusFileName">JSON未読み込み</span>
       </div>
       <div class="json-status-right">
@@ -2334,6 +2335,31 @@
       return escapeHtml(inner);
     }
 
+    function extractDateOnlyFromFileName(fileName) {
+      const raw = String(fileName || '').trim();
+      if (!raw) return '';
+
+      // 1) YYYY-MM-DD / YYYY_MM_DD / YYYY/MM/DD / YYYY.MM.DD
+      const sepMatch = raw.match(/(?:^|[^0-9])(\d{4})[-_/.](\d{1,2})[-_/.](\d{1,2})(?=$|[^0-9])/);
+      if (sepMatch) {
+        const y = sepMatch[1];
+        const m = String(parseInt(sepMatch[2], 10)).padStart(2, '0');
+        const d = String(parseInt(sepMatch[3], 10)).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      // 2) YYYYMMDD (8桁連続数字)
+      const compactMatch = raw.match(/(?:^|[^0-9])(\d{4})(\d{2})(\d{2})(?=$|[^0-9])/);
+      if (compactMatch) {
+        const y = compactMatch[1];
+        const m = compactMatch[2];
+        const d = compactMatch[3];
+        return `${y}-${m}-${d}`;
+      }
+
+      return '日付不明';
+    }
+
     function normalizeFuelItem(f, idx = 0) {
       const litersVal = Math.max(0, parseFloat(f && f.liters) || 0);
       const priceVal = Math.max(0, parseInt(f && f.price, 10) || 0);
@@ -2417,7 +2443,7 @@
       const isLoaded = Boolean(appData && appData.jsonActive && fileName);
 
       if (isLoaded) {
-        fileEl.textContent = fileName;
+        fileEl.textContent = extractDateOnlyFromFileName(fileName);
         badgeEl.className = 'json-status-badge active';
         badgeEl.textContent = '● 起動中';
       } else {
