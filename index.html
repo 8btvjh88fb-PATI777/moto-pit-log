@@ -2,7 +2,7 @@
 ================================================================================
   MOTO PIT LOG - GARAGE EDITION
   Created by : マコト🏍
-  Updated at : 2026-12-13 (Debug Pass 17: Remove startup backup prompt & guard empty backup)
+  Updated at : 2026-12-13 (Debug Pass 19: Full debug & stability fix)
   Distribution: Free distribution permitted (Credit to マコト🏍 appreciated)
 ================================================================================
 -->
@@ -601,41 +601,18 @@
     .json-backup-alert {
       display: none;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 8px;
       padding: 10px 14px;
       border-radius: 12px;
-      background: rgba(245, 158, 11, 0.13);
-      border: 1px solid rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.6);
       color: #fde68a;
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.82rem;
+      font-weight: 700;
     }
 
     .json-backup-alert.visible {
       display: flex;
-    }
-
-    .json-backup-alert.overdue {
-      background: rgba(239, 68, 68, 0.16);
-      border-color: rgba(239, 68, 68, 0.72);
-      color: #fecaca;
-      box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.2);
-    }
-
-    .backup-alert-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .backup-meta-line {
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-      margin-bottom: 10px;
-      font-variant-numeric: tabular-nums;
     }
 
     .bottom-nav {
@@ -811,39 +788,6 @@
       font-size: 0.78rem;
       color: var(--text-primary);
       line-height: 1.5;
-    }
-
-    .backup-guide-panel {
-      margin-top: 12px;
-      margin-bottom: 14px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: rgba(245, 158, 11, 0.1);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .backup-guide-header {
-      font-size: 0.84rem;
-      font-weight: 800;
-      color: #fde68a;
-      padding-bottom: 6px;
-      border-bottom: 1px dashed rgba(245, 158, 11, 0.35);
-    }
-
-    .backup-guide-section-title {
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: #fef08a;
-      margin-bottom: 2px;
-    }
-
-    .backup-guide-text {
-      font-size: 0.76rem;
-      color: var(--text-primary);
-      line-height: 1.55;
     }
 
     .terms-box {
@@ -1365,17 +1309,6 @@
       margin-top: 3px;
     }
 
-    .wipe-warning-box {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: #fde68a;
-      font-size: 0.76rem;
-      line-height: 1.45;
-    }
-
     .form-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1692,11 +1625,7 @@
     </div>
 
     <div class="json-backup-alert visible" id="jsonBackupAlert" role="alert">
-      <span id="jsonBackupAlertText">⚠️ バックアップの記録がありません。ブラウザの履歴削除や不具合に備えて、JSONバックアップを保存してください。</span>
-      <div class="backup-alert-actions">
-        <button type="button" class="btn btn-primary btn-sm" onclick="exportJSON()">📥 今すぐJSON出力</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="openSettingsModal()">設定へ</button>
-      </div>
+      <span id="jsonBackupAlertText">⚠️ バックアップデータが読み込まれていません。</span>
     </div>
 
     <section id="tab-consumables" class="tab-section active">
@@ -1866,15 +1795,6 @@
       <div class="form-group">
         <label>チェーン遊び / その他規定値</label>
         <input type="text" id="editSpecChain">
-      </div>
-
-      <label class="checkbox-inline">
-        <input type="checkbox" id="bikeSaveSyncJsonCheck" checked>
-        <span>保存と同時にバックアップ保存 (JSON形式) も実行する</span>
-      </label>
-
-      <div class="wipe-warning-box">
-        ⚠️ <strong>ご注意ください：</strong>ネットの閲覧履歴・サイトデータを削除すると、ブラウザ内の保存データも消去されます。重要な変更後は「データをバックアップする」を残しておくと安心です。
       </div>
 
       <div class="modal-actions">
@@ -2143,42 +2063,6 @@
         <div class="theme-grid" id="themeGrid"></div>
       </div>
 
-      <div class="backup-guide-panel">
-        <div class="backup-guide-header">⚠️ 【重要】データの保存・バックアップ</div>
-        <div class="backup-meta-line" id="backupLastInfoText">最終バックアップ: 未実施</div>
-        <div class="form-group" style="margin-bottom:4px;">
-          <label for="backupReminderDaysSelect">バックアップ注意喚起の経過日数</label>
-          <select id="backupReminderDaysSelect" onchange="changeBackupReminderDays(this.value)">
-            <option value="3">3日経過したら注意喚起</option>
-            <option value="7">7日（1週間）経過したら注意喚起</option>
-            <option value="14">14日（2週間）経過したら注意喚起</option>
-            <option value="30">30日経過したら注意喚起</option>
-          </select>
-        </div>
-        <div>
-          <div class="backup-guide-section-title">■ 消える原因</div>
-          <p class="backup-guide-text">
-            データはブラウザ内に保存されるため、<br>
-            「閲覧履歴の削除」「サイトデータの削除」「機種変更」で消えてしまいます。
-          </p>
-        </div>
-        <div>
-          <div class="backup-guide-section-title">■ バックアップ（毎回おすすめ！）</div>
-          <p class="backup-guide-text">
-            記録を更新するたびに、<br>
-            画面右上「⚙️」メニューから<br>
-            「📥 データをバックアップする」 のがおすすめです。
-          </p>
-        </div>
-        <div>
-          <div class="backup-guide-section-title">■ 復旧方法</div>
-          <p class="backup-guide-text">
-            データが消えても、同じメニューから<br>
-            「📂 バックアップファイルからデータを復元」でJSONファイルを選ぶと復旧します。
-          </p>
-        </div>
-      </div>
-
       <div class="data-action-list">
         <div class="data-action-item">
           <button type="button" class="btn btn-primary data-action-btn" onclick="exportJSON()">📥 データをバックアップする</button>
@@ -2237,8 +2121,7 @@
     const DAYS_PER_MONTH = 30.4375;
     const SHAKEN_ALERT_DAYS = 30;
     const SHAKEN_CYCLE_HORIZON_DAYS = 730;
-    const DEFAULT_BACKUP_REMINDER_DAYS = 7;
-    const ALLOWED_BACKUP_REMINDER_DAYS = [3, 7, 14, 30];
+    const UNLOADED_BACKUP_WARNING_TEXT = '⚠️ バックアップデータが読み込まれていません。';
     const memoryStore = {};
     let idbInstance = null;
     let previousOdo = null;
@@ -2324,7 +2207,6 @@
     const defaultData = {
       updatedAt: 0,
       lastBackupAt: 0,
-      backupReminderDays: DEFAULT_BACKUP_REMINDER_DAYS,
       theme: 'kawasaki',
       jsonFileName: '',
       jsonActive: false,
@@ -2397,100 +2279,62 @@
       return escapeHtml(inner);
     }
 
-    function formatDateTimeJa(ts) {
-      const n = Number(ts) || 0;
-      if (!n || isNaN(n)) return '';
-      const d = new Date(n);
-      if (isNaN(d.getTime())) return '';
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      const hh = String(d.getHours()).padStart(2, '0');
-      const mm = String(d.getMinutes()).padStart(2, '0');
-      return `${y}-${m}-${day} ${hh}:${mm}`;
-    }
-
-    function sanitizeReminderDays(val) {
-      const num = parseInt(val, 10);
-      return ALLOWED_BACKUP_REMINDER_DAYS.includes(num) ? num : DEFAULT_BACKUP_REMINDER_DAYS;
-    }
-
-    function inspectBackupDataState(record = appData) {
-      const maintCount = Array.isArray(record && record.maintenance) ? record.maintenance.length : 0;
-      const fuelCount = Array.isArray(record && record.fuel) ? record.fuel.length : 0;
-      const consCount = Array.isArray(record && record.consumables) ? record.consumables.length : 0;
-      const hasPhoto = Boolean(record && record.bike && typeof record.bike.photo === 'string' && record.bike.photo.trim());
-      const odoVal = Math.max(0, Number(record && record.bike && record.bike.odometer) || 0);
-      const bikeName = String((record && record.bike && record.bike.name) || '').trim();
-      const isDefaultBike = bikeName === '' || bikeName === 'Kawasaki Ninja ZX-4RR';
-
-      // 整備履歴・給油記録・写真のいずれも無く、初期状態に近い場合は「実質空・未入力」と判定
-      const isEffectivelyEmpty = (maintCount === 0 && fuelCount === 0 && !hasPhoto && isDefaultBike && odoVal === 0 && consCount === 0)
-        || (maintCount === 0 && fuelCount === 0 && !hasPhoto && isDefaultBike && odoVal === 4850 && consCount === defaultData.consumables.length && (!record || !record.updatedAt));
-
+    function normalizeFuelItem(f, idx = 0) {
+      const litersVal = Math.max(0, parseFloat(f && f.liters) || 0);
+      const priceVal = Math.max(0, parseInt(f && f.price, 10) || 0);
       return {
-        isEffectivelyEmpty,
-        maintCount,
-        fuelCount,
-        consCount,
-        hasPhoto,
-        odoVal
+        id: (f && typeof f.id === 'string' && f.id) ? f.id : ('f_' + Date.now() + '_' + idx),
+        date: (f && typeof f.date === 'string' && f.date) ? f.date : todayStr(),
+        odo: Math.max(0, parseInt(f && f.odo, 10) || 0),
+        liters: litersVal,
+        price: priceVal,
+        type: (f && typeof f.type === 'string' && f.type.trim()) ? f.type.trim() : 'ハイオク (満タン)',
+        station: (f && typeof f.station === 'string') ? f.station.trim() : ''
       };
     }
 
-    function computeBackupReminder(record = appData) {
-      const thresholdDays = sanitizeReminderDays(record && record.backupReminderDays);
-      const lastBackupAt = Math.max(0, Number(record && record.lastBackupAt) || 0);
-      const nowMs = Date.now();
+    function getFuelStationCandidates() {
+      const logs = Array.isArray(appData && appData.fuel) ? appData.fuel : [];
+      const sorted = logs
+        .slice()
+        .sort((a, b) => {
+          const dCmp = String(b.date || '').localeCompare(String(a.date || ''));
+          if (dCmp !== 0) return dCmp;
+          return (Number(b.odo) || 0) - (Number(a.odo) || 0);
+        });
 
-      if (!lastBackupAt) {
-        return {
-          shouldWarn: true,
-          isOverdue: true,
-          neverBackedUp: true,
-          thresholdDays,
-          elapsedDays: null,
-          lastBackupFormatted: '未実施',
-          bannerText: `⚠️ バックアップの記録がありません（注意喚起設定: ${thresholdDays}日ごと）。記録を追加したらJSON出力してください。`
-        };
-      }
-
-      const elapsedDays = Math.max(0, Math.floor((nowMs - lastBackupAt) / 86400000));
-      const formatted = formatDateTimeJa(lastBackupAt);
-      const shouldWarn = elapsedDays >= thresholdDays;
-
-      return {
-        shouldWarn,
-        isOverdue: shouldWarn,
-        neverBackedUp: false,
-        thresholdDays,
-        elapsedDays,
-        lastBackupFormatted: formatted,
-        bannerText: shouldWarn
-          ? `⚠️ 最終バックアップから ${elapsedDays} 日経過しています（設定: ${thresholdDays}日ごと / 最終: ${formatted}）。JSONバックアップをおすすめします。`
-          : `✅ 最終バックアップ: ${formatted}（経過 ${elapsedDays}日 / 注意喚起まであと ${Math.max(0, thresholdDays - elapsedDays)}日）`
-      };
+      const seen = new Set();
+      const candidates = [];
+      sorted.forEach(item => {
+        const name = String((item && item.station) || '').trim();
+        if (!name) return;
+        const key = name.normalize('NFKC').toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          candidates.push(name);
+        }
+      });
+      return candidates;
     }
 
-    function renderBackupMetaUI() {
-      const rem = computeBackupReminder(appData);
-      const metaEl = document.getElementById('backupLastInfoText');
-      if (metaEl) {
-        metaEl.textContent = rem.neverBackedUp
-          ? `最終バックアップ: 未実施（${rem.thresholdDays}日経過で注意喚起）`
-          : `最終バックアップ: ${rem.lastBackupFormatted}（${rem.elapsedDays}日経過 / ${rem.thresholdDays}日ごとに注意喚起）`;
-      }
-      const selEl = document.getElementById('backupReminderDaysSelect');
-      if (selEl) {
-        selEl.value = String(rem.thresholdDays);
-      }
-    }
+    function renderFuelStationSuggestions() {
+      const listEl = document.getElementById('fuelStationSuggestions');
+      const hintEl = document.getElementById('fuelStationHint');
+      const candidates = getFuelStationCandidates();
 
-    function changeBackupReminderDays(val) {
-      appData.backupReminderDays = sanitizeReminderDays(val);
-      saveData();
-      renderJsonStatusBar();
-      renderBackupMetaUI();
+      if (listEl) {
+        listEl.innerHTML = candidates
+          .map(name => `<option value="${escapeHtml(name)}"></option>`)
+          .join('');
+      }
+
+      if (hintEl) {
+        if (candidates.length > 0) {
+          hintEl.textContent = `入力候補（${candidates.length}件）: ${candidates.slice(0, 3).join(' / ')}${candidates.length > 3 ? ' など' : ''}`;
+        } else {
+          hintEl.textContent = '一度入力すると、次回からこの欄の候補として表示されます。';
+        }
+      }
     }
 
     function extractDateTimeFromFileName(fileName) {
@@ -2560,64 +2404,6 @@
       return datePart;
     }
 
-    function normalizeFuelItem(f, idx = 0) {
-      const litersVal = Math.max(0, parseFloat(f && f.liters) || 0);
-      const priceVal = Math.max(0, parseInt(f && f.price, 10) || 0);
-      return {
-        id: (f && typeof f.id === 'string' && f.id) ? f.id : ('f_' + Date.now() + '_' + idx),
-        date: (f && typeof f.date === 'string' && f.date) ? f.date : todayStr(),
-        odo: Math.max(0, parseInt(f && f.odo, 10) || 0),
-        liters: litersVal,
-        price: priceVal,
-        type: (f && typeof f.type === 'string' && f.type.trim()) ? f.type.trim() : 'ハイオク (満タン)',
-        station: (f && typeof f.station === 'string') ? f.station.trim() : ''
-      };
-    }
-
-    function getFuelStationCandidates() {
-      const logs = Array.isArray(appData && appData.fuel) ? appData.fuel : [];
-      const sorted = logs
-        .slice()
-        .sort((a, b) => {
-          const dCmp = String(b.date || '').localeCompare(String(a.date || ''));
-          if (dCmp !== 0) return dCmp;
-          return (Number(b.odo) || 0) - (Number(a.odo) || 0);
-        });
-
-      const seen = new Set();
-      const candidates = [];
-      sorted.forEach(item => {
-        const name = String((item && item.station) || '').trim();
-        if (!name) return;
-        const key = name.normalize('NFKC').toLowerCase();
-        if (!seen.has(key)) {
-          seen.add(key);
-          candidates.push(name);
-        }
-      });
-      return candidates;
-    }
-
-    function renderFuelStationSuggestions() {
-      const listEl = document.getElementById('fuelStationSuggestions');
-      const hintEl = document.getElementById('fuelStationHint');
-      const candidates = getFuelStationCandidates();
-
-      if (listEl) {
-        listEl.innerHTML = candidates
-          .map(name => `<option value="${escapeHtml(name)}"></option>`)
-          .join('');
-      }
-
-      if (hintEl) {
-        if (candidates.length > 0) {
-          hintEl.textContent = `入力候補（${candidates.length}件）: ${candidates.slice(0, 3).join(' / ')}${candidates.length > 3 ? ' など' : ''}`;
-        } else {
-          hintEl.textContent = '一度入力すると、次回からこの欄の候補として表示されます。';
-        }
-      }
-    }
-
     function setOdoBadgeTemporary(text, durationMs = 1500) {
       const badge = document.getElementById('odoSavedBadge');
       if (!badge) return;
@@ -2648,21 +2434,18 @@
         fileEl.textContent = extractDateTimeFromFileName(fileName);
         badgeEl.className = 'json-status-badge active';
         badgeEl.textContent = '● 読み込み中';
+        if (alertEl) {
+          alertEl.classList.remove('visible');
+        }
       } else {
         fileEl.textContent = '未読み込み';
         badgeEl.className = 'json-status-badge unloaded';
         badgeEl.textContent = '未読み込み';
-      }
-
-      const rem = computeBackupReminder(appData);
-      if (alertEl) {
-        if (rem.shouldWarn) {
+        if (alertEl) {
           alertEl.classList.add('visible');
-          alertEl.classList.add('overdue');
-          if (alertTextEl) alertTextEl.textContent = rem.bannerText;
-        } else {
-          alertEl.classList.remove('visible');
-          alertEl.classList.remove('overdue');
+          if (alertTextEl) {
+            alertTextEl.textContent = UNLOADED_BACKUP_WARNING_TEXT;
+          }
         }
       }
     }
@@ -2731,14 +2514,12 @@
       const lastBackupAtVal = (rec && typeof rec.lastBackupAt === 'number' && !isNaN(rec.lastBackupAt))
         ? Math.max(0, rec.lastBackupAt)
         : 0;
-      const backupReminderDaysVal = sanitizeReminderDays(rec && rec.backupReminderDays);
       const jsonFileNameVal = (rec && typeof rec.jsonFileName === 'string') ? rec.jsonFileName.trim() : '';
       const jsonActiveVal = Boolean(rec && rec.jsonActive && jsonFileNameVal);
 
       return {
         updatedAt: updatedAtVal,
         lastBackupAt: lastBackupAtVal,
-        backupReminderDays: backupReminderDaysVal,
         theme: validTheme,
         jsonFileName: jsonFileNameVal,
         jsonActive: jsonActiveVal,
@@ -3002,20 +2783,9 @@
       appData.lastBackupAt = Date.now();
       saveData();
       renderJsonStatusBar();
-      renderBackupMetaUI();
     }
 
-    function triggerJsonBackupDownload(silent = false, allowEmpty = false) {
-      const state = inspectBackupDataState(appData);
-      if (!allowEmpty && state.isEffectivelyEmpty) {
-        const proceed = confirm(
-          '⚠️ 整備履歴・給油記録・写真がまだ登録されていない（空・初期状態の）データです。\n\nこのまま空のバックアップを保存しますか？'
-        );
-        if (!proceed) {
-          return false;
-        }
-      }
-
+    function triggerJsonBackupDownload(silent = false) {
       markBackupRecorded();
       const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
       downloadBlob(blob, buildBackupFileName());
@@ -4273,8 +4043,6 @@
       document.getElementById('editSpecOil').value = appData.bike.specOil || '';
       document.getElementById('editSpecTorque').value = appData.bike.specTorque || '';
       document.getElementById('editSpecChain').value = appData.bike.specChain || '';
-      const syncJsonChk = document.getElementById('bikeSaveSyncJsonCheck');
-      if (syncJsonChk) syncJsonChk.checked = true;
       openModal('bikeModal');
     }
 
@@ -4294,16 +4062,9 @@
       appData.bike.specTorque = document.getElementById('editSpecTorque').value.trim();
       appData.bike.specChain = document.getElementById('editSpecChain').value.trim();
 
-      const syncJsonChk = document.getElementById('bikeSaveSyncJsonCheck');
-      const shouldExportJson = Boolean(syncJsonChk && syncJsonChk.checked);
-
       if (!saveData()) return;
       renderAll();
       closeModal('bikeModal');
-
-      if (shouldExportJson) {
-        triggerJsonBackupDownload(false, false);
-      }
 
       const updatedStatus = computeShakenStatus(appData.bike);
       if (updatedStatus.alertMessage) {
@@ -4588,12 +4349,11 @@
 
     function openSettingsModal() {
       renderThemeSelector();
-      renderBackupMetaUI();
       openModal('settingsModal');
     }
 
     function exportJSON() {
-      triggerJsonBackupDownload(false, false);
+      triggerJsonBackupDownload(false);
     }
 
     function csvCell(val) {
