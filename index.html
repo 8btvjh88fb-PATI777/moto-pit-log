@@ -28,7 +28,7 @@
       --accent: #84cc16;
       --accent-hover: #65a30d;
       --accent-dim: rgba(132, 204, 22, 0.15);
-      --accent-border: rgba(132, 204, 22, 0.4);
+      --accent-border: rgba(132, 204, 22, 0.42);
       --accent-soft-bg: rgba(132, 204, 22, 0.08);
       --accent-on-text: #0f1115;
 
@@ -56,14 +56,14 @@
       background-color: var(--bg-primary);
       color: var(--text-primary);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
-      line-height: 1.5;
-      padding-bottom: calc(76px + var(--safe-bottom));
+      line-height: 1.45;
+      padding-bottom: calc(74px + var(--safe-bottom));
     }
 
     header {
-      background-color: #14171c;
+      background-color: #13161b;
       border-bottom: 1px solid var(--border-color);
-      padding: 12px 16px;
+      padding: 10px 16px;
       position: sticky;
       top: 0;
       z-index: 50;
@@ -81,13 +81,14 @@
     .brand {
       display: flex;
       flex-direction: column;
+      min-width: 0;
     }
 
     .brand-title {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 800;
       letter-spacing: 0.04em;
       color: var(--accent);
@@ -95,34 +96,37 @@
     }
 
     .brand-badge {
-      font-size: 0.65rem;
+      font-size: 0.6rem;
       background: var(--accent-dim);
       color: var(--accent);
       border: 1px solid var(--accent-border);
       padding: 1px 6px;
       border-radius: 4px;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     .created-date {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       color: var(--text-secondary);
-      margin-top: 2px;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .icon-btn {
       background: var(--bg-input);
       border: 1px solid var(--border-color);
       color: var(--text-primary);
-      min-width: 44px;
-      min-height: 44px;
+      min-width: 42px;
+      min-height: 42px;
       border-radius: 10px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
+      flex-shrink: 0;
     }
 
     .icon-btn:active {
@@ -132,31 +136,31 @@
     main {
       max-width: 800px;
       margin: 0 auto;
-      padding: 14px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
     }
 
     .card {
       background-color: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: 14px;
-      padding: 16px;
+      padding: 14px;
     }
 
     .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       gap: 8px;
       flex-wrap: wrap;
     }
 
     .card-title {
-      font-size: 1rem;
-      font-weight: 700;
+      font-size: 0.95rem;
+      font-weight: 800;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -165,18 +169,17 @@
     .header-btn-group {
       display: flex;
       gap: 6px;
-      flex-wrap: wrap;
     }
 
     .shaken-banner {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      padding: 11px 13px;
-      border-radius: 12px;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
       border: 1px solid var(--border-color);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       flex-wrap: wrap;
       transition: background-color 0.25s ease, border-color 0.25s ease;
     }
@@ -187,15 +190,13 @@
     }
 
     .shaken-banner.shaken-yellow {
-      background: rgba(245, 158, 11, 0.15);
-      border-color: rgba(245, 158, 11, 0.7);
-      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.16);
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.78);
     }
 
     .shaken-banner.shaken-red {
-      background: rgba(239, 68, 68, 0.16);
-      border-color: rgba(239, 68, 68, 0.75);
-      box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.22);
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.82);
     }
 
     .shaken-banner.shaken-none {
@@ -203,33 +204,23 @@
       border-color: var(--border-color);
     }
 
-    .shaken-left {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-
     .shaken-headline {
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.88rem;
+      font-size: 0.82rem;
       font-weight: 800;
       flex-wrap: wrap;
-    }
-
-    .shaken-sub {
-      font-size: 0.76rem;
-      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
     }
 
     .shaken-pill {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 800;
       padding: 2px 7px;
       border-radius: 5px;
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     .shaken-pill.green {
@@ -239,15 +230,15 @@
     }
 
     .shaken-pill.yellow {
-      background: rgba(245, 158, 11, 0.25);
+      background: rgba(245, 158, 11, 0.26);
       color: #fde047;
-      border: 1px solid rgba(245, 158, 11, 0.6);
+      border: 1px solid rgba(245, 158, 11, 0.65);
     }
 
     .shaken-pill.red {
-      background: rgba(239, 68, 68, 0.26);
+      background: rgba(239, 68, 68, 0.28);
       color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.65);
+      border: 1px solid rgba(239, 68, 68, 0.7);
     }
 
     .shaken-pill.none {
@@ -257,7 +248,7 @@
     }
 
     .vehicle-kind-pill {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 999px;
@@ -273,12 +264,12 @@
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      max-height: 280px;
-      border-radius: 12px;
+      max-height: 230px;
+      border-radius: 11px;
       overflow: hidden;
       background: #12151a;
       border: 1px solid var(--border-color);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -301,11 +292,11 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 16px;
+      gap: 6px;
+      padding: 12px;
       text-align: center;
       color: var(--text-secondary);
-      font-size: 0.85rem;
+      font-size: 0.8rem;
     }
 
     .bike-photo-placeholder.hidden {
@@ -314,36 +305,32 @@
 
     .bike-photo-actions {
       position: absolute;
-      right: 10px;
-      bottom: 10px;
+      right: 8px;
+      bottom: 8px;
       display: flex;
       gap: 6px;
       z-index: 5;
     }
 
     .photo-overlay-btn {
-      background: rgba(15, 17, 21, 0.82);
+      background: rgba(15, 17, 21, 0.84);
       backdrop-filter: blur(6px);
       border: 1px solid rgba(255, 255, 255, 0.18);
       color: var(--text-primary);
-      min-height: 36px;
-      padding: 0 11px;
+      min-height: 32px;
+      padding: 0 9px;
       border-radius: 8px;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-    }
-
-    .photo-overlay-btn:active {
-      transform: scale(0.96);
+      gap: 4px;
     }
 
     .photo-overlay-btn.danger {
-      color: var(--danger);
-      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.55);
     }
 
     .bike-name-row {
@@ -351,47 +338,32 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       flex-wrap: wrap;
     }
 
     .bike-name {
-      font-size: 1.2rem;
+      font-size: 1.08rem;
       font-weight: 800;
       color: #fff;
     }
 
     .odo-box {
-      background: #12151a;
+      background: #111419;
       border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
     }
 
     .odo-label {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
+      font-weight: 700;
       color: var(--text-secondary);
       margin-bottom: 6px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-    }
-
-    .undo-odo-btn {
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: var(--warning);
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-
-    .undo-odo-btn:active {
-      transform: scale(0.97);
     }
 
     .odo-input-row {
@@ -406,48 +378,19 @@
       background: var(--bg-input);
       border: 1px solid var(--border-color);
       color: var(--accent);
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       font-weight: 800;
+      letter-spacing: 0.03em;
       font-variant-numeric: tabular-nums;
-      padding: 8px 12px;
+      padding: 6px 12px;
       border-radius: 8px;
       text-align: right;
     }
 
     .odo-unit {
-      font-weight: 700;
+      font-weight: 800;
       color: var(--text-secondary);
-      font-size: 1rem;
-    }
-
-    .quick-odo-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-top: 10px;
-    }
-
-    .quick-btn {
-      background: var(--bg-input);
-      border: 1px solid var(--border-color);
-      color: var(--text-primary);
-      min-height: 44px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .quick-btn:active {
-      background: var(--accent-dim);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .quick-btn.primary {
-      background: var(--accent);
-      color: var(--accent-on-text);
-      border-color: var(--accent);
+      font-size: 0.92rem;
     }
 
     .spec-toggle {
@@ -455,21 +398,21 @@
       background: var(--bg-input);
       border: 1px solid var(--border-color);
       color: var(--text-primary);
-      min-height: 44px;
+      min-height: 38px;
       padding: 0 12px;
       border-radius: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-size: 0.8rem;
+      font-weight: 700;
       cursor: pointer;
     }
 
     .spec-panel {
       display: none;
-      margin-top: 10px;
-      padding: 12px;
+      margin-top: 8px;
+      padding: 10px 12px;
       background: #12151a;
       border: 1px solid var(--border-color);
       border-radius: 10px;
@@ -482,7 +425,7 @@
     .spec-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+      gap: 8px 10px;
     }
 
     @media (max-width: 480px) {
@@ -494,17 +437,17 @@
     .spec-item {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 1px;
     }
 
     .spec-item label {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--text-secondary);
     }
 
     .spec-item span {
-      font-size: 0.9rem;
-      font-weight: 600;
+      font-size: 0.82rem;
+      font-weight: 700;
       color: var(--text-primary);
     }
 
@@ -518,10 +461,10 @@
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       color: var(--text-secondary);
-      min-height: 46px;
+      min-height: 42px;
       border-radius: 10px;
-      font-size: 0.92rem;
-      font-weight: 700;
+      font-size: 0.86rem;
+      font-weight: 800;
       cursor: pointer;
     }
 
@@ -537,50 +480,45 @@
       }
     }
 
-    .json-status-bar {
+    .data-strip {
       background-color: var(--bg-card);
       border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 10px 14px;
+      border-radius: 10px;
+      padding: 7px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
-      font-size: 0.82rem;
+      font-size: 0.74rem;
+    }
+
+    .data-strip.unloaded {
+      border-color: rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.06);
+      color: #fde68a;
     }
 
     .json-status-file {
       display: flex;
       align-items: center;
-      gap: 6px;
-      color: var(--text-primary);
+      gap: 4px;
       font-weight: 700;
-      min-width: 0;
-      word-break: break-all;
       font-variant-numeric: tabular-nums;
     }
 
     .json-status-label {
       color: var(--text-secondary);
       font-weight: 600;
-      flex-shrink: 0;
-    }
-
-    .json-status-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
     }
 
     .json-status-badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      font-size: 0.74rem;
+      gap: 4px;
+      font-size: 0.68rem;
       font-weight: 800;
-      padding: 3px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
       white-space: nowrap;
     }
@@ -592,26 +530,9 @@
     }
 
     .json-status-badge.unloaded {
-      background: rgba(148, 163, 184, 0.14);
-      color: var(--text-secondary);
-      border: 1px solid var(--border-color);
-    }
-
-    .json-backup-alert {
-      display: none;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.6);
+      background: rgba(245, 158, 11, 0.18);
       color: #fde68a;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-
-    .json-backup-alert.visible {
-      display: flex;
+      border: 1px solid rgba(245, 158, 11, 0.5);
     }
 
     .bottom-nav {
@@ -624,7 +545,7 @@
         bottom: 0;
         left: 0;
         right: 0;
-        background: #14171c;
+        background: #13161b;
         border-top: 1px solid var(--border-color);
         display: grid;
         grid-template-columns: repeat(3, 1fr);
@@ -636,14 +557,14 @@
         background: none;
         border: none;
         color: var(--text-secondary);
-        min-height: 58px;
+        min-height: 56px;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 3px;
-        font-size: 0.72rem;
-        font-weight: 700;
+        gap: 2px;
+        font-size: 0.7rem;
+        font-weight: 800;
         cursor: pointer;
       }
 
@@ -652,22 +573,22 @@
       }
 
       .bottom-nav-icon {
-        font-size: 1.2rem;
+        font-size: 1.12rem;
       }
     }
 
     .btn {
-      min-height: 44px;
-      padding: 0 14px;
+      min-height: 42px;
+      padding: 0 12px;
       border-radius: 10px;
-      font-size: 0.9rem;
-      font-weight: 700;
+      font-size: 0.86rem;
+      font-weight: 800;
       border: 1px solid transparent;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .btn-primary {
@@ -691,30 +612,22 @@
       color: #e0f2fe;
     }
 
-    .btn-restore:active {
-      background: rgba(56, 189, 248, 0.22);
-    }
-
     .btn-export {
       background: rgba(34, 197, 94, 0.12);
       border-color: rgba(34, 197, 94, 0.42);
       color: #dcfce7;
     }
 
-    .btn-export:active {
-      background: rgba(34, 197, 94, 0.22);
-    }
-
     .btn-danger {
-      background: rgba(239, 68, 68, 0.15);
-      border-color: rgba(239, 68, 68, 0.4);
-      color: var(--danger);
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
     }
 
     .btn-sm {
-      min-height: 36px;
+      min-height: 34px;
       padding: 0 10px;
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       border-radius: 8px;
     }
 
@@ -727,8 +640,8 @@
     .data-action-item {
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      padding: 11px 12px;
+      gap: 4px;
+      padding: 10px 12px;
       background: #12151a;
       border: 1px solid var(--border-color);
       border-radius: 12px;
@@ -737,45 +650,32 @@
     .data-action-btn {
       width: 100%;
       white-space: nowrap;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       padding: 0 12px;
     }
 
     .data-action-desc {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--text-secondary);
-      line-height: 1.45;
-      padding-left: 2px;
+      line-height: 1.4;
     }
 
     .secondary-actions-divider {
-      margin-top: 6px;
-      padding-top: 10px;
+      margin-top: 4px;
+      padding-top: 8px;
       border-top: 1px dashed var(--border-color);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: var(--text-secondary);
     }
 
     .btn-subtle-utility {
       width: 100%;
-      min-height: 40px;
+      min-height: 38px;
       background: #12151a;
       border: 1px solid var(--border-color);
       color: var(--text-secondary);
-      font-size: 0.82rem;
-    }
-
-    .btn-subtle-utility:active {
-      background: var(--bg-input);
-      color: var(--text-primary);
-    }
-
-    @media (max-width: 420px) {
-      .data-action-btn {
-        font-size: 0.84rem;
-        padding: 0 10px;
-      }
+      font-size: 0.8rem;
     }
 
     .info-guide-card {
@@ -786,81 +686,38 @@
       margin-bottom: 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .info-guide-block-title {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 800;
       color: var(--accent);
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
 
     .info-guide-text {
-      font-size: 0.78rem;
-      color: var(--text-primary);
-      line-height: 1.55;
-    }
-
-    .info-guide-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--text-primary);
       line-height: 1.5;
-    }
-
-    .terms-box {
-      margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: #12151a;
-      border: 1px solid var(--border-color);
-    }
-
-    .terms-title {
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: var(--text-primary);
-      margin-bottom: 6px;
-    }
-
-    .terms-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-      line-height: 1.5;
-    }
-
-    .footer-terms {
-      margin-top: 6px;
-      font-size: 0.7rem;
-      color: var(--text-secondary);
-      line-height: 1.5;
-      opacity: 0.9;
     }
 
     .cons-summary-bar {
       display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 6px;
+      margin-bottom: 10px;
       flex-wrap: wrap;
-      align-items: center;
     }
 
     .summary-pill {
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 4px 10px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
       border-radius: 999px;
       background: #12151a;
       border: 1px solid var(--border-color);
       color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
     }
 
     .summary-pill.ok {
@@ -870,73 +727,27 @@
     }
 
     .summary-pill.due {
-      border-color: rgba(239, 68, 68, 0.55);
+      border-color: rgba(239, 68, 68, 0.7);
       color: #fca5a5;
-      background: rgba(239, 68, 68, 0.12);
+      background: rgba(239, 68, 68, 0.16);
     }
 
     .summary-pill.warn {
-      border-color: rgba(245, 158, 11, 0.55);
-      color: #fcd34d;
-      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.7);
+      color: #fde047;
+      background: rgba(245, 158, 11, 0.16);
     }
 
     .priority-rank-badge {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      font-size: 0.7rem;
+      font-size: 0.66rem;
       font-weight: 800;
-      padding: 2px 7px;
+      padding: 1px 6px;
       border-radius: 5px;
-      margin-right: 6px;
+      margin-right: 5px;
       vertical-align: middle;
-      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .trigger-source-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 5px;
-      background: rgba(148, 163, 184, 0.14);
-      color: #e2e8f0;
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      margin-left: 4px;
-      vertical-align: middle;
-    }
-
-    .shaken-sync-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 5px;
-      background: rgba(56, 189, 248, 0.14);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      margin-left: 4px;
-      vertical-align: middle;
-    }
-
-    .oil-sync-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 5px;
-      background: rgba(168, 85, 247, 0.16);
-      color: #d8b4fe;
-      border: 1px solid rgba(168, 85, 247, 0.4);
-      margin-left: 4px;
-      vertical-align: middle;
+      font-variant-numeric: tabular-nums;
     }
 
     .state-green {
@@ -945,15 +756,15 @@
     }
 
     .state-yellow {
-      border-color: rgba(245, 158, 11, 0.65) !important;
-      background: linear-gradient(180deg, rgba(245, 158, 11, 0.12) 0%, #12151a 100%) !important;
-      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.14);
+      border-left: 4px solid var(--warning) !important;
+      border-color: rgba(245, 158, 11, 0.78) !important;
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.15) 0%, #12151a 100%) !important;
     }
 
     .state-red {
-      border-color: rgba(239, 68, 68, 0.75) !important;
-      background: linear-gradient(180deg, rgba(239, 68, 68, 0.14) 0%, #12151a 100%) !important;
-      box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.22);
+      border-left: 4px solid var(--danger) !important;
+      border-color: rgba(239, 68, 68, 0.85) !important;
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.17) 0%, #12151a 100%) !important;
     }
 
     .badge-green {
@@ -963,29 +774,28 @@
     }
 
     .badge-yellow {
-      background: rgba(245, 158, 11, 0.22);
+      background: rgba(245, 158, 11, 0.26);
       color: #fde047;
-      border: 1px solid rgba(245, 158, 11, 0.55);
+      border: 1px solid rgba(245, 158, 11, 0.65);
     }
 
     .badge-red {
-      background: rgba(239, 68, 68, 0.24);
+      background: rgba(239, 68, 68, 0.28);
       color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.6);
+      border: 1px solid rgba(239, 68, 68, 0.7);
     }
 
     .consumable-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 8px;
     }
 
     .consumable-item {
       background: #12151a;
       border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 14px;
-      transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+      border-radius: 10px;
+      padding: 10px 12px;
     }
 
     .consumable-top {
@@ -993,39 +803,36 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 8px;
-      margin-bottom: 6px;
     }
 
     .consumable-name {
-      font-weight: 700;
-      font-size: 1rem;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .consumable-remain-line {
+      margin-top: 2px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
     }
 
     .consumable-meta {
-      font-size: 0.78rem;
+      font-size: 0.7rem;
       color: var(--text-secondary);
       margin-top: 2px;
-    }
-
-    .consumable-elapsed {
-      display: inline-block;
-      margin-top: 4px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #cbd5e1;
-      background: rgba(148, 163, 184, 0.12);
-      padding: 2px 8px;
-      border-radius: 5px;
       font-variant-numeric: tabular-nums;
     }
 
     .status-badge {
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       font-weight: 800;
-      padding: 3px 8px;
+      padding: 2px 8px;
       border-radius: 6px;
       white-space: nowrap;
-      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
     }
 
     .status-ok {
@@ -1035,24 +842,24 @@
     }
 
     .status-warn {
-      background: rgba(245, 158, 11, 0.22);
+      background: rgba(245, 158, 11, 0.26);
       color: #fde047;
-      border: 1px solid rgba(245, 158, 11, 0.55);
+      border: 1px solid rgba(245, 158, 11, 0.65);
     }
 
     .status-due {
-      background: rgba(239, 68, 68, 0.24);
+      background: rgba(239, 68, 68, 0.28);
       color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.6);
+      border: 1px solid rgba(239, 68, 68, 0.7);
     }
 
     .progress-bar-bg {
       width: 100%;
-      height: 10px;
+      height: 7px;
       background: var(--bg-input);
       border-radius: 999px;
       overflow: hidden;
-      margin: 8px 0;
+      margin: 7px 0;
     }
 
     .progress-bar-fill {
@@ -1066,8 +873,6 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-top: 10px;
-      flex-wrap: wrap;
     }
 
     .action-group {
@@ -1107,24 +912,20 @@
       flex-shrink: 0;
     }
 
-    .preset-info {
-      flex: 1;
-    }
-
     .preset-title {
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
 
     .preset-sub {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: var(--text-secondary);
     }
 
     .filter-bar {
       display: flex;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       flex-wrap: wrap;
     }
 
@@ -1136,26 +937,33 @@
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
     .stat-box {
       background: #12151a;
       border: 1px solid var(--border-color);
       border-radius: 10px;
-      padding: 12px;
+      padding: 10px 12px;
     }
 
     .stat-label {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: var(--text-secondary);
     }
 
     .stat-value {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 800;
       color: var(--accent);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-sub {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
       margin-top: 2px;
       font-variant-numeric: tabular-nums;
     }
@@ -1163,26 +971,25 @@
     .monthly-box {
       background: #12151a;
       border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 14px;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
     }
 
     .monthly-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
-      font-size: 0.84rem;
+      margin-bottom: 6px;
+      font-size: 0.8rem;
       font-weight: 700;
-      color: var(--text-primary);
     }
 
     .monthly-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      max-height: 190px;
+      gap: 5px;
+      max-height: 170px;
       overflow-y: auto;
     }
 
@@ -1190,8 +997,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.82rem;
-      padding: 6px 8px;
+      font-size: 0.8rem;
+      padding: 5px 8px;
       background: var(--bg-card);
       border-radius: 8px;
       border: 1px solid rgba(46, 52, 64, 0.7);
@@ -1200,12 +1007,11 @@
 
     .monthly-month {
       font-weight: 700;
-      color: var(--text-primary);
     }
 
     .monthly-breakdown {
       color: var(--text-secondary);
-      font-size: 0.75rem;
+      font-size: 0.72rem;
     }
 
     .monthly-total {
@@ -1216,14 +1022,14 @@
     .log-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .log-item {
       background: #12151a;
       border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 12px 14px;
+      border-radius: 10px;
+      padding: 10px 12px;
     }
 
     .log-top {
@@ -1237,19 +1043,20 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       color: var(--text-secondary);
-      margin-bottom: 4px;
+      margin-bottom: 2px;
       flex-wrap: wrap;
+      font-variant-numeric: tabular-nums;
     }
 
     .station-tag {
       background: var(--accent-dim);
       border: 1px solid var(--accent-border);
       color: var(--accent);
-      padding: 1px 7px;
+      padding: 1px 6px;
       border-radius: 5px;
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 700;
     }
 
@@ -1257,15 +1064,16 @@
       background: var(--bg-input);
       border: 1px solid var(--border-color);
       color: var(--text-primary);
-      padding: 1px 7px;
+      padding: 1px 6px;
       border-radius: 5px;
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 600;
     }
 
     .log-title {
-      font-weight: 700;
-      font-size: 0.98rem;
+      font-weight: 800;
+      font-size: 0.92rem;
+      font-variant-numeric: tabular-nums;
     }
 
     .log-cost {
@@ -1276,9 +1084,9 @@
     }
 
     .log-note {
-      font-size: 0.84rem;
+      font-size: 0.78rem;
       color: var(--text-secondary);
-      margin-top: 6px;
+      margin-top: 4px;
       white-space: pre-wrap;
     }
 
@@ -1286,11 +1094,12 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 10px;
-      padding-top: 8px;
+      margin-top: 8px;
+      padding-top: 6px;
       border-top: 1px dashed var(--border-color);
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
     }
 
     input[type="text"],
@@ -1319,14 +1128,14 @@
 
     .form-group label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--text-secondary);
       margin-bottom: 4px;
       font-weight: 600;
     }
 
     .form-hint {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--text-secondary);
       margin-top: 3px;
     }
@@ -1341,7 +1150,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       color: var(--text-primary);
       cursor: pointer;
       margin-top: 6px;
@@ -1365,9 +1174,9 @@
       background: #12151a;
       border: 1px solid var(--border-color);
       color: var(--text-primary);
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 10px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -1383,11 +1192,10 @@
     }
 
     .theme-dot {
-      width: 16px;
-      height: 16px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
       flex-shrink: 0;
-      border: 1px solid rgba(255, 255, 255, 0.3);
     }
 
     .lightbox-backdrop {
@@ -1406,7 +1214,6 @@
     }
 
     .lightbox-inner {
-      position: relative;
       max-width: 92vw;
       max-height: 88vh;
       display: flex;
@@ -1420,7 +1227,6 @@
       max-height: 80vh;
       border-radius: 12px;
       object-fit: contain;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
     }
 
     .lightbox-close {
@@ -1428,19 +1234,6 @@
       top: 14px;
       right: 14px;
       z-index: 130;
-    }
-
-    .stat-sub {
-      font-size: 0.74rem;
-      color: var(--text-secondary);
-      margin-top: 4px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .consumable-warning-note {
-      font-size: 0.74rem;
-      color: var(--text-secondary);
-      margin-top: 4px;
     }
 
     .modal-backdrop {
@@ -1451,7 +1244,6 @@
       align-items: flex-end;
       justify-content: center;
       z-index: 100;
-      padding: 0;
     }
 
     @media (min-width: 641px) {
@@ -1493,7 +1285,7 @@
     }
 
     .modal-title {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 800;
     }
 
@@ -1501,7 +1293,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-top: 16px;
+      margin-top: 14px;
     }
 
     .tab-section {
@@ -1514,18 +1306,19 @@
 
     .empty-state {
       text-align: center;
-      padding: 28px 12px;
+      padding: 22px 12px;
       color: var(--text-secondary);
-      font-size: 0.9rem;
+      font-size: 0.86rem;
     }
 
     footer {
       max-width: 800px;
-      margin: 12px auto 0;
-      padding: 12px 16px;
+      margin: 8px auto 0;
+      padding: 10px 16px;
       text-align: center;
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       color: var(--text-secondary);
+      line-height: 1.5;
       font-variant-numeric: tabular-nums;
     }
   </style>
@@ -1537,92 +1330,76 @@
       <div class="brand">
         <div class="brand-title">
           <span>MOTO PIT LOG</span>
-          <span class="brand-badge">GARAGE EDITION</span>
+          <span class="brand-badge">GARAGE</span>
         </div>
-        <div class="created-date" id="headerCreatedDate">作成者: マコト🏍 | 作成日時: --</div>
+        <div class="created-date" id="headerCreatedDate">作成者: マコト🏍</div>
       </div>
-      <button type="button" class="icon-btn" onclick="openSettingsModal()" aria-label="設定・カラー変更・バックアップ">⚙️</button>
+      <button type="button" class="icon-btn" onclick="openSettingsModal()" aria-label="設定">⚙️</button>
     </div>
   </header>
 
   <main>
     <section class="card">
       <div class="shaken-banner shaken-none" id="shakenBanner">
-        <div class="shaken-left">
-          <div class="shaken-headline" id="shakenHeadline">
-            <span class="shaken-pill none" id="shakenPill">車検情報</span>
-            <span id="shakenMainText">車検日未設定</span>
-          </div>
-          <div class="shaken-sub" id="shakenSubText">「車検日設定」から次回車検日を登録すると1ヶ月前にお知らせし、車検連動の消耗品にも反映されます。</div>
+        <div class="shaken-headline" id="shakenHeadline">
+          <span class="shaken-pill none" id="shakenPill">車検情報</span>
+          <span id="shakenMainText">車検日未設定</span>
         </div>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="openBikeModal()">車検日設定</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="openBikeModal('shaken')">車検設定</button>
       </div>
 
       <div class="bike-photo-box" id="bikePhotoBox">
         <img id="bikePhotoImg" class="bike-photo-img" alt="愛車の写真" onclick="openPhotoLightbox()">
         <div class="bike-photo-placeholder" id="bikePhotoPlaceholder">
-          <div style="font-size:1.5rem;">📷</div>
-          <div>スマホの写真フォルダから愛車の写真を選択できます</div>
+          <div>📷 愛車の写真を選択できます</div>
           <button type="button" class="btn btn-secondary btn-sm" onclick="triggerBikePhotoPicker()">写真を選ぶ</button>
         </div>
         <div class="bike-photo-actions" id="bikePhotoActions">
-          <button type="button" class="photo-overlay-btn" onclick="triggerBikePhotoPicker()">📷 写真変更</button>
+          <button type="button" class="photo-overlay-btn" onclick="triggerBikePhotoPicker()">📷 変更</button>
           <button type="button" class="photo-overlay-btn danger" id="removeBikePhotoBtn" style="display:none;" onclick="removeBikePhoto()">削除</button>
         </div>
         <input type="file" id="bikePhotoInput" accept="image/*" style="display:none;" onchange="handleBikePhotoChange(event)">
       </div>
 
       <div class="bike-name-row">
-        <div>
-          <div style="font-size:0.72rem; color:var(--text-secondary);">ACTIVE BIKE</div>
-          <div class="bike-name">
-            <span id="displayBikeName">Kawasaki Ninja ZX-4RR</span>
-            <span class="vehicle-kind-pill" id="displayVehicleKind">バイク</span>
-          </div>
+        <div class="bike-name">
+          <span id="displayBikeName">Kawasaki Ninja ZX-4RR</span>
+          <span class="vehicle-kind-pill" id="displayVehicleKind">バイク</span>
         </div>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="openBikeModal()">車両・車検・スペック編集</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="openBikeModal('all')">車両・スペック編集</button>
       </div>
 
       <div class="odo-box">
         <div class="odo-label">
-          <span>現在の総走行距離 (ODO)</span>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <button type="button" id="undoOdoBtn" class="undo-odo-btn" style="display:none;" onclick="undoOdometer()">↩ 直前に戻す</button>
-            <span id="odoSavedBadge" style="color:var(--accent);">保存済み</span>
-          </div>
+          <span>ODO（総走行距離）</span>
+          <span id="odoSavedBadge" style="color:var(--accent);">保存済み</span>
         </div>
         <div class="odo-input-row">
-          <input type="number" id="odoInput" class="odo-input" inputmode="numeric" step="1" min="0" onchange="updateOdometerFromInput()">
+          <input type="number" id="odoInput" class="odo-input" inputmode="numeric" step="1" min="0" onblur="updateOdometerFromInput()" onchange="updateOdometerFromInput()">
           <span class="odo-unit">km</span>
-        </div>
-        <div class="quick-odo-grid">
-          <button type="button" class="quick-btn" onclick="addOdometer(10)">+10 km</button>
-          <button type="button" class="quick-btn" onclick="addOdometer(50)">+50 km</button>
-          <button type="button" class="quick-btn" onclick="addOdometer(100)">+100 km</button>
-          <button type="button" class="quick-btn primary" onclick="updateOdometerFromInput()">確定</button>
         </div>
       </div>
 
       <button type="button" class="spec-toggle" onclick="toggleSpecPanel()">
-        <span>📋 車両スペック・規定値メモ（空気圧・オイル・トルク）</span>
+        <span>📋 空気圧・オイル・トルク規定値</span>
         <span id="specArrow">▼</span>
       </button>
       <div class="spec-panel" id="specPanel">
         <div class="spec-grid">
           <div class="spec-item">
-            <label>指定タイヤ空気圧 (前 / 後)</label>
+            <label>タイヤ空気圧 (前 / 後)</label>
             <span id="specTire">F: 225 kPa / R: 250 kPa</span>
           </div>
           <div class="spec-item">
-            <label>エンジンオイル粘度 / 交換量</label>
+            <label>オイル粘度 / 交換量</label>
             <span id="specOil">10W-40 全合成油 / 2.3L (フィルター時 2.6L)</span>
           </div>
           <div class="spec-item">
-            <label>ドレンボルト / アクスル規定トルク</label>
+            <label>規定トルク</label>
             <span id="specTorque">ドレン: 29 N·m / リアアクスル: 108 N·m</span>
           </div>
           <div class="spec-item">
-            <label>チェーン遊び / その他メモ</label>
+            <label>チェーン遊び / その他</label>
             <span id="specChain">20〜30 mm / プラグ: CR9EIA-9</span>
           </div>
         </div>
@@ -1630,33 +1407,27 @@
     </section>
 
     <div class="desktop-tabs">
-      <button type="button" class="tab-btn active" data-tab="consumables" onclick="switchTab('consumables')">🔧 消耗品サイクル</button>
-      <button type="button" class="tab-btn" data-tab="maintenance" onclick="switchTab('maintenance')">📝 整備・カスタム履歴</button>
-      <button type="button" class="tab-btn" data-tab="fuel" onclick="switchTab('fuel')">⛽ 給油・燃費ログ</button>
+      <button type="button" class="tab-btn active" data-tab="consumables" onclick="switchTab('consumables')">🔧 消耗品</button>
+      <button type="button" class="tab-btn" data-tab="maintenance" onclick="switchTab('maintenance')">📝 整備履歴</button>
+      <button type="button" class="tab-btn" data-tab="fuel" onclick="switchTab('fuel')">⛽ 給油・燃費</button>
     </div>
 
-    <div class="json-status-bar" id="jsonStatusBar" aria-live="polite">
+    <div class="data-strip unloaded" id="dataStrip" aria-live="polite">
       <div class="json-status-file">
-        <span class="json-status-label">読み込み中のデータ日時：</span>
+        <span class="json-status-label">バックアップ：</span>
         <span id="jsonStatusFileName">未読み込み</span>
-      </div>
-      <div class="json-status-right">
-        <span class="json-status-label">状態：</span>
         <span class="json-status-badge unloaded" id="jsonStatusBadge">未読み込み</span>
       </div>
-    </div>
-
-    <div class="json-backup-alert visible" id="jsonBackupAlert" role="alert">
-      <span id="jsonBackupAlertText">⚠️ バックアップデータが読み込まれていません。</span>
+      <span id="jsonBackupAlertText">⚠️ 未読込</span>
     </div>
 
     <section id="tab-consumables" class="tab-section active">
       <div class="card">
         <div class="card-header">
-          <div class="card-title">🔧 消耗品・定期メンテナンス（距離・時期・車検・オイル回数の近い順）</div>
+          <div class="card-title">🔧 消耗品サイクル（近い順）</div>
           <div class="header-btn-group">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="openPresetModal()">📋 定番一括追加</button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="openConsumableModal()">＋ 個別追加</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="openPresetModal()">📋 一括</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openConsumableModal()">＋ 追加</button>
           </div>
         </div>
         <div class="cons-summary-bar" id="consSummaryBar"></div>
@@ -1684,8 +1455,8 @@
 
         <div class="monthly-box">
           <div class="monthly-header">
-            <span>📅 月別維持費サマリー（整備・パーツ ＋ 給油代）</span>
-            <span id="grandTotalCost" style="color:var(--accent); font-size:0.82rem;">累計: ¥0</span>
+            <span>📅 月別維持費（整備 ＋ 給油）</span>
+            <span id="grandTotalCost" style="color:var(--accent);">累計: ¥0</span>
           </div>
           <div class="monthly-list" id="monthlyCostList"></div>
         </div>
@@ -1716,7 +1487,7 @@
 
         <div class="stats-grid">
           <div class="stat-box">
-            <div class="stat-label">平均燃費 (満タン法・一部給油合算対応)</div>
+            <div class="stat-label">平均燃費 (満タン法)</div>
             <div class="stat-value" id="avgFuelEconomy">-- km/L</div>
             <div class="stat-sub" id="avgFuelUnitPrice">直近単価: -- 円/L</div>
           </div>
@@ -1733,9 +1504,8 @@
   </main>
 
   <footer>
-    <div id="footerCreatedDate">MOTO PIT LOG | Created by <strong>マコト🏍</strong> | 作成日時: --</div>
-    <div style="margin-top:4px; font-size:0.7rem; opacity:0.85;">無料配布版（作成者クレジット表記あり・無断商用転売はご遠慮ください）</div>
-    <div class="footer-terms">【規約・免責事項】個人利用のみ（商用利用不可）／本アプリの利用やデータ消失等により生じた損害について、開発者は一切の責任を負いません。</div>
+    <div id="footerCreatedDate">MOTO PIT LOG | Created by <strong>マコト🏍</strong></div>
+    <div>個人利用のみ（商用不可）／データ消失等の損害について開発者は責任を負いません。</div>
   </footer>
 
   <nav class="bottom-nav">
@@ -1754,39 +1524,41 @@
   </nav>
 
   <div class="lightbox-backdrop" id="photoLightbox" onclick="closePhotoLightbox(event)">
-    <button type="button" class="icon-btn lightbox-close" onclick="closePhotoLightbox()" aria-label="拡大写真を閉じる">✕</button>
+    <button type="button" class="icon-btn lightbox-close" onclick="closePhotoLightbox()" aria-label="閉じる">✕</button>
     <div class="lightbox-inner" onclick="event.stopPropagation()">
       <img id="lightboxImg" class="lightbox-img" alt="愛車拡大プレビュー">
-      <div id="lightboxCaption" style="font-size:0.84rem; color:var(--text-secondary);"></div>
+      <div id="lightboxCaption" style="font-size:0.82rem; color:var(--text-secondary);"></div>
     </div>
   </div>
 
   <div class="modal-backdrop" id="bikeModal">
     <div class="modal-box">
       <div class="modal-header">
-        <div class="modal-title">車両・車検日・規定値スペック編集</div>
+        <div class="modal-title" id="bikeModalTitle">車両・車検・スペック編集</div>
         <button type="button" class="icon-btn" onclick="closeModal('bikeModal')">✕</button>
       </div>
-      <div class="form-group">
-        <label>車両の写真 (スマホの写真フォルダから選択)</label>
-        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-          <button type="button" class="btn btn-secondary btn-sm" onclick="triggerBikePhotoPicker()">📷 写真フォルダから選ぶ</button>
-          <button type="button" class="btn btn-danger btn-sm" id="modalRemovePhotoBtn" onclick="removeBikePhoto()">写真を削除</button>
-          <span id="modalPhotoStatus" style="font-size:0.78rem; color:var(--text-secondary);"></span>
-        </div>
-      </div>
-      <div class="form-row">
+      <div id="bikeFullFields">
         <div class="form-group">
-          <label>車両名</label>
-          <input type="text" id="editBikeName">
+          <label>車両の写真</label>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="triggerBikePhotoPicker()">📷 写真を選ぶ</button>
+            <button type="button" class="btn btn-danger btn-sm" id="modalRemovePhotoBtn" onclick="removeBikePhoto()">削除</button>
+            <span id="modalPhotoStatus" style="font-size:0.76rem; color:var(--text-secondary);"></span>
+          </div>
         </div>
-        <div class="form-group">
-          <label>種別</label>
-          <select id="editVehicleKind">
-            <option value="バイク">バイク</option>
-            <option value="自転車">自転車</option>
-            <option value="サブ機・その他">サブ機・その他</option>
-          </select>
+        <div class="form-row">
+          <div class="form-group">
+            <label>車両名</label>
+            <input type="text" id="editBikeName">
+          </div>
+          <div class="form-group">
+            <label>種別</label>
+            <select id="editVehicleKind">
+              <option value="バイク">バイク</option>
+              <option value="自転車">自転車</option>
+              <option value="サブ機・その他">サブ機・その他</option>
+            </select>
+          </div>
         </div>
       </div>
       <div class="form-row">
@@ -1798,25 +1570,27 @@
           </select>
         </div>
         <div class="form-group" id="editShakenDateGroup">
-          <label>次回車検日（1ヶ月前にお知らせ）</label>
+          <label>次回車検日</label>
           <input type="date" id="editShakenDate">
         </div>
       </div>
-      <div class="form-group">
-        <label>指定タイヤ空気圧 (前 / 後)</label>
-        <input type="text" id="editSpecTire">
-      </div>
-      <div class="form-group">
-        <label>エンジンオイル粘度 / 交換量 (または潤滑メモ)</label>
-        <input type="text" id="editSpecOil">
-      </div>
-      <div class="form-group">
-        <label>規定トルクメモ</label>
-        <input type="text" id="editSpecTorque">
-      </div>
-      <div class="form-group">
-        <label>チェーン遊び / その他規定値</label>
-        <input type="text" id="editSpecChain">
+      <div id="bikeSpecFields">
+        <div class="form-group">
+          <label>タイヤ空気圧 (前 / 後)</label>
+          <input type="text" id="editSpecTire">
+        </div>
+        <div class="form-group">
+          <label>オイル粘度 / 交換量</label>
+          <input type="text" id="editSpecOil">
+        </div>
+        <div class="form-group">
+          <label>規定トルク</label>
+          <input type="text" id="editSpecTorque">
+        </div>
+        <div class="form-group">
+          <label>チェーン遊び / その他</label>
+          <input type="text" id="editSpecChain">
+        </div>
       </div>
 
       <div class="modal-actions">
@@ -1834,47 +1608,45 @@
       </div>
       <input type="hidden" id="editConsumableId">
       <div class="form-group">
-        <label>項目名 (例: オイルフィルター交換)</label>
-        <input type="text" id="consName" placeholder="オイルフィルター交換">
+        <label>項目名</label>
+        <input type="text" id="consName" placeholder="例: オイルフィルター交換">
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label>交換サイクル 距離 (km)</label>
+          <label>サイクル 距離 (km)</label>
           <input type="number" id="consInterval" inputmode="numeric" min="0" placeholder="7000">
-          <div class="form-hint">0で距離判定なし</div>
+          <div class="form-hint">0でなし</div>
         </div>
         <div class="form-group">
-          <label>交換サイクル 期間 (ヶ月)</label>
+          <label>サイクル 期間 (ヶ月)</label>
           <input type="number" id="consIntervalMonths" inputmode="numeric" min="0" step="1" placeholder="12">
-          <div class="form-hint">0で期間判定なし</div>
+          <div class="form-hint">0でなし</div>
         </div>
       </div>
       <div class="form-group">
         <label>オイル交換回数連動</label>
         <select id="consOilEveryN">
           <option value="0">連動しない</option>
-          <option value="1">オイル交換 1回目ごと（毎回交換）</option>
-          <option value="2">オイル交換 2回目ごとに交換</option>
-          <option value="3">オイル交換 3回目ごとに交換</option>
+          <option value="1">オイル交換 1回目ごと</option>
+          <option value="2">オイル交換 2回目ごと</option>
+          <option value="3">オイル交換 3回目ごと</option>
         </select>
-        <div class="form-hint">整備履歴の「オイル・油脂類」のオイル交換回数を自動カウントします。</div>
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label>前回実施時の走行距離 (km)</label>
+          <label>前回走行距離 (km)</label>
           <input type="number" id="consLastOdo" inputmode="numeric" min="0">
         </div>
         <div class="form-group">
-          <label>前回実施日（期間・回数判定の起点）</label>
+          <label>前回実施日</label>
           <input type="date" id="consLastDate">
         </div>
       </div>
       <div class="form-group">
         <label class="checkbox-inline">
           <input type="checkbox" id="consSyncWithShaken">
-          <span>🏛️ 車検時にも交換・実施サイクルとして判定する（次回車検日と連動）</span>
+          <span>車検時にも連動して判定する</span>
         </label>
-        <div class="form-hint">距離・期間・オイル交換回数・車検時のうち、もっとも時期が近いものが自動で優先されます。</div>
       </div>
       <div class="modal-actions">
         <button type="button" class="btn btn-secondary" onclick="closeModal('consumableModal')">キャンセル</button>
@@ -1886,12 +1658,9 @@
   <div class="modal-backdrop" id="presetModal">
     <div class="modal-box">
       <div class="modal-header">
-        <div class="modal-title">📋 定番消耗品プリセット一括追加</div>
+        <div class="modal-title">📋 定番消耗品一括追加</div>
         <button type="button" class="icon-btn" onclick="closeModal('presetModal')">✕</button>
       </div>
-      <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:10px;">
-        距離・期間（ヶ月）・オイル交換回数・車検時連動を設定済みです。未登録の項目を選択して一括追加できます。
-      </p>
       <div class="preset-list" id="presetListContainer"></div>
       <div class="modal-actions">
         <button type="button" class="btn btn-secondary" onclick="closeModal('presetModal')">キャンセル</button>
@@ -1903,12 +1672,12 @@
   <div class="modal-backdrop" id="completeConsModal">
     <div class="modal-box">
       <div class="modal-header">
-        <div class="modal-title">✓ 交換・実施完了の登録</div>
+        <div class="modal-title">✓ 交換・実施完了</div>
         <button type="button" class="icon-btn" onclick="closeModal('completeConsModal')">✕</button>
       </div>
       <input type="hidden" id="completeConsId">
       <div class="form-group">
-        <label>対象メンテナンス項目</label>
+        <label>対象項目</label>
         <input type="text" id="completeConsName" readonly style="opacity:0.85;">
       </div>
       <div class="form-row">
@@ -1923,7 +1692,7 @@
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label>カテゴリー (履歴用)</label>
+          <label>カテゴリー</label>
           <select id="completeConsCategory">
             <option value="オイル・油脂類">オイル・油脂類</option>
             <option value="タイヤ・足回り">タイヤ・足回り</option>
@@ -1939,16 +1708,16 @@
         </div>
       </div>
       <div class="form-group">
-        <label>作業メモ (銘柄・パーツ・備考など)</label>
-        <input type="text" id="completeConsNote" placeholder="例: ブレーキパッド新品交換">
+        <label>メモ</label>
+        <input type="text" id="completeConsNote" placeholder="例: 銘柄・備考">
       </div>
       <label class="checkbox-inline">
         <input type="checkbox" id="completeConsLogCheck" checked>
-        <span>整備・カスタム履歴にも同時に記録する</span>
+        <span>整備履歴にも同時に記録する</span>
       </label>
       <label class="checkbox-inline" id="completeRenewShakenRow" style="display:none;">
         <input type="checkbox" id="completeRenewShakenCheck">
-        <span>車検完了につき、次回車検日を2年後に更新する</span>
+        <span>次回車検日を2年後に更新する</span>
       </label>
       <div class="modal-actions">
         <button type="button" class="btn btn-secondary" onclick="closeModal('completeConsModal')">キャンセル</button>
@@ -1970,7 +1739,7 @@
           <input type="date" id="maintDate">
         </div>
         <div class="form-group">
-          <label>作業時走行距離 (km)</label>
+          <label>走行距離 (km)</label>
           <input type="number" id="maintOdo" inputmode="numeric" min="0">
         </div>
       </div>
@@ -1996,8 +1765,8 @@
         <input type="text" id="maintTitle" placeholder="例: エンジンオイル交換 (10W-40)">
       </div>
       <div class="form-group">
-        <label>メモ (使用オイル銘柄・トルク・次回注意点など)</label>
-        <textarea id="maintNote" rows="3" placeholder="例: ドレンワッシャー新品交換、29N·m締め付け"></textarea>
+        <label>メモ</label>
+        <textarea id="maintNote" rows="3" placeholder="銘柄・トルク・注意点など"></textarea>
       </div>
       <div class="modal-actions">
         <button type="button" class="btn btn-secondary" onclick="closeModal('maintModal')">キャンセル</button>
@@ -2019,15 +1788,15 @@
           <input type="date" id="fuelDate">
         </div>
         <div class="form-group">
-          <label>給油時オドメーター (km)</label>
+          <label>ODO (km)</label>
           <input type="number" id="fuelOdo" inputmode="numeric" min="0">
         </div>
       </div>
       <div class="form-group">
-        <label>ガソリンスタンド名（過去入力が次回から候補に表示）</label>
-        <input type="text" id="fuelStation" list="fuelStationSuggestions" placeholder="例: ENEOS 小山SS / 出光 4号バイパス" autocomplete="off">
+        <label>スタンド名</label>
+        <input type="text" id="fuelStation" list="fuelStationSuggestions" placeholder="例: ENEOS 小山SS" autocomplete="off">
         <datalist id="fuelStationSuggestions"></datalist>
-        <div class="form-hint" id="fuelStationHint">タップすると過去のスタンド名が候補に出ます。</div>
+        <div class="form-hint" id="fuelStationHint">過去の入力が候補に出ます。</div>
       </div>
       <div class="form-row">
         <div class="form-group">
@@ -2058,37 +1827,26 @@
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-box">
       <div class="modal-header">
-        <div class="modal-title">テーマカラー・バックアップ・設定</div>
+        <div class="modal-title">テーマ・バックアップ・設定</div>
         <button type="button" class="icon-btn" onclick="closeModal('settingsModal')">✕</button>
       </div>
 
       <div class="info-guide-card">
         <div>
-          <div class="info-guide-block-title">【準備】</div>
-          <p class="info-guide-text">
-            登録・インストール不要。<br>
-            スマホはWEB上でアプリ感覚で使えます。
-          </p>
-        </div>
-        <div>
-          <div class="info-guide-block-title">【できること】</div>
-          <ul class="info-guide-list">
-            <li>・愛車登録、走行距離の管理</li>
-            <li>・整備、消耗品の交換管理</li>
-            <li>・燃費の自動計算、維持費チェック</li>
-          </ul>
+          <div class="info-guide-block-title">【概要】</div>
+          <p class="info-guide-text">愛車登録・ODO管理・消耗品サイクル・整備履歴・燃費と維持費の記録をブラウザ上で使えます。</p>
         </div>
       </div>
 
       <div class="form-group">
-        <label>🎨 アプリのテーマカラー選択</label>
+        <label>🎨 テーマカラー</label>
         <div class="theme-grid" id="themeGrid"></div>
       </div>
 
       <div class="data-action-list">
         <div class="data-action-item">
           <button type="button" class="btn btn-primary data-action-btn" onclick="exportJSON()">📥 バックアップを保存する</button>
-          <p class="data-action-desc">今の記録をスマホやPCにファイルとして保存します（機種変更や万が一の備えに）。</p>
+          <p class="data-action-desc">今の記録をJSONファイルとして保存します。</p>
         </div>
 
         <div class="data-action-item">
@@ -2096,40 +1854,29 @@
             📂 バックアップから読み込む
             <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event)">
           </label>
-          <p class="data-action-desc">保存しておいたバックアップファイルを選び、今の記録に戻します。</p>
+          <p class="data-action-desc">保存したJSONファイルから記録を読み込みます。</p>
         </div>
 
         <div class="data-action-item">
-          <button type="button" class="btn btn-export data-action-btn" onclick="exportCSV()">📊 整備履歴をExcel用CSVで出力</button>
-          <p class="data-action-desc">整備・カスタムの記録をExcelや表計算アプリで開けるファイルにします。</p>
+          <button type="button" class="btn btn-export data-action-btn" onclick="exportCSV()">📊 整備履歴をCSVで出力</button>
+          <p class="data-action-desc">整備履歴をExcel等で開けるCSVで出力します。</p>
         </div>
 
         <div class="secondary-actions-divider">その他の操作</div>
 
         <div class="data-action-item">
           <button type="button" class="btn btn-subtle-utility" onclick="restoreLatestAutoBackup()">↩ ブラウザの自動保存から戻す</button>
-          <p class="data-action-desc">このブラウザ内に自動で残っている直近の記録へ戻します（※ブラウザの履歴やサイトデータを消去した場合は戻らないことがあります）。</p>
+          <p class="data-action-desc">ブラウザ内に残っている直近の記録へ戻します。</p>
         </div>
 
-        <button type="button" class="btn btn-danger" style="margin-top:2px;" onclick="resetAllData()">⚠️ 初期状態にリセット</button>
-        <p class="data-action-desc">すべての記録を最初の状態に戻します（必要な場合は先に「バックアップを保存する」をおすすめします）。</p>
+        <button type="button" class="btn btn-danger" onclick="resetAllData()">⚠️ 初期状態にリセット</button>
       </div>
 
-      <div class="terms-box">
-        <div class="terms-title">【規約・免責事項】</div>
-        <ul class="terms-list">
-          <li>・個人利用のみ（商用利用不可）</li>
-          <li>・本アプリの利用やデータ消失等により生じた損害について、開発者は一切の責任を負いません。</li>
-        </ul>
-      </div>
-
-      <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border-color); font-size:0.76rem; color:var(--text-secondary);">
-        <div style="font-weight:700; color:var(--text-primary); margin-bottom:4px;">🛡️ 作成者・配布証明情報</div>
-        <div id="modalCreatedDate">作成者: <strong>マコト🏍</strong> / 作成日時: <strong>--</strong></div>
-        <div style="margin-top:2px;">配布条件: 無料配布可（作成者表記「マコト🏍」の維持を推奨）</div>
+      <div style="margin-top:14px; padding-top:10px; border-top:1px solid var(--border-color); font-size:0.74rem; color:var(--text-secondary);">
+        <div id="modalCreatedDate">作成者: <strong>マコト🏍</strong></div>
         <div style="margin-top:6px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-secondary btn-sm" onclick="copyBuildFingerprint()">🔑 ビルド指紋(SHA-256)を表示・コピー</button>
-          <span id="buildHashPreview" style="font-family:monospace; font-size:0.7rem; color:var(--accent); word-break:break-all;"></span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="copyBuildFingerprint()">🔑 SHA-256指紋コピー</button>
+          <span id="buildHashPreview" style="font-family:monospace; font-size:0.68rem; color:var(--accent); word-break:break-all;"></span>
         </div>
       </div>
     </div>
@@ -2145,13 +1892,13 @@
     const DAYS_PER_MONTH = 30.4375;
     const SHAKEN_ALERT_DAYS = 30;
     const SHAKEN_CYCLE_HORIZON_DAYS = 730;
-    const UNLOADED_BACKUP_WARNING_TEXT = '⚠️ バックアップデータが読み込まれていません。';
+    const UNLOADED_BACKUP_WARNING_TEXT = '⚠️ 未読込';
     const memoryStore = {};
     let idbInstance = null;
-    let previousManualOdo = null;
     let startupShakenAlertShown = false;
     let lastExplicitSaveAt = 0;
     let odoBadgeTimerId = null;
+    let isUpdatingOdo = false;
 
     function formatCurrentDateTime(dateObj = new Date()) {
       const d = dateObj instanceof Date ? dateObj : new Date();
@@ -2168,15 +1915,9 @@
       const headerEl = document.getElementById('headerCreatedDate');
       const footerEl = document.getElementById('footerCreatedDate');
       const modalEl = document.getElementById('modalCreatedDate');
-      if (headerEl) {
-        headerEl.textContent = `作成者: マコト🏍 | 作成日時: ${nowStr}`;
-      }
-      if (footerEl) {
-        footerEl.innerHTML = `MOTO PIT LOG | Created by <strong>マコト🏍</strong> | 作成日時: ${nowStr}`;
-      }
-      if (modalEl) {
-        modalEl.innerHTML = `作成者: <strong>マコト🏍</strong> / 作成日時: <strong>${nowStr}</strong>`;
-      }
+      if (headerEl) headerEl.textContent = '作成者: マコト🏍';
+      if (footerEl) footerEl.innerHTML = 'MOTO PIT LOG | Created by <strong>マコト🏍</strong>';
+      if (modalEl) modalEl.innerHTML = `作成者: <strong>マコト🏍</strong> / 確認日時: <strong>${nowStr}</strong>`;
     }
 
     const THEME_PRESETS = {
@@ -2237,10 +1978,10 @@
     };
 
     const CONSUMABLE_PRESETS = [
-      { name: 'チェーン清掃・注油', interval: 500, intervalMonths: 1, oilChangeEveryN: 0, syncWithShaken: false, cat: 'チェーン・駆動系', desc: '500km または 1ヶ月ごと' },
-      { name: 'タイヤ空気圧点検', interval: 1000, intervalMonths: 1, oilChangeEveryN: 0, syncWithShaken: false, cat: 'タイヤ・足回り', desc: '1,000km または 1ヶ月ごと' },
-      { name: 'エンジンオイル交換 (10W-40)', interval: 3500, intervalMonths: 6, oilChangeEveryN: 0, syncWithShaken: false, cat: 'オイル・油脂類', desc: '3,500km または 6ヶ月ごと' },
-      { name: 'オイルフィルター交換', interval: 7000, intervalMonths: 12, oilChangeEveryN: 2, syncWithShaken: false, cat: 'オイル・油脂類', desc: 'オイル交換2回目 / 7,000km / 12ヶ月ごと' },
+      { name: 'チェーン清掃・注油', interval: 500, intervalMonths: 1, oilChangeEveryN: 0, syncWithShaken: false, cat: 'チェーン・駆動系', desc: '500km / 1ヶ月' },
+      { name: 'タイヤ空気圧点検', interval: 1000, intervalMonths: 1, oilChangeEveryN: 0, syncWithShaken: false, cat: 'タイヤ・足回り', desc: '1,000km / 1ヶ月' },
+      { name: 'エンジンオイル交換 (10W-40)', interval: 3500, intervalMonths: 6, oilChangeEveryN: 0, syncWithShaken: false, cat: 'オイル・油脂類', desc: '3,500km / 6ヶ月' },
+      { name: 'オイルフィルター交換', interval: 7000, intervalMonths: 12, oilChangeEveryN: 2, syncWithShaken: false, cat: 'オイル・油脂類', desc: 'オイル2回 / 7,000km / 12ヶ月' },
       { name: 'リアタイヤ交換', interval: 8000, intervalMonths: 24, oilChangeEveryN: 0, syncWithShaken: true, cat: 'タイヤ・足回り', desc: '8,000km / 24ヶ月 / 車検時' },
       { name: 'フロントタイヤ交換', interval: 10000, intervalMonths: 24, oilChangeEveryN: 0, syncWithShaken: true, cat: 'タイヤ・足回り', desc: '10,000km / 24ヶ月 / 車検時' },
       { name: 'ブレーキパッド交換 (フロント)', interval: 12000, intervalMonths: 24, oilChangeEveryN: 0, syncWithShaken: true, cat: 'ブレーキ', desc: '12,000km / 24ヶ月 / 車検時' },
@@ -2379,11 +2120,9 @@
       }
 
       if (hintEl) {
-        if (candidates.length > 0) {
-          hintEl.textContent = `入力候補（${candidates.length}件）: ${candidates.slice(0, 3).join(' / ')}${candidates.length > 3 ? ' など' : ''}`;
-        } else {
-          hintEl.textContent = '一度入力すると、次回からこの欄の候補として表示されます。';
-        }
+        hintEl.textContent = candidates.length > 0
+          ? `候補: ${candidates.slice(0, 3).join(' / ')}`
+          : '過去の入力が候補に出ます。';
       }
     }
 
@@ -2404,10 +2143,7 @@
       } else {
         const compactMatch = raw.match(/(?:^|[^0-9])(\d{4})(\d{2})(\d{2})(?=$|[^0-9])/);
         if (compactMatch) {
-          const y = compactMatch[1];
-          const m = compactMatch[2];
-          const d = compactMatch[3];
-          datePart = `${y}-${m}-${d}`;
+          datePart = `${compactMatch[1]}-${compactMatch[2]}-${compactMatch[3]}`;
           afterDate = raw.slice((compactMatch.index || 0) + compactMatch[0].length);
         }
       }
@@ -2417,38 +2153,22 @@
       const colonTime = afterDate.match(/(?:^|[^0-9])(\d{1,2}):(\d{2})(?::(\d{2}))?(?=$|[^0-9])/);
       if (colonTime) {
         const hh = String(parseInt(colonTime[1], 10)).padStart(2, '0');
-        const mm = colonTime[2];
-        const ss = colonTime[3];
-        return ss ? `${datePart} ${hh}:${mm}:${ss}` : `${datePart} ${hh}:${mm}`;
+        return colonTime[3] ? `${datePart} ${hh}:${colonTime[2]}:${colonTime[3]}` : `${datePart} ${hh}:${colonTime[2]}`;
       }
 
       const sepTime = afterDate.match(/(?:^|[^0-9])(\d{2})[-_T](\d{2})(?:[-_]?(\d{2}))?(?=$|[^0-9])/);
-      if (sepTime) {
-        const hh = sepTime[1];
-        const mm = sepTime[2];
-        const ss = sepTime[3];
-        if (Number(hh) <= 23 && Number(mm) <= 59 && (!ss || Number(ss) <= 59)) {
-          return ss ? `${datePart} ${hh}:${mm}:${ss}` : `${datePart} ${hh}:${mm}`;
-        }
+      if (sepTime && Number(sepTime[1]) <= 23 && Number(sepTime[2]) <= 59) {
+        return sepTime[3] ? `${datePart} ${sepTime[1]}:${sepTime[2]}:${sepTime[3]}` : `${datePart} ${sepTime[1]}:${sepTime[2]}`;
       }
 
       const hms6 = afterDate.match(/(?:^|[^0-9])(\d{2})(\d{2})(\d{2})(?=$|[^0-9])/);
-      if (hms6) {
-        const hh = hms6[1];
-        const mm = hms6[2];
-        const ss = hms6[3];
-        if (Number(hh) <= 23 && Number(mm) <= 59 && Number(ss) <= 59) {
-          return `${datePart} ${hh}:${mm}:${ss}`;
-        }
+      if (hms6 && Number(hms6[1]) <= 23 && Number(hms6[2]) <= 59 && Number(hms6[3]) <= 59) {
+        return `${datePart} ${hms6[1]}:${hms6[2]}:${hms6[3]}`;
       }
 
       const hm4 = afterDate.match(/(?:^|[^0-9])(\d{2})(\d{2})(?=$|[^0-9])/);
-      if (hm4) {
-        const hh = hm4[1];
-        const mm = hm4[2];
-        if (Number(hh) <= 23 && Number(mm) <= 59) {
-          return `${datePart} ${hh}:${mm}`;
-        }
+      if (hm4 && Number(hm4[1]) <= 23 && Number(hm4[2]) <= 59) {
+        return `${datePart} ${hm4[1]}:${hm4[2]}`;
       }
 
       return datePart;
@@ -2471,9 +2191,9 @@
     }
 
     function renderJsonStatusBar() {
+      const stripEl = document.getElementById('dataStrip');
       const fileEl = document.getElementById('jsonStatusFileName');
       const badgeEl = document.getElementById('jsonStatusBadge');
-      const alertEl = document.getElementById('jsonBackupAlert');
       const alertTextEl = document.getElementById('jsonBackupAlertText');
       if (!fileEl || !badgeEl) return;
 
@@ -2483,20 +2203,15 @@
       if (isLoaded) {
         fileEl.textContent = extractDateTimeFromFileName(fileName);
         badgeEl.className = 'json-status-badge active';
-        badgeEl.textContent = '● 読み込み中';
-        if (alertEl) {
-          alertEl.classList.remove('visible');
-        }
+        badgeEl.textContent = '読込中';
+        if (stripEl) stripEl.classList.remove('unloaded');
+        if (alertTextEl) alertTextEl.textContent = '';
       } else {
         fileEl.textContent = '未読み込み';
         badgeEl.className = 'json-status-badge unloaded';
-        badgeEl.textContent = '未読み込み';
-        if (alertEl) {
-          alertEl.classList.add('visible');
-          if (alertTextEl) {
-            alertTextEl.textContent = UNLOADED_BACKUP_WARNING_TEXT;
-          }
-        }
+        badgeEl.textContent = '未読込';
+        if (stripEl) stripEl.classList.add('unloaded');
+        if (alertTextEl) alertTextEl.textContent = UNLOADED_BACKUP_WARNING_TEXT;
       }
     }
 
@@ -2656,8 +2371,7 @@
         if (!encoded) return null;
         const jsonStr = decodeBase64ToUtf8(encoded);
         const parsed = JSON.parse(jsonStr);
-        if (!parsed || typeof parsed !== 'object') return null;
-        return parsed;
+        return (parsed && typeof parsed === 'object') ? parsed : null;
       } catch (e) {
         return null;
       }
@@ -2683,13 +2397,9 @@
             window.history.replaceState(null, '', window.location.pathname + window.location.search + nextHash);
             return;
           }
-        } catch (errReplace) {
-          // フォールバック
-        }
+        } catch (errReplace) {}
         window.location.hash = nextHash;
-      } catch (e) {
-        // 無視
-      }
+      } catch (e) {}
     }
 
     function openIDB() {
@@ -2724,8 +2434,7 @@
       return new Promise((resolve) => {
         try {
           const tx = db.transaction(IDB_STORE, 'readwrite');
-          const store = tx.objectStore(IDB_STORE);
-          store.put(serialized, IDB_RECORD_KEY);
+          tx.objectStore(IDB_STORE).put(serialized, IDB_RECORD_KEY);
           tx.oncomplete = () => resolve(true);
           tx.onerror = () => resolve(false);
         } catch (e) {
@@ -2740,8 +2449,7 @@
       return new Promise((resolve) => {
         try {
           const tx = db.transaction(IDB_STORE, 'readonly');
-          const store = tx.objectStore(IDB_STORE);
-          const req = store.get(IDB_RECORD_KEY);
+          const req = tx.objectStore(IDB_STORE).get(IDB_RECORD_KEY);
           req.onsuccess = () => resolve(req.result || null);
           req.onerror = () => resolve(null);
         } catch (e) {
@@ -2759,9 +2467,7 @@
           const rawOld = window.localStorage.getItem(oldKey);
           if (rawOld) return rawOld;
         }
-      } catch (e) {
-        console.warn('localStorage load fallback:', e);
-      }
+      } catch (e) {}
       return null;
     }
 
@@ -2772,7 +2478,6 @@
           window.localStorage.setItem(STORAGE_KEY, serialized);
         }
       } catch (e) {
-        console.warn('localStorage save fallback:', e);
         if (e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22)) {
           quotaExceeded = true;
         }
@@ -2799,17 +2504,13 @@
       const rawLs = readLocalStorageRaw();
       if (rawLs) {
         try {
-          const normalized = normalizeStoreData(JSON.parse(rawLs));
-          return applyHashMetaFallback(normalized, hashMeta, true);
-        } catch (e) {
-          console.warn('localStorage parse error:', e);
-        }
+          return applyHashMetaFallback(normalizeStoreData(JSON.parse(rawLs)), hashMeta, true);
+        } catch (e) {}
       }
       if (memoryStore[STORAGE_KEY]) {
         return applyHashMetaFallback(normalizeStoreData(memoryStore[STORAGE_KEY]), hashMeta, true);
       }
-      const base = JSON.parse(JSON.stringify(defaultData));
-      return applyHashMetaFallback(base, hashMeta, false);
+      return applyHashMetaFallback(JSON.parse(JSON.stringify(defaultData)), hashMeta, false);
     }
 
     let appData = loadData();
@@ -2842,9 +2543,7 @@
       markBackupRecorded();
       const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
       downloadBlob(blob, fileName);
-      if (!silent) {
-        setOdoBadgeTemporary('保存＆バックアップ出力 ✓', 1800);
-      }
+      if (!silent) setOdoBadgeTemporary('保存＆出力 ✓', 1800);
       return true;
     }
 
@@ -2862,9 +2561,9 @@
         }
         if (badge) {
           badge.style.color = 'var(--danger)';
-          badge.textContent = '保存容量上限 ⚠️';
+          badge.textContent = '容量上限 ⚠️';
         }
-        alert('ブラウザの保存容量上限に達したため、変更を保存できませんでした。車両の写真を削除するか、別の画像をお試しください。');
+        alert('ブラウザの保存容量上限に達したため保存できませんでした。写真を削除するか別の画像をお試しください。');
         return false;
       }
       appData = candidate;
@@ -2881,22 +2580,12 @@
       const rawIdb = await loadFromIDB();
       let lsRec = null;
       let idbRec = null;
-
       if (rawLs) {
-        try {
-          lsRec = normalizeStoreData(JSON.parse(rawLs));
-        } catch (e) {
-          lsRec = null;
-        }
+        try { lsRec = normalizeStoreData(JSON.parse(rawLs)); } catch (e) {}
       }
       if (rawIdb) {
-        try {
-          idbRec = normalizeStoreData(JSON.parse(rawIdb));
-        } catch (e) {
-          idbRec = null;
-        }
+        try { idbRec = normalizeStoreData(JSON.parse(rawIdb)); } catch (e) {}
       }
-
       if (lsRec && idbRec) {
         return (idbRec.updatedAt || 0) > (lsRec.updatedAt || 0) ? idbRec : lsRec;
       }
@@ -2906,55 +2595,37 @@
     async function restoreLatestAutoBackup() {
       const restored = await findLatestAutoBackupRecord();
       if (!restored) {
-        alert('ブラウザ内に復元できる自動保存データが見つかりませんでした。\nブラウザの履歴やサイトデータを消去した場合は戻らないことがあります。バックアップファイルがある場合は「バックアップから読み込む」をお試しください。');
+        alert('復元できる自動保存データが見つかりませんでした。');
         return;
       }
-      if (!confirm('ブラウザ内に残っている直近の記録へ戻します。\n現在の画面の内容は上書きされますがよろしいですか？')) {
-        return;
-      }
+      if (!confirm('ブラウザ内の直近の記録へ戻します。よろしいですか？')) return;
       appData = normalizeSingleRecord(restored, restored.theme);
       applyTheme(appData.theme);
-      previousManualOdo = null;
       saveData();
       renderAll();
       closeModal('settingsModal');
-      alert('ブラウザの自動保存データから復元しました。');
+      alert('自動保存データから復元しました。');
     }
 
     async function hydrateFromMultiStorageOnStartup() {
       const rawLs = readLocalStorageRaw();
       const rawIdb = await loadFromIDB();
       const hashMeta = readHashMeta();
-
       let lsRec = null;
       let idbRec = null;
-
       if (rawLs) {
-        try {
-          lsRec = normalizeStoreData(JSON.parse(rawLs));
-        } catch (e) {
-          lsRec = null;
-        }
+        try { lsRec = normalizeStoreData(JSON.parse(rawLs)); } catch (e) {}
       }
       if (rawIdb) {
-        try {
-          idbRec = normalizeStoreData(JSON.parse(rawIdb));
-        } catch (e) {
-          idbRec = null;
-        }
+        try { idbRec = normalizeStoreData(JSON.parse(rawIdb)); } catch (e) {}
       }
-
-      let restored = null;
       const hadStorage = Boolean(lsRec || idbRec);
-      if (lsRec && idbRec) {
-        restored = (idbRec.updatedAt || 0) > (lsRec.updatedAt || 0) ? idbRec : lsRec;
-      } else {
-        restored = lsRec || idbRec;
-      }
+      const restored = (lsRec && idbRec)
+        ? ((idbRec.updatedAt || 0) > (lsRec.updatedAt || 0) ? idbRec : lsRec)
+        : (lsRec || idbRec);
 
-      if (restored && (restored.updatedAt || 0) >= lastExplicitSaveAt) {
-        restored = applyHashMetaFallback(restored, hashMeta, hadStorage);
-        appData = restored;
+      if (restored && (restored.updatedAt || 0) > lastExplicitSaveAt) {
+        appData = applyHashMetaFallback(restored, hashMeta, hadStorage);
         applyTheme(appData.theme);
         const ser = JSON.stringify(appData);
         writeLocalStorageSafe(ser);
@@ -2972,10 +2643,7 @@
 
     function todayStr() {
       const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
     function parseLocalDateStart(dateStr) {
@@ -2989,15 +2657,11 @@
       const base = parseLocalDateStart(dateStr);
       const mNum = parseInt(months, 10) || 0;
       if (!base || mNum <= 0) return '';
-      const targetYear = base.getFullYear();
-      const targetMonthIndex = base.getMonth() + mNum;
-      const maxDayInMonth = new Date(targetYear, targetMonthIndex + 1, 0).getDate();
-      const safeDay = Math.min(base.getDate(), maxDayInMonth);
-      const d = new Date(targetYear, targetMonthIndex, safeDay);
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+      const y = base.getFullYear();
+      const mIdx = base.getMonth() + mNum;
+      const maxDay = new Date(y, mIdx + 1, 0).getDate();
+      const d = new Date(y, mIdx, Math.min(base.getDate(), maxDay));
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
     function normalizeName(str) {
@@ -3006,22 +2670,18 @@
 
     function isOilChangeMaintenanceLog(log) {
       if (!log || typeof log !== 'object') return false;
-      const title = String(log.title || '');
-      const note = String(log.note || '');
-      const cat = String(log.category || '');
-      const combined = (title + ' ' + note).normalize('NFKC').toLowerCase();
+      const combined = `${log.title || ''} ${log.note || ''}`.normalize('NFKC').toLowerCase();
       if (combined.includes('点検') && !combined.includes('交換')) return false;
       const hasOilChangeWord = combined.includes('オイル交換') || combined.includes('oil change') || combined.includes('オイル＆フィルター交換');
       const hasOilWord = combined.includes('オイル') || combined.includes('oil');
       const isFilterOnly = combined.includes('フィルター') && !hasOilChangeWord;
-      return !isFilterOnly && (hasOilChangeWord || (cat === 'オイル・油脂類' && hasOilWord && combined.includes('交換')));
+      return !isFilterOnly && (hasOilChangeWord || (log.category === 'オイル・油脂類' && hasOilWord && combined.includes('交換')));
     }
 
     function countOilChangesSince(lastDateStr, lastOdoNum) {
       const logs = Array.isArray(appData.maintenance) ? appData.maintenance : [];
       const baseDate = parseLocalDateStart(lastDateStr);
       const baseOdo = Math.max(0, Number(lastOdoNum) || 0);
-
       return logs.filter(m => {
         if (!isOilChangeMaintenanceLog(m)) return false;
         const mDate = parseLocalDateStart(m.date);
@@ -3037,73 +2697,43 @@
 
     function computeShakenStatus(bikeObj) {
       if (!bikeObj || bikeObj.hasShaken === false) {
-        return {
-          mode: 'none',
-          tone: 'none',
-          pillText: '車検なし',
-          mainText: '車検対象外の車両です',
-          subText: '必要に応じて「車検日設定」から車検ありに変更できます。',
-          alertMessage: '',
-          shakenDateStr: '',
-          daysUntilShaken: null
-        };
+        return { mode: 'none', tone: 'none', pillText: '車検なし', mainText: '車検対象外', alertMessage: '', shakenDateStr: '', daysUntilShaken: null };
       }
-
       const dateStr = bikeObj.shakenDate || '';
       const targetObj = parseLocalDateStart(dateStr);
       const nowObj = parseLocalDateStart(todayStr());
-
       if (!targetObj || !nowObj) {
-        return {
-          mode: 'unset',
-          tone: 'none',
-          pillText: '未設定',
-          mainText: '次回車検日が未設定です',
-          subText: '車検日を登録すると、1ヶ月前（30日前）からバナーでお知らせし、車検連動の消耗品にも反映されます。',
-          alertMessage: '',
-          shakenDateStr: '',
-          daysUntilShaken: null
-        };
+        return { mode: 'unset', tone: 'none', pillText: '未設定', mainText: '車検日未設定', alertMessage: '', shakenDateStr: '', daysUntilShaken: null };
       }
-
       const diffDays = Math.round((targetObj.getTime() - nowObj.getTime()) / 86400000);
-
       if (diffDays <= 0) {
         const overDays = Math.abs(diffDays);
-        const msg = overDays === 0
-          ? `【車検お知らせ】${bikeObj.name} の車検日（${dateStr}）は本日です！`
-          : `【車検お知らせ】${bikeObj.name} の車検日（${dateStr}）を ${overDays}日 超過しています！`;
         return {
           mode: 'overdue',
           tone: 'red',
-          pillText: overDays === 0 ? '車検本日' : `期限超過 ${overDays}日`,
-          mainText: `次回車検日: ${dateStr}（${overDays === 0 ? '本日が車検日です' : `${overDays}日超過`}）`,
-          subText: '車検手続き・車検連動の消耗品をご確認ください。',
-          alertMessage: msg,
+          pillText: overDays === 0 ? '本日' : `超過 ${overDays}日`,
+          mainText: `車検 ${dateStr} (${overDays === 0 ? '本日' : `${overDays}日超過`})`,
+          alertMessage: `【車検お知らせ】${bikeObj.name} の車検日（${dateStr}）は${overDays === 0 ? '本日です' : `${overDays}日超過しています`}。`,
           shakenDateStr: dateStr,
           daysUntilShaken: diffDays
         };
       }
-
       if (diffDays <= SHAKEN_ALERT_DAYS) {
         return {
           mode: 'soon',
           tone: 'yellow',
-          pillText: `1ヶ月前・あと${diffDays}日`,
-          mainText: `📢 車検まであと ${diffDays} 日です（車検日: ${dateStr}）`,
-          subText: '車検1ヶ月前のお知らせです。車検連動の消耗品もあわせて確認しましょう。',
-          alertMessage: `【車検1ヶ月前のお知らせ】${bikeObj.name} の次回車検日（${dateStr}）まであと ${diffDays} 日です。`,
+          pillText: `あと${diffDays}日`,
+          mainText: `車検 ${dateStr} (あと${diffDays}日)`,
+          alertMessage: `【車検1ヶ月前】${bikeObj.name} の次回車検日（${dateStr}）まであと${diffDays}日です。`,
           shakenDateStr: dateStr,
           daysUntilShaken: diffDays
         };
       }
-
       return {
         mode: 'ok',
         tone: 'green',
-        pillText: `あと${diffDays}日`,
-        mainText: `次回車検日: ${dateStr}（残り ${diffDays} 日）`,
-        subText: '車検1ヶ月前（30日前）になると黄色でお知らせします。',
+        pillText: `残${diffDays}日`,
+        mainText: `車検 ${dateStr} (残${diffDays}日)`,
         alertMessage: '',
         shakenDateStr: dateStr,
         daysUntilShaken: diffDays
@@ -3115,25 +2745,19 @@
       const banner = document.getElementById('shakenBanner');
       const pill = document.getElementById('shakenPill');
       const mainText = document.getElementById('shakenMainText');
-      const subText = document.getElementById('shakenSubText');
-      if (!banner || !pill || !mainText || !subText) return;
-
+      if (!banner || !pill || !mainText) return;
       banner.className = `shaken-banner shaken-${info.tone}`;
       pill.className = `shaken-pill ${info.tone}`;
       pill.textContent = info.pillText;
       mainText.textContent = info.mainText;
-      subText.textContent = info.subText;
     }
 
     function checkStartupShakenAlert() {
       if (startupShakenAlertShown) return;
       startupShakenAlertShown = true;
-
       const st = computeShakenStatus(appData.bike);
       if (st.alertMessage) {
-        setTimeout(() => {
-          alert(st.alertMessage);
-        }, 120);
+        setTimeout(() => alert(st.alertMessage), 120);
       }
     }
 
@@ -3151,7 +2775,6 @@
       document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
       const target = document.getElementById('tab-' + tabName);
       if (target) target.classList.add('active');
-
       document.querySelectorAll('.tab-btn, .bottom-nav-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === tabName);
       });
@@ -3162,8 +2785,7 @@
       const panel = document.getElementById('specPanel');
       const arrow = document.getElementById('specArrow');
       if (!panel || !arrow) return;
-      const isOpen = panel.classList.toggle('open');
-      arrow.textContent = isOpen ? '▲' : '▼';
+      arrow.textContent = panel.classList.toggle('open') ? '▲' : '▼';
     }
 
     function toggleShakenDateInput() {
@@ -3171,23 +2793,12 @@
       document.getElementById('editShakenDateGroup').style.display = hasShaken ? 'block' : 'none';
     }
 
-    function updateUndoButton() {
-      const btn = document.getElementById('undoOdoBtn');
-      if (!btn) return;
-      if (typeof previousManualOdo === 'number' && previousManualOdo !== appData.bike.odometer) {
-        btn.style.display = 'inline-block';
-        btn.textContent = `↩ ${previousManualOdo.toLocaleString()}km に戻す`;
-      } else {
-        btn.style.display = 'none';
-      }
-    }
-
-    function compressImageFile(file, maxWidth = 1080, quality = 0.78) {
+    function compressImageFile(file, maxWidth = 1024, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = function(ev) {
+        reader.onload = (ev) => {
           const img = new Image();
-          img.onload = function() {
+          img.onload = () => {
             let w = img.width;
             let h = img.height;
             if (w > maxWidth) {
@@ -3198,13 +2809,9 @@
             canvas.width = w;
             canvas.height = h;
             const ctx = canvas.getContext('2d');
-            if (!ctx) {
-              reject(new Error('Canvas context unavailable'));
-              return;
-            }
+            if (!ctx) return reject(new Error('Canvas unavailable'));
             ctx.drawImage(img, 0, 0, w, h);
-            const dataUrl = canvas.toDataURL('image/jpeg', quality);
-            resolve(dataUrl);
+            resolve(canvas.toDataURL('image/jpeg', quality));
           };
           img.onerror = () => reject(new Error('Image load failed'));
           img.src = ev.target.result;
@@ -3227,26 +2834,22 @@
         alert('画像ファイルを選択してください。');
         return;
       }
-
       try {
         const prevPhoto = appData.bike.photo || '';
-        const compressedDataUrl = await compressImageFile(file, 1024, 0.72);
-        appData.bike.photo = compressedDataUrl;
-        const ok = saveData();
-        if (!ok) {
+        appData.bike.photo = await compressImageFile(file, 1024, 0.72);
+        if (!saveData()) {
           appData.bike.photo = prevPhoto;
           memoryStore[STORAGE_KEY] = JSON.parse(JSON.stringify(appData));
         }
         renderBikePhoto();
         updateModalPhotoStatus();
       } catch (err) {
-        alert('写真の読み込みに失敗しました。別の写真をお試しください。');
+        alert('写真の読み込みに失敗しました。');
       }
     }
 
     function removeBikePhoto() {
-      if (!appData.bike.photo) return;
-      if (!confirm('登録されている車両の写真を削除しますか？')) return;
+      if (!appData.bike.photo || !confirm('車両の写真を削除しますか？')) return;
       appData.bike.photo = '';
       saveData();
       renderBikePhoto();
@@ -3258,7 +2861,6 @@
       const placeholderEl = document.getElementById('bikePhotoPlaceholder');
       const removeBtn = document.getElementById('removeBikePhotoBtn');
       if (!imgEl || !placeholderEl) return;
-
       const photo = appData.bike && appData.bike.photo ? appData.bike.photo : '';
       if (photo) {
         imgEl.src = photo;
@@ -3276,32 +2878,23 @@
     function openPhotoLightbox() {
       const photo = appData.bike && appData.bike.photo ? appData.bike.photo : '';
       if (!photo) return;
-      const lbImg = document.getElementById('lightboxImg');
-      const lbCap = document.getElementById('lightboxCaption');
-      if (lbImg) lbImg.src = photo;
-      if (lbCap) {
-        lbCap.textContent = `${appData.bike.name || '愛車'} / ODO: ${(Number(appData.bike.odometer) || 0).toLocaleString()} km`;
-      }
-      const lb = document.getElementById('photoLightbox');
-      if (lb) lb.classList.add('open');
+      document.getElementById('lightboxImg').src = photo;
+      document.getElementById('lightboxCaption').textContent =
+        `${appData.bike.name || '愛車'} / ODO: ${(Number(appData.bike.odometer) || 0).toLocaleString()} km`;
+      document.getElementById('photoLightbox').classList.add('open');
     }
 
     function closePhotoLightbox(event) {
       if (event && event.target && event.target.closest('.lightbox-inner')) return;
-      const lb = document.getElementById('photoLightbox');
-      if (lb) lb.classList.remove('open');
+      document.getElementById('photoLightbox').classList.remove('open');
     }
 
     function updateModalPhotoStatus() {
       const statusEl = document.getElementById('modalPhotoStatus');
       const removeBtn = document.getElementById('modalRemovePhotoBtn');
       const hasPhoto = Boolean(appData.bike && appData.bike.photo);
-      if (statusEl) {
-        statusEl.textContent = hasPhoto ? '写真設定済み ✓' : '未設定';
-      }
-      if (removeBtn) {
-        removeBtn.style.display = hasPhoto ? 'inline-flex' : 'none';
-      }
+      if (statusEl) statusEl.textContent = hasPhoto ? '設定済み ✓' : '未設定';
+      if (removeBtn) removeBtn.style.display = hasPhoto ? 'inline-flex' : 'none';
     }
 
     function renderBike() {
@@ -3310,54 +2903,42 @@
       document.getElementById('displayVehicleKind').textContent = appData.bike.kind || 'バイク';
       renderBikePhoto();
       const odoEl = document.getElementById('odoInput');
-      if (odoEl) odoEl.value = String(Math.max(0, parseInt(appData.bike.odometer, 10) || 0));
+      if (odoEl && document.activeElement !== odoEl) {
+        odoEl.value = String(Math.max(0, parseInt(appData.bike.odometer, 10) || 0));
+      }
       document.getElementById('specTire').textContent = appData.bike.specTire || '-';
       document.getElementById('specOil').textContent = appData.bike.specOil || '-';
       document.getElementById('specTorque').textContent = appData.bike.specTorque || '-';
       document.getElementById('specChain').textContent = appData.bike.specChain || '-';
-      updateUndoButton();
-    }
-
-    function setOdometerSafely(newVal, skipConfirmDecrease = false, recordManualUndo = true) {
-      const current = Math.max(0, parseInt(appData.bike.odometer, 10) || 0);
-      if (isNaN(newVal) || newVal < 0) {
-        document.getElementById('odoInput').value = current;
-        return;
-      }
-      if (newVal === current) return;
-
-      if (!skipConfirmDecrease && newVal < current) {
-        if (!confirm(`走行距離を ${current.toLocaleString()} km から ${newVal.toLocaleString()} km に減らしますか？`)) {
-          document.getElementById('odoInput').value = current;
-          return;
-        }
-      }
-
-      if (recordManualUndo) {
-        previousManualOdo = current;
-      }
-      appData.bike.odometer = newVal;
-      saveData();
-      renderAll();
     }
 
     function updateOdometerFromInput() {
-      const val = parseInt(document.getElementById('odoInput').value, 10);
-      setOdometerSafely(val, false, true);
-    }
-
-    function addOdometer(km) {
+      if (isUpdatingOdo) return;
+      const odoEl = document.getElementById('odoInput');
+      if (!odoEl) return;
+      const newVal = parseInt(odoEl.value, 10);
       const current = Math.max(0, parseInt(appData.bike.odometer, 10) || 0);
-      setOdometerSafely(current + km, true, true);
-    }
-
-    function undoOdometer() {
-      if (typeof previousManualOdo !== 'number') return;
-      const snap = previousManualOdo;
-      previousManualOdo = null;
-      appData.bike.odometer = snap;
-      saveData();
-      renderAll();
+      if (isNaN(newVal) || newVal < 0) {
+        odoEl.value = String(current);
+        return;
+      }
+      if (newVal === current) {
+        odoEl.value = String(current);
+        return;
+      }
+      isUpdatingOdo = true;
+      try {
+        if (newVal < current && !confirm(`走行距離を ${current.toLocaleString()} km から ${newVal.toLocaleString()} km に減らしますか？`)) {
+          odoEl.value = String(current);
+          return;
+        }
+        appData.bike.odometer = newVal;
+        odoEl.value = String(newVal);
+        saveData();
+        renderConsumables();
+      } finally {
+        isUpdatingOdo = false;
+      }
     }
 
     function computeConsumableMetrics(item, currentOdo, shakenStatus) {
@@ -3374,8 +2955,6 @@
       const nowDateObj = parseLocalDateStart(todayStr());
 
       let hasTimeCycle = false;
-      let elapsedDays = 0;
-      let totalCycleDays = 0;
       let remainingDays = Infinity;
       let timePct = -1;
       let dayRatioRemaining = Infinity;
@@ -3383,8 +2962,8 @@
 
       if (intervalMonths > 0 && lastDateObj && nowDateObj) {
         hasTimeCycle = true;
-        elapsedDays = Math.max(0, Math.floor((nowDateObj.getTime() - lastDateObj.getTime()) / 86400000));
-        totalCycleDays = Math.max(1, Math.round(intervalMonths * DAYS_PER_MONTH));
+        const elapsedDays = Math.max(0, Math.floor((nowDateObj.getTime() - lastDateObj.getTime()) / 86400000));
+        const totalCycleDays = Math.max(1, Math.round(intervalMonths * DAYS_PER_MONTH));
         remainingDays = totalCycleDays - elapsedDays;
         timePct = (elapsedDays / totalCycleDays) * 100;
         dayRatioRemaining = remainingDays / totalCycleDays;
@@ -3403,10 +2982,7 @@
       const hasShakenTarget = syncWithShaken && shakenStatus && typeof shakenStatus.daysUntilShaken === 'number';
       const daysUntilShaken = hasShakenTarget ? shakenStatus.daysUntilShaken : Infinity;
       const shakenDateStr = hasShakenTarget ? shakenStatus.shakenDateStr : '';
-
-      const shakenRatioRemaining = hasShakenTarget
-        ? (daysUntilShaken / SHAKEN_CYCLE_HORIZON_DAYS)
-        : Infinity;
+      const shakenRatioRemaining = hasShakenTarget ? (daysUntilShaken / SHAKEN_CYCLE_HORIZON_DAYS) : Infinity;
       const shakenPct = hasShakenTarget
         ? (daysUntilShaken <= 0
             ? 110
@@ -3416,123 +2992,33 @@
         : -1;
 
       const candidates = [];
-      if (hasDistCycle) {
-        candidates.push({
-          driver: 'distance',
-          ratioRemaining: kmRatioRemaining,
-          pct: distPct,
-          isOver: remainingKm <= 0,
-          isSoon: remainingKm > 0 && distPct >= 80
-        });
-      }
-      if (hasTimeCycle) {
-        candidates.push({
-          driver: 'time',
-          ratioRemaining: dayRatioRemaining,
-          pct: timePct,
-          isOver: remainingDays <= 0,
-          isSoon: remainingDays > 0 && timePct >= 80
-        });
-      }
-      if (hasOilCycle) {
-        candidates.push({
-          driver: 'oil',
-          ratioRemaining: oilRatioRemaining,
-          pct: oilPct,
-          isOver: oilChangesCount >= oilChangeEveryN,
-          isSoon: oilChangesCount < oilChangeEveryN && (oilChangeEveryN - oilChangesCount) === 1
-        });
-      }
-      if (hasShakenTarget) {
-        candidates.push({
-          driver: 'shaken',
-          ratioRemaining: shakenRatioRemaining,
-          pct: shakenPct,
-          isOver: daysUntilShaken <= 0,
-          isSoon: daysUntilShaken > 0 && daysUntilShaken <= SHAKEN_ALERT_DAYS
-        });
-      }
+      if (hasDistCycle) candidates.push({ driver: 'distance', ratioRemaining: kmRatioRemaining, pct: distPct, isOver: remainingKm <= 0, isSoon: remainingKm > 0 && distPct >= 80 });
+      if (hasTimeCycle) candidates.push({ driver: 'time', ratioRemaining: dayRatioRemaining, pct: timePct, isOver: remainingDays <= 0, isSoon: remainingDays > 0 && timePct >= 80 });
+      if (hasOilCycle) candidates.push({ driver: 'oil', ratioRemaining: oilRatioRemaining, pct: oilPct, isOver: oilChangesCount >= oilChangeEveryN, isSoon: oilChangesCount < oilChangeEveryN && (oilChangeEveryN - oilChangesCount) === 1 });
+      if (hasShakenTarget) candidates.push({ driver: 'shaken', ratioRemaining: shakenRatioRemaining, pct: shakenPct, isOver: daysUntilShaken <= 0, isSoon: daysUntilShaken > 0 && daysUntilShaken <= SHAKEN_ALERT_DAYS });
+      if (candidates.length === 0) candidates.push({ driver: 'distance', ratioRemaining: 1, pct: 0, isOver: false, isSoon: false });
 
-      if (candidates.length === 0) {
-        candidates.push({
-          driver: 'distance',
-          ratioRemaining: 1,
-          pct: 0,
-          isOver: false,
-          isSoon: false
-        });
-      }
-
-      candidates.sort((a, b) => {
-        if (a.ratioRemaining !== b.ratioRemaining) return a.ratioRemaining - b.ratioRemaining;
-        return b.pct - a.pct;
-      });
-
+      candidates.sort((a, b) => (a.ratioRemaining !== b.ratioRemaining ? a.ratioRemaining - b.ratioRemaining : b.pct - a.pct));
       const best = candidates[0];
-      const activeDriver = best.driver;
-      const activePct = best.pct;
-      const barPct = Math.min(100, Math.max(0, activePct));
-      const closestRemainingRatio = best.ratioRemaining;
 
-      let colorTone = 'green';
-      let cardClass = 'state-green';
-      let badgeClass = 'badge-green';
-      let statusClass = 'status-ok';
-      let barColor = '#22c55e';
-      let prioLabel = '余裕';
-
+      let colorTone = 'green', cardClass = 'state-green', badgeClass = 'badge-green', statusClass = 'status-ok', barColor = '#22c55e', prioLabel = '余裕';
       if (best.isOver) {
-        colorTone = 'red';
-        cardClass = 'state-red';
-        badgeClass = 'badge-red';
-        statusClass = 'status-due';
-        barColor = '#ef4444';
-        prioLabel = '超過・要交換';
+        colorTone = 'red'; cardClass = 'state-red'; badgeClass = 'badge-red'; statusClass = 'status-due'; barColor = '#ef4444'; prioLabel = '超過';
       } else if (best.isSoon) {
-        colorTone = 'yellow';
-        cardClass = 'state-yellow';
-        badgeClass = 'badge-yellow';
-        statusClass = 'status-warn';
-        barColor = '#f59e0b';
-        prioLabel = 'まもなく';
+        colorTone = 'yellow'; cardClass = 'state-yellow'; badgeClass = 'badge-yellow'; statusClass = 'status-warn'; barColor = '#f59e0b'; prioLabel = 'まもなく';
       }
-
-      const tier = best.isOver ? 0 : 1;
 
       return {
-        hasDistCycle,
-        intervalKm,
-        lastOdo,
-        usedKm,
-        remainingKm,
-        distPct,
-        hasTimeCycle,
-        intervalMonths,
-        elapsedDays,
-        totalCycleDays,
-        remainingDays,
-        timePct,
-        dueDateStr,
-        oilChangeEveryN,
-        hasOilCycle,
-        oilChangesCount,
-        remainingOilChanges,
-        oilPct,
-        syncWithShaken,
-        hasShakenTarget,
-        daysUntilShaken,
-        shakenDateStr,
-        activeDriver,
-        activePct,
-        barPct,
-        closestRemainingRatio,
-        tier,
-        colorTone,
-        cardClass,
-        badgeClass,
-        statusClass,
-        barColor,
-        prioLabel
+        hasDistCycle, intervalKm, lastOdo, remainingKm,
+        hasTimeCycle, remainingDays, dueDateStr,
+        oilChangeEveryN, hasOilCycle, oilChangesCount, remainingOilChanges,
+        syncWithShaken, hasShakenTarget, daysUntilShaken, shakenDateStr,
+        activeDriver: best.driver,
+        activePct: best.pct,
+        barPct: Math.min(100, Math.max(0, best.pct)),
+        closestRemainingRatio: best.ratioRemaining,
+        tier: best.isOver ? 0 : 1,
+        colorTone, cardClass, badgeClass, statusClass, barColor, prioLabel
       };
     }
 
@@ -3544,137 +3030,51 @@
 
       if (!appData.consumables.length) {
         summaryBar.innerHTML = '';
-        container.innerHTML = '<div class="empty-state">消耗品項目が登録されていません。「📋 定番一括追加」または「＋ 個別追加」から登録してください。</div>';
+        container.innerHTML = '<div class="empty-state">消耗品項目がありません。「＋ 追加」または「📋 一括」から登録してください。</div>';
         return;
       }
 
-      let redCount = 0;
-      let yellowCount = 0;
-      let greenCount = 0;
-
-      const enriched = appData.consumables.map(item => ({
-        item,
-        m: computeConsumableMetrics(item, currentOdo, shakenStatus)
-      }));
-
-      enriched.sort((a, b) => {
-        if (a.m.tier !== b.m.tier) return a.m.tier - b.m.tier;
-        if (a.m.closestRemainingRatio !== b.m.closestRemainingRatio) {
-          return a.m.closestRemainingRatio - b.m.closestRemainingRatio;
-        }
-        return b.m.activePct - a.m.activePct;
-      });
+      let redCount = 0, yellowCount = 0, greenCount = 0;
+      const enriched = appData.consumables
+        .map(item => ({ item, m: computeConsumableMetrics(item, currentOdo, shakenStatus) }))
+        .sort((a, b) => (a.m.tier !== b.m.tier ? a.m.tier - b.m.tier : (a.m.closestRemainingRatio !== b.m.closestRemainingRatio ? a.m.closestRemainingRatio - b.m.closestRemainingRatio : b.m.activePct - a.m.activePct)));
 
       container.innerHTML = enriched.map(({ item, m }, index) => {
         if (m.colorTone === 'red') redCount++;
         else if (m.colorTone === 'yellow') yellowCount++;
         else greenCount++;
 
-        let driverBadgeText = '📏 距離基準';
-        if (m.activeDriver === 'shaken') {
-          driverBadgeText = m.colorTone === 'green' ? '🏛️ 車検連動' : '🏛️ 車検時が近い';
-        } else if (m.activeDriver === 'oil') {
-          driverBadgeText = `🛢️ オイル${m.oilChangeEveryN}回目連動`;
-        } else if (m.activeDriver === 'time') {
-          driverBadgeText = m.colorTone === 'green' ? '📅 期間基準' : '📅 時期が近い';
-        }
-
-        const oilSyncChip = m.hasOilCycle
-          ? `<span class="oil-sync-chip">オイル${m.oilChangeEveryN}回目ごと (${m.oilChangesCount}/${m.oilChangeEveryN}回)</span>`
-          : '';
-
-        const shakenSyncChip = m.syncWithShaken
-          ? `<span class="shaken-sync-chip">${m.hasShakenTarget ? `車検連動 (${m.shakenDateStr})` : '車検連動 (車検日未設定)'}</span>`
-          : '';
-
-        const distCycleText = m.hasDistCycle
-          ? `距離: ${m.usedKm.toLocaleString()}/${m.intervalKm.toLocaleString()}km (${Math.round(m.distPct)}%)`
-          : '距離: なし';
-        const timeCycleText = m.hasTimeCycle
-          ? `期間: ${m.elapsedDays}日/${m.intervalMonths}ヶ月 (${Math.round(m.timePct)}%)`
-          : '期間: なし';
-        const oilCycleText = m.hasOilCycle
-          ? `オイル: ${m.oilChangesCount}/${m.oilChangeEveryN}回目`
-          : 'オイル連動: なし';
-
-        const remKmLabel = !m.hasDistCycle
-          ? '距離判定なし'
-          : (m.remainingKm >= 0 ? `残 ${m.remainingKm.toLocaleString()}km` : `超過 ${Math.abs(m.remainingKm).toLocaleString()}km`);
-        const remDayLabel = m.hasTimeCycle
-          ? (m.remainingDays >= 0 ? `残 ${m.remainingDays}日` : `超過 ${Math.abs(m.remainingDays)}日`)
-          : '';
+        const remKmText = !m.hasDistCycle ? '' : (m.remainingKm >= 0 ? `残 ${m.remainingKm.toLocaleString()}km` : `超過 ${Math.abs(m.remainingKm).toLocaleString()}km`);
+        const remDayText = !m.hasTimeCycle ? '' : (m.remainingDays >= 0 ? `残 ${m.remainingDays}日` : `超過 ${Math.abs(m.remainingDays)}日`);
 
         let statusText = '';
-        let detailHintText = '';
+        let remainText = '';
 
         if (m.activeDriver === 'oil') {
-          if (m.oilChangesCount >= m.oilChangeEveryN) {
-            statusText = `オイル${m.oilChangeEveryN}回目到達・要交換`;
-            detailHintText = `前回の交換以降、オイル交換が ${m.oilChangesCount} 回実施されました（${m.oilChangeEveryN}回目ごとに交換 / ${remKmLabel}）。`;
-          } else if (m.colorTone === 'yellow') {
-            statusText = `次のオイル交換(${m.oilChangeEveryN}回目)で交換`;
-            detailHintText = `あと1回のオイル交換で ${m.oilChangeEveryN} 回目に到達します（現在 ${m.oilChangesCount}/${m.oilChangeEveryN} 回 / ${remKmLabel}）。`;
-          } else {
-            statusText = `オイルあと${m.remainingOilChanges}回(${m.oilChangesCount}/${m.oilChangeEveryN}回)`;
-            detailHintText = `オイル交換 ${m.oilChangeEveryN} 回目ごとに交換設定（現在 ${m.oilChangesCount}/${m.oilChangeEveryN} 回 / ${remKmLabel}）。`;
-          }
+          statusText = m.oilChangesCount >= m.oilChangeEveryN ? '要交換' : `残${m.remainingOilChanges}回`;
+          remainText = `オイル ${m.oilChangesCount}/${m.oilChangeEveryN}回目${remKmText ? ` · ${remKmText}` : ''}`;
         } else if (m.activeDriver === 'shaken') {
-          if (m.daysUntilShaken <= 0) {
-            const overDays = Math.abs(m.daysUntilShaken);
-            statusText = `車検期限超過 ${overDays}日`;
-            detailHintText = `車検日（${m.shakenDateStr}）を ${overDays}日 超過・要確認（${remKmLabel}）`;
-          } else if (m.colorTone === 'yellow') {
-            statusText = `車検まであと${m.daysUntilShaken}日`;
-            detailHintText = `車検1ヶ月前（車検日: ${m.shakenDateStr} / ${remKmLabel}）`;
-          } else {
-            statusText = `車検まで${m.daysUntilShaken}日`;
-            detailHintText = `車検連動対象（次回車検日: ${m.shakenDateStr} / ${remKmLabel}）`;
-          }
+          statusText = m.daysUntilShaken <= 0 ? `超過 ${Math.abs(m.daysUntilShaken)}日` : `残 ${m.daysUntilShaken}日`;
+          remainText = `車検 ${m.shakenDateStr}${remKmText ? ` · ${remKmText}` : ''}`;
         } else if (m.activeDriver === 'time') {
-          if (m.remainingDays <= 0) {
-            const overDays = Math.abs(m.remainingDays);
-            statusText = `期限超過 ${overDays}日`;
-            detailHintText = `交換時期を ${overDays}日 超過（期限目安: ${m.dueDateStr || '-'} / ${remKmLabel}）`;
-          } else if (m.colorTone === 'yellow') {
-            statusText = `まもなく (残 ${m.remainingDays}日)`;
-            detailHintText = `時期が80%超（期限目安: ${m.dueDateStr || '-'} / ${remKmLabel}）`;
-          } else {
-            statusText = `残 ${m.remainingDays}日${m.hasDistCycle ? ` / ${remKmLabel}` : ''}`;
-            detailHintText = `期限目安: ${m.dueDateStr || '-'} / ${remKmLabel}`;
-          }
+          statusText = m.remainingDays <= 0 ? `超過 ${Math.abs(m.remainingDays)}日` : `残 ${m.remainingDays}日`;
+          remainText = [remDayText, remKmText].filter(Boolean).join(' · ') || `期限 ${m.dueDateStr}`;
         } else {
-          if (!m.hasDistCycle) {
-            statusText = '要サイクル設定';
-            detailHintText = '距離・期間・オイル回数・車検連動のいずれかを設定してください。';
-          } else if (m.remainingKm <= 0) {
-            const overKm = Math.abs(m.remainingKm);
-            statusText = `距離超過 ${overKm.toLocaleString()}km`;
-            detailHintText = `交換距離を ${overKm.toLocaleString()}km 超過${remDayLabel ? `（${remDayLabel}）` : ''}${m.hasShakenTarget ? ` / 車検まで${Math.max(0, m.daysUntilShaken)}日` : ''}`;
-          } else if (m.colorTone === 'yellow') {
-            statusText = `まもなく (残 ${m.remainingKm.toLocaleString()}km)`;
-            detailHintText = `距離が80%超（目安: ${(m.lastOdo + m.intervalKm).toLocaleString()}km${m.hasShakenTarget ? ` / 車検まで${Math.max(0, m.daysUntilShaken)}日` : ''}）`;
-          } else {
-            statusText = `残 ${m.remainingKm.toLocaleString()}km${remDayLabel ? ` / ${remDayLabel}` : ''}`;
-            detailHintText = `交換目安: ${(m.lastOdo + m.intervalKm).toLocaleString()}km${m.hasShakenTarget ? ` / 車検まで${Math.max(0, m.daysUntilShaken)}日` : ''}`;
-          }
+          statusText = !m.hasDistCycle ? '未設定' : (m.remainingKm <= 0 ? `超過 ${Math.abs(m.remainingKm).toLocaleString()}km` : `残 ${m.remainingKm.toLocaleString()}km`);
+          remainText = [remKmText, remDayText].filter(Boolean).join(' · ') || 'サイクル未設定';
         }
 
         const safeId = escapeJsSingleAttr(item.id);
-
         return `
           <div class="consumable-item ${m.cardClass}">
             <div class="consumable-top">
               <div>
                 <div class="consumable-name">
                   <span class="priority-rank-badge ${m.badgeClass}">#${index + 1} ${m.prioLabel}</span>
-                  <span class="trigger-source-chip">${driverBadgeText}</span>
-                  ${oilSyncChip}
-                  ${shakenSyncChip}
                   ${escapeHtml(item.name)}
                 </div>
-                <div class="consumable-meta">前回: ${m.lastOdo.toLocaleString()} km (${escapeHtml(item.lastDate || '-')})</div>
-                <div class="consumable-elapsed">${distCycleText} ｜ ${timeCycleText} ｜ ${oilCycleText}</div>
-                <div class="consumable-warning-note">${detailHintText}</div>
+                <div class="consumable-remain-line">${remainText}</div>
+                <div class="consumable-meta">前回 ${m.lastOdo.toLocaleString()}km (${escapeHtml(item.lastDate || '-')})</div>
               </div>
               <span class="status-badge ${m.statusClass}">${statusText}</span>
             </div>
@@ -3682,7 +3082,7 @@
               <div class="progress-bar-fill" style="width:${m.barPct}%; background:${m.barColor};"></div>
             </div>
             <div class="consumable-actions">
-              <button type="button" class="btn btn-primary btn-sm" onclick="openCompleteConsModal('${safeId}')">✓ 交換・実施完了</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openCompleteConsModal('${safeId}')">✓ 完了</button>
               <div class="action-group">
                 <button type="button" class="btn btn-secondary btn-sm" onclick="openConsumableModal('${safeId}')">編集</button>
                 <button type="button" class="btn btn-danger btn-sm" onclick="deleteConsumable('${safeId}')">削除</button>
@@ -3693,10 +3093,10 @@
       }).join('');
 
       summaryBar.innerHTML = `
-        <span class="summary-pill">距離・期間・オイル回数・車検時の近い順に自動整列（全 ${appData.consumables.length} 項目）</span>
-        ${redCount > 0 ? `<span class="summary-pill due">🔴 超過: ${redCount}件</span>` : ''}
-        ${yellowCount > 0 ? `<span class="summary-pill warn">🟡 まもなく: ${yellowCount}件</span>` : ''}
-        ${greenCount > 0 ? `<span class="summary-pill ok">🟢 余裕あり: ${greenCount}件</span>` : ''}
+        <span class="summary-pill">全 ${appData.consumables.length} 件</span>
+        ${redCount > 0 ? `<span class="summary-pill due">🔴 超過 ${redCount}</span>` : ''}
+        ${yellowCount > 0 ? `<span class="summary-pill warn">🟡 まもなく ${yellowCount}</span>` : ''}
+        ${greenCount > 0 ? `<span class="summary-pill ok">🟢 余裕 ${greenCount}</span>` : ''}
       `;
     }
 
@@ -3719,7 +3119,6 @@
         renewRow.style.display = canRenewShaken ? 'flex' : 'none';
         renewChk.checked = canRenewShaken;
       }
-
       openModal('completeConsModal');
     }
 
@@ -3747,23 +3146,19 @@
           ? appData.bike.shakenDate
           : doneDate;
         const nextShaken = addMonthsToDateStr(baseShaken, 24);
-        if (nextShaken) {
-          appData.bike.shakenDate = nextShaken;
-        }
+        if (nextShaken) appData.bike.shakenDate = nextShaken;
       }
 
-      if (doneOdo > appData.bike.odometer) {
-        appData.bike.odometer = doneOdo;
-      }
+      if (doneOdo > appData.bike.odometer) appData.bike.odometer = doneOdo;
 
       if (addLog) {
         appData.maintenance.unshift({
           id: 'm_' + Date.now(),
           date: doneDate,
           odo: doneOdo,
-          category: category,
+          category,
           title: `${item.name} (定期メンテナンス)`,
-          cost: cost,
+          cost,
           note: note || '消耗品サイクルから完了登録'
         });
       }
@@ -3776,22 +3171,18 @@
     function openPresetModal() {
       const container = document.getElementById('presetListContainer');
       const existingNormalized = new Set(appData.consumables.map(c => normalizeName(c.name)));
-
       container.innerHTML = CONSUMABLE_PRESETS.map((p, idx) => {
         const already = existingNormalized.has(normalizeName(p.name));
-        const oilTag = p.oilChangeEveryN > 0 ? ` [オイル${p.oilChangeEveryN}回目ごと]` : '';
-        const shakenTag = p.syncWithShaken ? ' [車検時連動]' : '';
         return `
           <label class="preset-row ${already ? 'registered' : ''}">
             <input type="checkbox" class="preset-chk" value="${idx}" ${already ? 'disabled' : 'checked'}>
-            <div class="preset-info">
-              <div class="preset-title">${escapeHtml(p.name)} ${already ? '<span style="font-size:0.72rem; color:var(--accent);">✓ 登録済み</span>' : ''}</div>
-              <div class="preset-sub">${escapeHtml(p.desc + oilTag + shakenTag)}（距離 ${p.interval.toLocaleString()}km / ${p.intervalMonths}ヶ月）</div>
+            <div>
+              <div class="preset-title">${escapeHtml(p.name)} ${already ? '<span style="font-size:0.7rem; color:var(--accent);">✓ 登録済</span>' : ''}</div>
+              <div class="preset-sub">${escapeHtml(p.desc)}</div>
             </div>
           </label>
         `;
       }).join('');
-
       openModal('presetModal');
     }
 
@@ -3801,7 +3192,6 @@
         alert('追加できる未登録項目が選択されていません。');
         return;
       }
-
       const today = todayStr();
       const currentOdo = appData.bike.odometer;
       const existingNormalized = new Set(appData.consumables.map(c => normalizeName(c.name)));
@@ -3838,8 +3228,7 @@
       if (!listEl || !grandEl) return;
 
       const monthMap = {};
-      let grandMaint = 0;
-      let grandFuel = 0;
+      let grandMaint = 0, grandFuel = 0;
 
       appData.maintenance.forEach(m => {
         const ym = String(m.date || '').slice(0, 7) || '日付不明';
@@ -3857,25 +3246,22 @@
         grandFuel += p;
       });
 
-      const grandTotal = grandMaint + grandFuel;
-      grandEl.textContent = `累計: ¥${grandTotal.toLocaleString()}`;
-
+      grandEl.textContent = `累計: ¥${(grandMaint + grandFuel).toLocaleString()}`;
       const months = Object.keys(monthMap).sort((a, b) => b.localeCompare(a));
       if (!months.length) {
-        listEl.innerHTML = '<div style="font-size:0.8rem; color:var(--text-secondary); padding:4px;">月別データがありません。</div>';
+        listEl.innerHTML = '<div style="font-size:0.78rem; color:var(--text-secondary);">月別データがありません。</div>';
         return;
       }
 
       listEl.innerHTML = months.map(ym => {
         const { maint, fuel } = monthMap[ym];
-        const sum = maint + fuel;
         return `
           <div class="monthly-row">
             <div>
               <div class="monthly-month">${escapeHtml(ym)}</div>
               <div class="monthly-breakdown">整備 ¥${maint.toLocaleString()} / 給油 ¥${fuel.toLocaleString()}</div>
             </div>
-            <div class="monthly-total">¥${sum.toLocaleString()}</div>
+            <div class="monthly-total">¥${(maint + fuel).toLocaleString()}</div>
           </div>
         `;
       }).join('');
@@ -3889,19 +3275,13 @@
       const totalCost = appData.maintenance.reduce((sum, m) => sum + (Number(m.cost) || 0), 0);
       document.getElementById('totalMaintCost').textContent = '¥' + totalCost.toLocaleString();
       document.getElementById('totalMaintCount').textContent = appData.maintenance.length + '件';
-
       renderMonthlyCosts();
 
       const filtered = appData.maintenance
         .slice()
         .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || (Number(b.odo) || 0) - (Number(a.odo) || 0))
-        .filter(m => {
-          const matchCat = catFilter === 'ALL' || m.category === catFilter;
-          const matchKey = !keyword ||
-            (m.title && m.title.toLowerCase().includes(keyword)) ||
-            (m.note && m.note.toLowerCase().includes(keyword));
-          return matchCat && matchKey;
-        });
+        .filter(m => (catFilter === 'ALL' || m.category === catFilter) &&
+          (!keyword || (m.title && m.title.toLowerCase().includes(keyword)) || (m.note && m.note.toLowerCase().includes(keyword))));
 
       if (!filtered.length) {
         container.innerHTML = '<div class="empty-state">該当する整備記録がありません。</div>';
@@ -3924,7 +3304,7 @@
             </div>
             ${m.note ? `<div class="log-note">${escapeHtml(m.note)}</div>` : ''}
             <div class="log-footer">
-              <span>走行距離: ${(Number(m.odo) || 0).toLocaleString()} km</span>
+              <span>${(Number(m.odo) || 0).toLocaleString()} km</span>
               <div class="action-group">
                 <button type="button" class="btn btn-secondary btn-sm" onclick="openMaintModal('${safeId}')">編集</button>
                 <button type="button" class="btn btn-danger btn-sm" onclick="deleteMaintenance('${safeId}')">削除</button>
@@ -3940,24 +3320,12 @@
       const container = document.getElementById('fuelList');
       const sortedAsc = appData.fuel
         .map((entry, idx) => ({ entry, idx }))
-        .sort((a, b) => {
-          const dateCmp = String(a.entry.date || '').localeCompare(String(b.entry.date || ''));
-          if (dateCmp !== 0) return dateCmp;
-          const odoCmp = (Number(a.entry.odo) || 0) - (Number(b.entry.odo) || 0);
-          if (odoCmp !== 0) return odoCmp;
-          return a.idx - b.idx;
-        })
+        .sort((a, b) => String(a.entry.date || '').localeCompare(String(b.entry.date || '')) || ((Number(a.entry.odo) || 0) - (Number(b.entry.odo) || 0)) || (a.idx - b.idx))
         .map(x => x.entry);
 
-      let totalDist = 0;
-      let totalLiters = 0;
-      const economyMap = {};
-      const anomalyMap = {};
-
-      let anchorFull = null;
-      let pendingLiters = 0;
-      let partialCount = 0;
-      let maxValidOdo = null;
+      let totalDist = 0, totalLiters = 0;
+      const economyMap = {}, anomalyMap = {};
+      let anchorFull = null, pendingLiters = 0, partialCount = 0, maxValidOdo = null;
 
       for (let i = 0; i < sortedAsc.length; i++) {
         const entry = sortedAsc[i];
@@ -3965,64 +3333,40 @@
         const liters = Number(entry.liters) || 0;
         const odo = Number(entry.odo) || 0;
 
-        if (maxValidOdo !== null && odo < maxValidOdo) {
-          anomalyMap[entry.id] = 'ODO逆転';
-        } else {
-          maxValidOdo = odo;
-        }
+        if (maxValidOdo !== null && odo < maxValidOdo) anomalyMap[entry.id] = 'ODO逆転';
+        else maxValidOdo = odo;
 
         if (!anchorFull) {
-          if (isFull) {
-            anchorFull = entry;
-            pendingLiters = 0;
-            partialCount = 0;
-          }
+          if (isFull) { anchorFull = entry; pendingLiters = 0; partialCount = 0; }
           continue;
         }
-
         if (isFull) {
           const dist = odo - (Number(anchorFull.odo) || 0);
           const spanLiters = pendingLiters + liters;
           if (dist > 0 && spanLiters > 0) {
-            const eco = dist / spanLiters;
-            economyMap[entry.id] = { eco, dist, partialCount };
+            economyMap[entry.id] = { eco: dist / spanLiters, dist, partialCount };
             totalDist += dist;
             totalLiters += spanLiters;
           }
-          anchorFull = entry;
-          pendingLiters = 0;
-          partialCount = 0;
+          anchorFull = entry; pendingLiters = 0; partialCount = 0;
         } else {
           pendingLiters += liters;
           partialCount++;
         }
       }
 
-      const avgEco = totalLiters > 0 ? (totalDist / totalLiters).toFixed(2) + ' km/L' : '-- km/L';
-      document.getElementById('avgFuelEconomy').textContent = avgEco;
-
+      document.getElementById('avgFuelEconomy').textContent = totalLiters > 0 ? (totalDist / totalLiters).toFixed(2) + ' km/L' : '-- km/L';
       const sortedDesc = sortedAsc.slice().reverse();
       const latestWithEco = sortedDesc.find(f => economyMap[f.id]);
-      document.getElementById('latestFuelEconomy').textContent = latestWithEco
-        ? economyMap[latestWithEco.id].eco.toFixed(2) + ' km/L'
-        : '-- km/L';
+      document.getElementById('latestFuelEconomy').textContent = latestWithEco ? economyMap[latestWithEco.id].eco.toFixed(2) + ' km/L' : '-- km/L';
 
       const totalFuelPrice = appData.fuel.reduce((sum, f) => sum + (Number(f.price) || 0), 0);
-      const totalFuelCostSubEl = document.getElementById('totalFuelCostSub');
-      if (totalFuelCostSubEl) {
-        totalFuelCostSubEl.textContent = `累計燃料代: ¥${totalFuelPrice.toLocaleString()}`;
-      }
+      document.getElementById('totalFuelCostSub').textContent = `累計燃料代: ¥${totalFuelPrice.toLocaleString()}`;
 
       const latestWithPrice = sortedDesc.find(f => (Number(f.price) || 0) > 0 && (Number(f.liters) || 0) > 0);
-      const avgUnitPriceEl = document.getElementById('avgFuelUnitPrice');
-      if (avgUnitPriceEl) {
-        if (latestWithPrice) {
-          const unitPrice = ((Number(latestWithPrice.price) || 0) / (Number(latestWithPrice.liters) || 1)).toFixed(1);
-          avgUnitPriceEl.textContent = `直近単価: ${unitPrice} 円/L`;
-        } else {
-          avgUnitPriceEl.textContent = '直近単価: -- 円/L';
-        }
-      }
+      document.getElementById('avgFuelUnitPrice').textContent = latestWithPrice
+        ? `直近単価: ${((Number(latestWithPrice.price) || 0) / (Number(latestWithPrice.liters) || 1)).toFixed(1)} 円/L`
+        : '直近単価: -- 円/L';
 
       if (!sortedDesc.length) {
         container.innerHTML = '<div class="empty-state">給油記録がありません。「＋ 給油記録」から追加してください。</div>';
@@ -4035,24 +3379,19 @@
         const liters = Number(f.liters) || 0;
         const price = Number(f.price) || 0;
         const stationName = String(f.station || '').trim();
-        const partialNote = info && info.partialCount > 0 ? ` / 一部${info.partialCount}回合算` : '';
         let ecoBadge = `<span class="cat-tag">${escapeHtml(f.type)}</span>`;
-        if (anomaly) {
-          ecoBadge = `<span class="status-badge status-due">⚠️ ${anomaly}</span>`;
-        } else if (info) {
-          ecoBadge = `<span class="status-badge status-ok">${info.eco.toFixed(2)} km/L (+${info.dist}km${partialNote})</span>`;
-        }
-        const safeId = escapeJsSingleAttr(f.id);
-        const stationChip = stationName ? `<span class="station-tag">⛽ ${escapeHtml(stationName)}</span>` : '';
+        if (anomaly) ecoBadge = `<span class="status-badge status-due">⚠️ ${anomaly}</span>`;
+        else if (info) ecoBadge = `<span class="status-badge status-ok">${info.eco.toFixed(2)} km/L</span>`;
 
+        const safeId = escapeJsSingleAttr(f.id);
         return `
           <div class="log-item">
             <div class="log-top">
               <div>
                 <div class="log-date-cat">
                   <span>${escapeHtml(f.date || '-')}</span>
-                  <span>ODO: ${(Number(f.odo) || 0).toLocaleString()} km</span>
-                  ${stationChip}
+                  <span>${(Number(f.odo) || 0).toLocaleString()} km</span>
+                  ${stationName ? `<span class="station-tag">⛽ ${escapeHtml(stationName)}</span>` : ''}
                 </div>
                 <div class="log-title">${liters.toFixed(2)} L ${price > 0 ? `/ ¥${price.toLocaleString()}` : ''}</div>
               </div>
@@ -4093,7 +3432,15 @@
       document.querySelectorAll('.modal-backdrop.open').forEach(el => el.classList.remove('open'));
     }
 
-    function openBikeModal() {
+    function openBikeModal(mode = 'all') {
+      const shakenOnly = mode === 'shaken';
+      const titleEl = document.getElementById('bikeModalTitle');
+      const fullFieldsEl = document.getElementById('bikeFullFields');
+      const specFieldsEl = document.getElementById('bikeSpecFields');
+      if (titleEl) titleEl.textContent = shakenOnly ? '車検日・車検有無の設定' : '車両・車検・スペック編集';
+      if (fullFieldsEl) fullFieldsEl.style.display = shakenOnly ? 'none' : 'block';
+      if (specFieldsEl) specFieldsEl.style.display = shakenOnly ? 'none' : 'block';
+
       const hasShaken = appData.bike.hasShaken !== false;
       document.getElementById('editBikeName').value = appData.bike.name || '';
       document.getElementById('editVehicleKind').value = appData.bike.kind || 'バイク';
@@ -4111,7 +3458,6 @@
     function saveBikeSpec() {
       const shakenDateInput = document.getElementById('editShakenDate');
       if (shakenDateInput) shakenDateInput.blur();
-
       const name = document.getElementById('editBikeName').value.trim();
       if (name) appData.bike.name = name;
       appData.bike.kind = document.getElementById('editVehicleKind').value || 'バイク';
@@ -4129,9 +3475,7 @@
       closeModal('bikeModal');
 
       const updatedStatus = computeShakenStatus(appData.bike);
-      if (updatedStatus.alertMessage) {
-        setTimeout(() => alert(updatedStatus.alertMessage), 120);
-      }
+      if (updatedStatus.alertMessage) setTimeout(() => alert(updatedStatus.alertMessage), 120);
     }
 
     function openConsumableModal(editId = '') {
@@ -4163,58 +3507,29 @@
     function saveConsumable() {
       const editId = document.getElementById('editConsumableId').value;
       const name = document.getElementById('consName').value.trim();
-      const rawInterval = parseInt(document.getElementById('consInterval').value, 10);
-      const interval = isNaN(rawInterval) ? 0 : Math.max(0, rawInterval);
-      const rawMonths = parseInt(document.getElementById('consIntervalMonths').value, 10);
-      const intervalMonths = isNaN(rawMonths) ? 0 : Math.max(0, rawMonths);
+      const interval = Math.max(0, parseInt(document.getElementById('consInterval').value, 10) || 0);
+      const intervalMonths = Math.max(0, parseInt(document.getElementById('consIntervalMonths').value, 10) || 0);
       const rawOilEvery = parseInt(document.getElementById('consOilEveryN').value, 10) || 0;
       const oilChangeEveryN = [1, 2, 3].includes(rawOilEvery) ? rawOilEvery : 0;
       const syncWithShaken = document.getElementById('consSyncWithShaken').checked;
-      const rawLastOdo = parseInt(document.getElementById('consLastOdo').value, 10);
-      const lastOdo = isNaN(rawLastOdo) ? 0 : Math.max(0, rawLastOdo);
+      const lastOdo = Math.max(0, parseInt(document.getElementById('consLastOdo').value, 10) || 0);
       const lastDate = document.getElementById('consLastDate').value || todayStr();
 
       if (!name) {
         alert('項目名を入力してください。');
         return;
       }
-
       if (interval <= 0 && intervalMonths <= 0 && oilChangeEveryN <= 0 && !syncWithShaken) {
-        alert('距離(km)・期間(ヶ月)・オイル交換回数・車検時連動のいずれか1つ以上を設定してください。');
+        alert('距離・期間・オイル回数・車検連動のいずれかを設定してください。');
         return;
-      }
-
-      const duplicate = appData.consumables.find(c => c.id !== editId && normalizeName(c.name) === normalizeName(name));
-      if (duplicate) {
-        if (!confirm(`同じ名前の項目「${duplicate.name}」がすでに登録されています。重複して登録しますか？`)) {
-          return;
-        }
       }
 
       if (editId) {
         const item = appData.consumables.find(c => c.id === editId);
-        if (item) {
-          item.name = name;
-          item.interval = interval;
-          item.intervalMonths = intervalMonths;
-          item.oilChangeEveryN = oilChangeEveryN;
-          item.syncWithShaken = syncWithShaken;
-          item.lastOdo = lastOdo;
-          item.lastDate = lastDate;
-        }
+        if (item) Object.assign(item, { name, interval, intervalMonths, oilChangeEveryN, syncWithShaken, lastOdo, lastDate });
       } else {
-        appData.consumables.push({
-          id: 'c_' + Date.now(),
-          name,
-          interval,
-          intervalMonths,
-          oilChangeEveryN,
-          syncWithShaken,
-          lastOdo,
-          lastDate
-        });
+        appData.consumables.push({ id: 'c_' + Date.now(), name, interval, intervalMonths, oilChangeEveryN, syncWithShaken, lastOdo, lastDate });
       }
-
       saveData();
       renderConsumables();
       closeModal('consumableModal');
@@ -4254,11 +3569,9 @@
     function saveMaintenance() {
       const editId = document.getElementById('editMaintId').value;
       const date = document.getElementById('maintDate').value || todayStr();
-      const rawOdo = parseInt(document.getElementById('maintOdo').value, 10);
-      const odo = isNaN(rawOdo) ? 0 : Math.max(0, rawOdo);
+      const odo = Math.max(0, parseInt(document.getElementById('maintOdo').value, 10) || 0);
       const category = document.getElementById('maintCategory').value;
-      const rawCost = parseInt(document.getElementById('maintCost').value, 10);
-      const cost = isNaN(rawCost) ? 0 : Math.max(0, rawCost);
+      const cost = Math.max(0, parseInt(document.getElementById('maintCost').value, 10) || 0);
       const title = document.getElementById('maintTitle').value.trim();
       const note = document.getElementById('maintNote').value.trim();
 
@@ -4269,24 +3582,11 @@
 
       if (editId) {
         const m = appData.maintenance.find(x => x.id === editId);
-        if (m) {
-          Object.assign(m, { date, odo, category, cost, title, note });
-        }
+        if (m) Object.assign(m, { date, odo, category, cost, title, note });
       } else {
-        appData.maintenance.unshift({
-          id: 'm_' + Date.now(),
-          date,
-          odo,
-          category,
-          cost,
-          title,
-          note
-        });
-        if (odo > appData.bike.odometer) {
-          appData.bike.odometer = odo;
-        }
+        appData.maintenance.unshift({ id: 'm_' + Date.now(), date, odo, category, cost, title, note });
+        if (odo > appData.bike.odometer) appData.bike.odometer = odo;
       }
-
       saveData();
       renderAll();
       closeModal('maintModal');
@@ -4327,39 +3627,24 @@
     function saveFuel() {
       const editId = document.getElementById('editFuelId').value;
       const date = document.getElementById('fuelDate').value || todayStr();
-      const rawOdo = parseInt(document.getElementById('fuelOdo').value, 10);
-      const odo = isNaN(rawOdo) ? NaN : Math.max(0, rawOdo);
+      const odo = parseInt(document.getElementById('fuelOdo').value, 10);
       const station = document.getElementById('fuelStation').value.trim();
       const liters = parseFloat(document.getElementById('fuelLiters').value);
-      const rawPrice = parseInt(document.getElementById('fuelPrice').value, 10);
-      const price = isNaN(rawPrice) ? 0 : Math.max(0, rawPrice);
+      const price = Math.max(0, parseInt(document.getElementById('fuelPrice').value, 10) || 0);
       const type = document.getElementById('fuelType').value;
 
       if (isNaN(odo) || odo < 0 || isNaN(liters) || liters <= 0) {
-        alert('給油時オドメーター(0以上)と0より大きい給油量(L)を入力してください。');
+        alert('ODO(0以上)と給油量(0より大きい数値)を入力してください。');
         return;
       }
 
       if (editId) {
         const f = appData.fuel.find(x => x.id === editId);
-        if (f) {
-          Object.assign(f, { date, odo, station, liters, price, type });
-        }
+        if (f) Object.assign(f, { date, odo, station, liters, price, type });
       } else {
-        appData.fuel.push({
-          id: 'f_' + Date.now(),
-          date,
-          odo,
-          station,
-          liters,
-          price,
-          type
-        });
-        if (odo > appData.bike.odometer) {
-          appData.bike.odometer = odo;
-        }
+        appData.fuel.push({ id: 'f_' + Date.now(), date, odo, station, liters, price, type });
+        if (odo > appData.bike.odometer) appData.bike.odometer = odo;
       }
-
       saveData();
       renderAll();
       closeModal('fuelModal');
@@ -4380,13 +3665,10 @@
       let digestHex = '';
       try {
         if (window.crypto && window.crypto.subtle) {
-          const enc = new TextEncoder().encode(payload);
-          const buf = await window.crypto.subtle.digest('SHA-256', enc);
+          const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload));
           digestHex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
         }
-      } catch (e) {
-        digestHex = '';
-      }
+      } catch (e) {}
       if (!digestHex) {
         let h = 2166136261;
         for (let i = 0; i < payload.length; i++) {
@@ -4395,12 +3677,12 @@
         }
         digestHex = 'fnv1a-' + (h >>> 0).toString(16);
       }
-      const proofText = `作成者: マコト🏍 | 作成日時: ${nowStr} | SHA-256: ${digestHex}`;
+      const proofText = `作成者: マコト🏍 | SHA-256: ${digestHex}`;
       if (previewEl) previewEl.textContent = proofText;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(proofText);
-          alert('作成者証明＆ビルド指紋をクリップボードにコピーしました。\n\n' + proofText);
+          alert('SHA-256指紋をコピーしました。\n\n' + proofText);
         } else {
           alert(proofText);
         }
@@ -4435,8 +3717,7 @@
         csvCell(m.note || '')
       ]);
       const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      downloadBlob(blob, `moto_maintenance_${todayStr()}.csv`);
+      downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `moto_maintenance_${todayStr()}.csv`);
     }
 
     function downloadBlob(blob, filename) {
@@ -4455,23 +3736,20 @@
       if (!file) return;
       const actualFileName = String(file.name || '').trim();
       const reader = new FileReader();
-      reader.onload = function(e) {
+      reader.onload = (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
           if (isValidMultiData(parsed) || isValidSingleData(parsed)) {
             const nextData = normalizeStoreData(parsed);
             nextData.jsonFileName = actualFileName;
             nextData.jsonActive = Boolean(actualFileName);
-            if (!nextData.lastBackupAt) {
-              nextData.lastBackupAt = Date.now();
-            }
+            if (!nextData.lastBackupAt) nextData.lastBackupAt = Date.now();
             appData = nextData;
             applyTheme(appData.theme);
-            previousManualOdo = null;
             saveData();
             renderAll();
             closeModal('settingsModal');
-            alert(`バックアップデータ「${actualFileName}」を読み込みました。`);
+            alert(`「${actualFileName}」を読み込みました。`);
           } else {
             alert('対応していないバックアップファイルです。');
           }
@@ -4484,12 +3762,11 @@
     }
 
     function resetAllData() {
-      if (!confirm('すべての記録を最初の状態に戻します。\n現在のデータは消去されますがよろしいですか？（必要なら先に「バックアップを保存する」をおすすめします）')) return;
+      if (!confirm('すべての記録を最初の状態に戻します。よろしいですか？')) return;
       appData = JSON.parse(JSON.stringify(defaultData));
       appData.jsonFileName = '';
       appData.jsonActive = false;
       appData.lastBackupAt = 0;
-      previousManualOdo = null;
       applyTheme(appData.theme);
       saveData();
       renderAll();
@@ -4498,17 +3775,13 @@
 
     document.querySelectorAll('input[type="number"]').forEach(inp => {
       inp.addEventListener('input', () => {
-        if (inp.value.includes('-')) {
-          inp.value = inp.value.replace(/-/g, '');
-        }
+        if (inp.value.includes('-')) inp.value = inp.value.replace(/-/g, '');
       });
     });
 
     document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
       backdrop.addEventListener('click', (e) => {
-        if (e.target === backdrop) {
-          backdrop.classList.remove('open');
-        }
+        if (e.target === backdrop) backdrop.classList.remove('open');
       });
     });
 
