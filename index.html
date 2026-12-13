@@ -2,7 +2,6 @@
 ================================================================================
   MOTO PIT LOG - GARAGE EDITION
   Created by : マコト🏍
-  Updated at : 2026-12-13 (Debug Pass 19: Full debug & stability fix)
   Distribution: Free distribution permitted (Credit to マコト🏍 appreciated)
 ================================================================================
 -->
@@ -16,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="MOTO PIT LOG">
   <meta name="theme-color" content="#0f1115">
   <meta name="author" content="マコト🏍">
-  <meta name="copyright" content="Copyright (c) 2026 マコト🏍. Free to distribute (Non-commercial / Attribution requested).">
+  <meta name="copyright" content="Copyright (c) マコト🏍. Free to distribute (Non-commercial / Attribution requested).">
   <title>MOTO PIT LOG - バイク整備・消耗品・燃費管理</title>
   <style>
     :root {
@@ -1517,7 +1516,7 @@
           <span>MOTO PIT LOG</span>
           <span class="brand-badge">GARAGE EDITION</span>
         </div>
-        <div class="created-date">作成者: マコト🏍 | 作成日時: 2026-12-12 17:46</div>
+        <div class="created-date" id="headerCreatedDate">作成者: マコト🏍 | 作成日時: --</div>
       </div>
       <button type="button" class="icon-btn" onclick="openSettingsModal()" aria-label="設定・カラー変更・バックアップ">⚙️</button>
     </div>
@@ -1711,7 +1710,7 @@
   </main>
 
   <footer>
-    <div>MOTO PIT LOG | Created by <strong>マコト🏍</strong> | 作成日時: 2026-12-12 17:46</div>
+    <div id="footerCreatedDate">MOTO PIT LOG | Created by <strong>マコト🏍</strong> | 作成日時: --</div>
     <div style="margin-top:4px; font-size:0.7rem; opacity:0.85;">無料配布版（作成者クレジット表記あり・無断商用転売はご遠慮ください）</div>
     <div class="footer-terms">【規約・免責事項】個人利用のみ（商用利用不可）／本アプリの利用やデータ消失等により生じた損害について、開発者は一切の責任を負いません。</div>
   </footer>
@@ -2100,7 +2099,7 @@
 
       <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border-color); font-size:0.76rem; color:var(--text-secondary);">
         <div style="font-weight:700; color:var(--text-primary); margin-bottom:4px;">🛡️ 作成者・配布証明情報</div>
-        <div>作成者: <strong>マコト🏍</strong> / 作成日時: <strong>2026-12-12 17:46</strong></div>
+        <div id="modalCreatedDate">作成者: <strong>マコト🏍</strong> / 作成日時: <strong>--</strong></div>
         <div style="margin-top:2px;">配布条件: 無料配布可（作成者表記「マコト🏍」の維持を推奨）</div>
         <div style="margin-top:6px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary btn-sm" onclick="copyBuildFingerprint()">🔑 ビルド指紋(SHA-256)を表示・コピー</button>
@@ -2111,7 +2110,6 @@
   </div>
 
   <script>
-    const BUILD_DATE = '2026-12-12 17:46';
     const STORAGE_KEY = 'moto_pit_log_v8';
     const PREV_STORAGE_KEYS = ['moto_pit_log_v7', 'moto_pit_log_v6', 'moto_pit_log_v5', 'moto_pit_log_v4', 'moto_pit_log_v3'];
     const IDB_NAME = 'MotoPitLogDB';
@@ -2128,6 +2126,32 @@
     let startupShakenAlertShown = false;
     let lastExplicitSaveAt = 0;
     let odoBadgeTimerId = null;
+
+    function formatCurrentDateTime(dateObj = new Date()) {
+      const d = dateObj instanceof Date ? dateObj : new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${y}-${m}-${day} ${hh}:${mm}`;
+    }
+
+    function renderCreatedDateLabels() {
+      const nowStr = formatCurrentDateTime(new Date());
+      const headerEl = document.getElementById('headerCreatedDate');
+      const footerEl = document.getElementById('footerCreatedDate');
+      const modalEl = document.getElementById('modalCreatedDate');
+      if (headerEl) {
+        headerEl.textContent = `作成者: マコト🏍 | 作成日時: ${nowStr}`;
+      }
+      if (footerEl) {
+        footerEl.innerHTML = `MOTO PIT LOG | Created by <strong>マコト🏍</strong> | 作成日時: ${nowStr}`;
+      }
+      if (modalEl) {
+        modalEl.innerHTML = `作成者: <strong>マコト🏍</strong> / 作成日時: <strong>${nowStr}</strong>`;
+      }
+    }
 
     const THEME_PRESETS = {
       kawasaki: {
@@ -4010,6 +4034,7 @@
     }
 
     function renderAll() {
+      renderCreatedDateLabels();
       renderJsonStatusBar();
       renderBike();
       renderConsumables();
@@ -4313,8 +4338,10 @@
     }
 
     async function copyBuildFingerprint() {
+      const nowStr = formatCurrentDateTime(new Date());
+      renderCreatedDateLabels();
       const previewEl = document.getElementById('buildHashPreview');
-      const payload = `MOTO PIT LOG|Creator:マコト🏍|Created:${BUILD_DATE}|App:moto_pit_log_v8_single_bike`;
+      const payload = `MOTO PIT LOG|Creator:マコト🏍|Created:${nowStr}|App:moto_pit_log_v8_single_bike`;
       let digestHex = '';
       try {
         if (window.crypto && window.crypto.subtle) {
@@ -4333,7 +4360,7 @@
         }
         digestHex = 'fnv1a-' + (h >>> 0).toString(16);
       }
-      const proofText = `作成者: マコト🏍 | 作成日時: ${BUILD_DATE} | SHA-256: ${digestHex}`;
+      const proofText = `作成者: マコト🏍 | 作成日時: ${nowStr} | SHA-256: ${digestHex}`;
       if (previewEl) previewEl.textContent = proofText;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -4349,6 +4376,7 @@
 
     function openSettingsModal() {
       renderThemeSelector();
+      renderCreatedDateLabels();
       openModal('settingsModal');
     }
 
