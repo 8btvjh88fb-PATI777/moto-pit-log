@@ -2,7 +2,7 @@
 ================================================================================
   MOTO PIT LOG - GARAGE EDITION
   Created by : マコト🏍
-  Updated at : 2026-12-13 (Debug Pass 16: Backup elapsed reminder & quick export)
+  Updated at : 2026-12-13 (Debug Pass 17: Remove startup backup prompt & guard empty backup)
   Distribution: Free distribution permitted (Credit to マコト🏍 appreciated)
 ================================================================================
 -->
@@ -2243,7 +2243,6 @@
     let idbInstance = null;
     let previousOdo = null;
     let startupShakenAlertShown = false;
-    let startupBackupAlertShown = false;
     let lastExplicitSaveAt = 0;
     let odoBadgeTimerId = null;
 
@@ -2416,6 +2415,29 @@
       return ALLOWED_BACKUP_REMINDER_DAYS.includes(num) ? num : DEFAULT_BACKUP_REMINDER_DAYS;
     }
 
+    function inspectBackupDataState(record = appData) {
+      const maintCount = Array.isArray(record && record.maintenance) ? record.maintenance.length : 0;
+      const fuelCount = Array.isArray(record && record.fuel) ? record.fuel.length : 0;
+      const consCount = Array.isArray(record && record.consumables) ? record.consumables.length : 0;
+      const hasPhoto = Boolean(record && record.bike && typeof record.bike.photo === 'string' && record.bike.photo.trim());
+      const odoVal = Math.max(0, Number(record && record.bike && record.bike.odometer) || 0);
+      const bikeName = String((record && record.bike && record.bike.name) || '').trim();
+      const isDefaultBike = bikeName === '' || bikeName === 'Kawasaki Ninja ZX-4RR';
+
+      // 整備履歴・給油記録・写真のいずれも無く、初期状態に近い場合は「実質空・未入力」と判定
+      const isEffectivelyEmpty = (maintCount === 0 && fuelCount === 0 && !hasPhoto && isDefaultBike && odoVal === 0 && consCount === 0)
+        || (maintCount === 0 && fuelCount === 0 && !hasPhoto && isDefaultBike && odoVal === 4850 && consCount === defaultData.consumables.length && (!record || !record.updatedAt));
+
+      return {
+        isEffectivelyEmpty,
+        maintCount,
+        fuelCount,
+        consCount,
+        hasPhoto,
+        odoVal
+      };
+    }
+
     function computeBackupReminder(record = appData) {
       const thresholdDays = sanitizeReminderDays(record && record.backupReminderDays);
       const lastBackupAt = Math.max(0, Number(record && record.lastBackupAt) || 0);
@@ -2429,8 +2451,7 @@
           thresholdDays,
           elapsedDays: null,
           lastBackupFormatted: '未実施',
-          bannerText: `⚠️ バックアップの記録がありません（注意喚起設定: ${thresholdDays}日ごと）。ブラウザの履歴削除に備えてJSON出力してください。`,
-          alertText: `【バックアップ注意喚起】まだJSONバックアップが記録されていません。\n大切な整備・給油データを守るため、JSONバックアップを保存することをおすすめします。`
+          bannerText: `⚠️ バックアップの記録がありません（注意喚起設定: ${thresholdDays}日ごと）。記録を追加したらJSON出力してください。`
         };
       }
 
@@ -2447,8 +2468,7 @@
         lastBackupFormatted: formatted,
         bannerText: shouldWarn
           ? `⚠️ 最終バックアップから ${elapsedDays} 日経過しています（設定: ${thresholdDays}日ごと / 最終: ${formatted}）。JSONバックアップをおすすめします。`
-          : `✅ 最終バックアップ: ${formatted}（経過 ${elapsedDays}日 / 注意喚起まであと ${Math.max(0, thresholdDays - elapsedDays)}日）`,
-        alertText: `【バックアップ注意喚起】最終バックアップ（${formatted}）から ${elapsedDays} 日が経過しています（設定: ${thresholdDays}日ごと）。\n最新のデータをJSONファイルにバックアップしますか？`
+          : `✅ 最終バックアップ: ${formatted}（経過 ${elapsedDays}日 / 注意喚起まであと ${Math.max(0, thresholdDays - elapsedDays)}日）`
       };
     }
 
@@ -2471,34 +2491,6 @@
       saveData();
       renderJsonStatusBar();
       renderBackupMetaUI();
-    }
-
-    function checkStartupBackupAlert() {
-      if (startupBackupAlertShown) return;
-      startupBackupAlertShown = true;
-
-      const rem = computeBackupReminder(appData);
-      if (!rem.shouldWarn) return;
-
-      const todayKey = todayStr();
-      const noticeKey = 'moto_pit_log_backup_notice_date';
-      try {
-        if (window.localStorage && window.localStorage.getItem(noticeKey) === todayKey) {
-          return;
-        }
-        if (window.localStorage) {
-          window.localStorage.setItem(noticeKey, todayKey);
-        }
-      } catch (e) {
-        // ストレージ制限時は無視
-      }
-
-      setTimeout(() => {
-        const goExport = confirm(`${rem.alertText}\n\n今すぐJSONバックアップファイルを出力しますか？`);
-        if (goExport) {
-          exportJSON();
-        }
-      }, 260);
     }
 
     function extractDateTimeFromFileName(fileName) {
@@ -3013,13 +3005,24 @@
       renderBackupMetaUI();
     }
 
-    function triggerJsonBackupDownload(silent = false) {
+    function triggerJsonBackupDownload(silent = false, allowEmpty = false) {
+      const state = inspectBackupDataState(appData);
+      if (!allowEmpty && state.isEffectivelyEmpty) {
+        const proceed = confirm(
+          '⚠️ 整備履歴・給油記録・写真がまだ登録されていない（空・初期状態の）データです。\n\nこのまま空のバックアップを保存しますか？'
+        );
+        if (!proceed) {
+          return false;
+        }
+      }
+
       markBackupRecorded();
       const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
       downloadBlob(blob, buildBackupFileName());
       if (!silent) {
         setOdoBadgeTemporary('保存＆JSON出力 ✓', 1800);
       }
+      return true;
     }
 
     function saveData() {
@@ -4299,7 +4302,7 @@
       closeModal('bikeModal');
 
       if (shouldExportJson) {
-        triggerJsonBackupDownload(false);
+        triggerJsonBackupDownload(false, false);
       }
 
       const updatedStatus = computeShakenStatus(appData.bike);
@@ -4590,7 +4593,7 @@
     }
 
     function exportJSON() {
-      triggerJsonBackupDownload(false);
+      triggerJsonBackupDownload(false, false);
     }
 
     function csvCell(val) {
@@ -4697,7 +4700,6 @@
       renderAll();
       await hydrateFromMultiStorageOnStartup();
       checkStartupShakenAlert();
-      checkStartupBackupAlert();
     });
   </script>
 </body>
