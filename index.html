@@ -2,7 +2,7 @@
 ================================================================================
   MOTO PIT LOG - GARAGE EDITION
   Created by : マコト🏍
-  Updated at : 2026-12-12 18:25 (Debug Pass 12: Full Storage, Cycle & Fuel Logic Fix)
+  Updated at : 2026-12-13 (Debug Pass 10: Fuel station input & autocomplete candidates)
   Distribution: Free distribution permitted (Credit to マコト🏍 appreciated)
 ================================================================================
 -->
@@ -167,26 +167,6 @@
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
-    }
-
-    .recovery-notice {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #bae6fd;
-      font-size: 0.8rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-
-    .recovery-notice.visible {
-      display: flex;
     }
 
     .shaken-banner {
@@ -558,6 +538,65 @@
       }
     }
 
+    .json-status-bar {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+    }
+
+    .json-status-file {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-primary);
+      font-weight: 700;
+      min-width: 0;
+      word-break: break-all;
+    }
+
+    .json-status-label {
+      color: var(--text-secondary);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .json-status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .json-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .json-status-badge.active {
+      background: var(--ok-dim);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+    }
+
+    .json-status-badge.unloaded {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-color);
+    }
+
     .bottom-nav {
       display: none;
     }
@@ -629,6 +668,26 @@
       color: var(--text-primary);
     }
 
+    .btn-restore {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.42);
+      color: #e0f2fe;
+    }
+
+    .btn-restore:active {
+      background: rgba(56, 189, 248, 0.22);
+    }
+
+    .btn-export {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(34, 197, 94, 0.42);
+      color: #dcfce7;
+    }
+
+    .btn-export:active {
+      background: rgba(34, 197, 94, 0.22);
+    }
+
     .btn-danger {
       background: rgba(239, 68, 68, 0.15);
       border-color: rgba(239, 68, 68, 0.4);
@@ -640,6 +699,143 @@
       padding: 0 10px;
       font-size: 0.8rem;
       border-radius: 8px;
+    }
+
+    .data-action-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .data-action-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 10px 12px;
+      background: #12151a;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+    }
+
+    .data-action-btn {
+      width: 100%;
+      white-space: nowrap;
+      font-size: 0.88rem;
+      padding: 0 12px;
+    }
+
+    .data-action-desc {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      padding-left: 2px;
+    }
+
+    @media (max-width: 420px) {
+      .data-action-btn {
+        font-size: 0.82rem;
+        padding: 0 10px;
+      }
+    }
+
+    .info-guide-card {
+      background: #12151a;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .info-guide-block-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .info-guide-text {
+      font-size: 0.78rem;
+      color: var(--text-primary);
+      line-height: 1.55;
+    }
+
+    .info-guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.78rem;
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    .backup-guide-panel {
+      margin-top: 12px;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .backup-guide-header {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #fde68a;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed rgba(245, 158, 11, 0.35);
+    }
+
+    .backup-guide-section-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fef08a;
+      margin-bottom: 2px;
+    }
+
+    .backup-guide-text {
+      font-size: 0.76rem;
+      color: var(--text-primary);
+      line-height: 1.55;
+    }
+
+    .terms-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #12151a;
+      border: 1px solid var(--border-color);
+    }
+
+    .terms-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .terms-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .footer-terms {
+      margin-top: 6px;
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      opacity: 0.9;
     }
 
     .cons-summary-bar {
@@ -1040,6 +1236,16 @@
       flex-wrap: wrap;
     }
 
+    .station-tag {
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
     .cat-tag {
       background: var(--bg-input);
       border: 1px solid var(--border-color);
@@ -1127,16 +1333,6 @@
       color: #fde68a;
       font-size: 0.76rem;
       line-height: 1.45;
-    }
-
-    .snapshot-box {
-      background: #12151a;
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      font-size: 0.76rem;
-      color: var(--text-secondary);
     }
 
     .form-row {
@@ -1347,18 +1543,13 @@
           <span>MOTO PIT LOG</span>
           <span class="brand-badge">GARAGE EDITION</span>
         </div>
-        <div class="created-date">作成者: マコト🏍 | 作成日時: 2026-12-12 18:25</div>
+        <div class="created-date">作成者: マコト🏍 | 作成日時: 2026-12-12 17:46</div>
       </div>
       <button type="button" class="icon-btn" onclick="openSettingsModal()" aria-label="設定・カラー変更・バックアップ">⚙️</button>
     </div>
   </header>
 
   <main>
-    <div class="recovery-notice" id="recoveryNotice">
-      <span id="recoveryNoticeText">保存済みJSONスナップショットからデータを自動復元しました。</span>
-      <button type="button" class="btn btn-secondary btn-sm" onclick="dismissRecoveryNotice()">閉じる</button>
-    </div>
-
     <section class="card">
       <div class="shaken-banner shaken-none" id="shakenBanner">
         <div class="shaken-left">
@@ -1448,6 +1639,17 @@
       <button type="button" class="tab-btn" data-tab="fuel" onclick="switchTab('fuel')">⛽ 給油・燃費ログ</button>
     </div>
 
+    <div class="json-status-bar" id="jsonStatusBar" aria-live="polite">
+      <div class="json-status-file">
+        <span class="json-status-label">現在のJSONファイル：</span>
+        <span id="jsonStatusFileName">JSON未読み込み</span>
+      </div>
+      <div class="json-status-right">
+        <span class="json-status-label">ステータス：</span>
+        <span class="json-status-badge unloaded" id="jsonStatusBadge">JSON未読み込み</span>
+      </div>
+    </div>
+
     <section id="tab-consumables" class="tab-section active">
       <div class="card">
         <div class="card-header">
@@ -1531,8 +1733,9 @@
   </main>
 
   <footer>
-    <div>MOTO PIT LOG | Created by <strong>マコト🏍</strong> | 作成日時: 2026-12-12 18:25</div>
+    <div>MOTO PIT LOG | Created by <strong>マコト🏍</strong> | 作成日時: 2026-12-12 17:46</div>
     <div style="margin-top:4px; font-size:0.7rem; opacity:0.85;">無料配布版（作成者クレジット表記あり・無断商用転売はご遠慮ください）</div>
+    <div class="footer-terms">【規約・免責事項】個人利用のみ（商用利用不可）／本アプリの利用やデータ消失等により生じた損害について、開発者は一切の責任を負いません。</div>
   </footer>
 
   <nav class="bottom-nav">
@@ -1618,11 +1821,11 @@
 
       <label class="checkbox-inline">
         <input type="checkbox" id="bikeSaveSyncJsonCheck" checked>
-        <span>保存と同時にJSONバックアップ出力＆スナップショット保存を実行する</span>
+        <span>保存と同時にバックアップ保存 (JSON形式) も実行する</span>
       </label>
 
       <div class="wipe-warning-box">
-        ⚠️ <strong>ご注意ください：</strong>ネットの閲覧履歴・サイトデータを削除すると、ブラウザ内の保存データも消去されます。重要な変更後は「バックアップ保存 (JSON形式)」を残しておくと安心です。
+        ⚠️ <strong>ご注意ください：</strong>ネットの閲覧履歴・サイトデータを削除すると、ブラウザ内の保存データも消去されます。重要な変更後は「データをバックアップする」を残しておくと安心です。
       </div>
 
       <div class="modal-actions">
@@ -1829,6 +2032,12 @@
           <input type="number" id="fuelOdo" inputmode="numeric" min="0">
         </div>
       </div>
+      <div class="form-group">
+        <label>ガソリンスタンド名（過去入力が次回から候補に表示）</label>
+        <input type="text" id="fuelStation" list="fuelStationSuggestions" placeholder="例: ENEOS 小山SS / 出光 4号バイパス" autocomplete="off">
+        <datalist id="fuelStationSuggestions"></datalist>
+        <div class="form-hint" id="fuelStationHint">タップすると過去のスタンド名が候補に出ます。</div>
+      </div>
       <div class="form-row">
         <div class="form-group">
           <label>給油量 (L)</label>
@@ -1858,8 +2067,26 @@
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-box">
       <div class="modal-header">
-        <div class="modal-title">テーマカラー・JSONバックアップ・設定</div>
+        <div class="modal-title">テーマカラー・バックアップ・設定</div>
         <button type="button" class="icon-btn" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+
+      <div class="info-guide-card">
+        <div>
+          <div class="info-guide-block-title">【準備】</div>
+          <p class="info-guide-text">
+            登録・インストール不要。<br>
+            スマホはWEB上でアプリ感覚で使えます。
+          </p>
+        </div>
+        <div>
+          <div class="info-guide-block-title">【できること】</div>
+          <ul class="info-guide-list">
+            <li>・愛車登録、走行距離の管理</li>
+            <li>・整備、消耗品の交換管理</li>
+            <li>・燃費の自動計算、維持費チェック</li>
+          </ul>
+        </div>
       </div>
 
       <div class="form-group">
@@ -1867,28 +2094,70 @@
         <div class="theme-grid" id="themeGrid"></div>
       </div>
 
-      <div class="snapshot-box" id="jsonSnapshotStatus">
-        最新JSONスナップショット: 確認中...
+      <div class="backup-guide-panel">
+        <div class="backup-guide-header">⚠️ 【重要】データの保存・バックアップ</div>
+        <div>
+          <div class="backup-guide-section-title">■ 消える原因</div>
+          <p class="backup-guide-text">
+            データはブラウザ内に保存されるため、<br>
+            「閲覧履歴の削除」「サイトデータの削除」「機種変更」で消えてしまいます。
+          </p>
+        </div>
+        <div>
+          <div class="backup-guide-section-title">■ バックアップ（毎回おすすめ！）</div>
+          <p class="backup-guide-text">
+            記録を更新するたびに、<br>
+            画面右上「⚙️」メニューから<br>
+            「📥 データをバックアップする」 のがおすすめです。
+          </p>
+        </div>
+        <div>
+          <div class="backup-guide-section-title">■ 復旧方法</div>
+          <p class="backup-guide-text">
+            データが消えても、同じメニューから<br>
+            「📂 バックアップファイルからデータを復元」でJSONファイルを選ぶと復旧します。
+          </p>
+        </div>
       </div>
 
-      <div class="wipe-warning-box" style="margin-top:0; margin-bottom:14px;">
-        ⚠️ <strong>履歴削除とJSON復元の仕組み：</strong>ブラウザの履歴やサイトデータを消去すると保存領域が消える場合があります。直前にJSONバックアップ保存した最新スナップショットは起動時に自動復元を試みますが、確実な退避のためJSONファイルも手元に残してください。
+      <div class="data-action-list">
+        <div class="data-action-item">
+          <button type="button" class="btn btn-primary data-action-btn" onclick="exportJSON()">📥 データをバックアップする</button>
+          <p class="data-action-desc">現在の登録データをJSONファイルとして保存します。</p>
+        </div>
+
+        <div class="data-action-item">
+          <button type="button" class="btn btn-restore data-action-btn" onclick="restoreLatestAutoBackup()">↩ 最新の自動保存データに戻す</button>
+          <p class="data-action-desc">最後に保存されたバックアップからデータを復元します。</p>
+        </div>
+
+        <div class="data-action-item">
+          <button type="button" class="btn btn-export data-action-btn" onclick="exportCSV()">📊 整備履歴をExcel用CSVで出力</button>
+          <p class="data-action-desc">整備記録をExcelで開けるファイルとして保存します。</p>
+        </div>
+
+        <div class="data-action-item">
+          <label class="btn btn-restore data-action-btn" style="cursor:pointer;">
+            📂 バックアップファイルからデータを復元
+            <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)">
+          </label>
+          <p class="data-action-desc">以前保存したJSONファイルを選択して読み込みます。</p>
+        </div>
+
+        <button type="button" class="btn btn-danger" style="margin-top:4px;" onclick="resetAllData()">⚠️ データを初期状態にリセット</button>
       </div>
 
-      <div style="display:flex; flex-direction:column; gap:10px;">
-        <button type="button" class="btn btn-primary" onclick="exportJSON()">📥 バックアップ保存 (JSON形式・スナップショット更新)</button>
-        <button type="button" class="btn btn-secondary" id="restoreSnapshotBtn" onclick="restoreFromLatestSnapshot(false)">♻️ 最新JSONスナップショットから今すぐ復元</button>
-        <button type="button" class="btn btn-secondary" id="reloadLinkedJsonBtn" style="display:none;" onclick="reloadLinkedJsonFile()">🔄 紐づけたJSONファイルを再読み込み</button>
-        <button type="button" class="btn btn-secondary" onclick="exportCSV()">📊 整備履歴をCSV出力 (Excel用)</button>
-        <label class="btn btn-secondary" style="cursor:pointer;">
-          📤 JSONバックアップファイルを選択して読み込む
-          <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event)">
-        </label>
-        <button type="button" class="btn btn-danger" style="margin-top:8px;" onclick="resetAllData()">⚠️ データを初期状態にリセット</button>
+      <div class="terms-box">
+        <div class="terms-title">【規約・免責事項】</div>
+        <ul class="terms-list">
+          <li>・個人利用のみ（商用利用不可）</li>
+          <li>・本アプリの利用やデータ消失等により生じた損害について、開発者は一切の責任を負いません。</li>
+        </ul>
       </div>
+
       <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border-color); font-size:0.76rem; color:var(--text-secondary);">
         <div style="font-weight:700; color:var(--text-primary); margin-bottom:4px;">🛡️ 作成者・配布証明情報</div>
-        <div>作成者: <strong>マコト🏍</strong> / 作成日時: <strong>2026-12-12 18:25</strong></div>
+        <div>作成者: <strong>マコト🏍</strong> / 作成日時: <strong>2026-12-12 17:46</strong></div>
         <div style="margin-top:2px;">配布条件: 無料配布可（作成者表記「マコト🏍」の維持を推奨）</div>
         <div style="margin-top:6px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary btn-sm" onclick="copyBuildFingerprint()">🔑 ビルド指紋(SHA-256)を表示・コピー</button>
@@ -1899,14 +2168,12 @@
   </div>
 
   <script>
-    const BUILD_DATE = '2026-12-12 18:25';
-    const STORAGE_KEY = 'moto_pit_log_v11';
-    const PREV_STORAGE_KEYS = ['moto_pit_log_v10', 'moto_pit_log_v9', 'moto_pit_log_v8', 'moto_pit_log_v7', 'moto_pit_log_v6', 'moto_pit_log_v5', 'moto_pit_log_v4', 'moto_pit_log_v3'];
+    const BUILD_DATE = '2026-12-12 17:46';
+    const STORAGE_KEY = 'moto_pit_log_v8';
+    const PREV_STORAGE_KEYS = ['moto_pit_log_v7', 'moto_pit_log_v6', 'moto_pit_log_v5', 'moto_pit_log_v4', 'moto_pit_log_v3'];
     const IDB_NAME = 'MotoPitLogDB';
     const IDB_STORE = 'pit_store';
     const IDB_RECORD_KEY = 'current_state';
-    const IDB_JSON_SNAPSHOT_KEY = 'latest_json_snapshot';
-    const IDB_FILE_HANDLE_KEY = 'linked_json_handle';
     const HASH_PREFIX = '#mpl=';
     const DAYS_PER_MONTH = 30.4375;
     const SHAKEN_ALERT_DAYS = 30;
@@ -1916,15 +2183,7 @@
     let previousOdo = null;
     let startupShakenAlertShown = false;
     let lastExplicitSaveAt = 0;
-    let linkedFileHandle = null;
-    let latestSnapshotMeta = null;
-
-    function generateUid(prefix = 'id') {
-      if (window.crypto && typeof window.crypto.randomUUID === 'function') {
-        return `${prefix}_${window.crypto.randomUUID()}`;
-      }
-      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-    }
+    let odoBadgeTimerId = null;
 
     const THEME_PRESETS = {
       kawasaki: {
@@ -2004,6 +2263,8 @@
     const defaultData = {
       updatedAt: 0,
       theme: 'kawasaki',
+      jsonFileName: '',
+      jsonActive: false,
       bike: {
         name: 'Kawasaki Ninja ZX-4RR',
         kind: 'バイク',
@@ -2052,8 +2313,8 @@
         }
       ],
       fuel: [
-        { id: 'f1', date: '2026-11-10', odo: 4410, liters: 10.20, price: 1815, type: 'ハイオク (満タン)' },
-        { id: 'f2', date: '2026-11-29', odo: 4655, liters: 11.40, price: 2029, type: 'ハイオク (満タン)' }
+        { id: 'f1', date: '2026-11-10', odo: 4410, liters: 10.20, price: 1815, type: 'ハイオク (満タン)', station: '' },
+        { id: 'f2', date: '2026-11-29', odo: 4655, liters: 11.40, price: 2029, type: 'ハイオク (満タン)', station: '' }
       ]
     };
 
@@ -2073,17 +2334,97 @@
       return escapeHtml(inner);
     }
 
-    function showRecoveryNotice(msg) {
-      const el = document.getElementById('recoveryNotice');
-      const txt = document.getElementById('recoveryNoticeText');
-      if (!el || !txt) return;
-      txt.textContent = msg;
-      el.classList.add('visible');
+    function normalizeFuelItem(f, idx = 0) {
+      const litersVal = Math.max(0, parseFloat(f && f.liters) || 0);
+      const priceVal = Math.max(0, parseInt(f && f.price, 10) || 0);
+      return {
+        id: (f && typeof f.id === 'string' && f.id) ? f.id : ('f_' + Date.now() + '_' + idx),
+        date: (f && typeof f.date === 'string' && f.date) ? f.date : todayStr(),
+        odo: Math.max(0, parseInt(f && f.odo, 10) || 0),
+        liters: litersVal,
+        price: priceVal,
+        type: (f && typeof f.type === 'string' && f.type.trim()) ? f.type.trim() : 'ハイオク (満タン)',
+        station: (f && typeof f.station === 'string') ? f.station.trim() : ''
+      };
     }
 
-    function dismissRecoveryNotice() {
-      const el = document.getElementById('recoveryNotice');
-      if (el) el.classList.remove('visible');
+    function getFuelStationCandidates() {
+      const logs = Array.isArray(appData && appData.fuel) ? appData.fuel : [];
+      const sorted = logs
+        .slice()
+        .sort((a, b) => {
+          const dCmp = String(b.date || '').localeCompare(String(a.date || ''));
+          if (dCmp !== 0) return dCmp;
+          return (Number(b.odo) || 0) - (Number(a.odo) || 0);
+        });
+
+      const seen = new Set();
+      const candidates = [];
+      sorted.forEach(item => {
+        const name = String((item && item.station) || '').trim();
+        if (!name) return;
+        const key = name.normalize('NFKC').toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          candidates.push(name);
+        }
+      });
+      return candidates;
+    }
+
+    function renderFuelStationSuggestions() {
+      const listEl = document.getElementById('fuelStationSuggestions');
+      const hintEl = document.getElementById('fuelStationHint');
+      const candidates = getFuelStationCandidates();
+
+      if (listEl) {
+        listEl.innerHTML = candidates
+          .map(name => `<option value="${escapeHtml(name)}"></option>`)
+          .join('');
+      }
+
+      if (hintEl) {
+        if (candidates.length > 0) {
+          hintEl.textContent = `入力候補（${candidates.length}件）: ${candidates.slice(0, 3).join(' / ')}${candidates.length > 3 ? ' など' : ''}`;
+        } else {
+          hintEl.textContent = '一度入力すると、次回からこの欄の候補として表示されます。';
+        }
+      }
+    }
+
+    function setOdoBadgeTemporary(text, durationMs = 1500) {
+      const badge = document.getElementById('odoSavedBadge');
+      if (!badge) return;
+      if (odoBadgeTimerId) {
+        clearTimeout(odoBadgeTimerId);
+        odoBadgeTimerId = null;
+      }
+      badge.style.color = 'var(--accent)';
+      badge.textContent = text;
+      odoBadgeTimerId = setTimeout(() => {
+        badge.style.color = 'var(--accent)';
+        badge.textContent = '保存済み';
+        odoBadgeTimerId = null;
+      }, durationMs);
+    }
+
+    function renderJsonStatusBar() {
+      const fileEl = document.getElementById('jsonStatusFileName');
+      const badgeEl = document.getElementById('jsonStatusBadge');
+      if (!fileEl || !badgeEl) return;
+
+      const fileName = (appData && typeof appData.jsonFileName === 'string') ? appData.jsonFileName.trim() : '';
+      const isLoaded = Boolean(appData && appData.jsonActive && fileName);
+
+      if (isLoaded) {
+        fileEl.textContent = fileName;
+        badgeEl.className = 'json-status-badge active';
+        badgeEl.textContent = '● 起動中';
+      } else {
+        fileEl.textContent = 'JSON未読み込み';
+        badgeEl.className = 'json-status-badge unloaded';
+        badgeEl.textContent = 'JSON未読み込み';
+      }
     }
 
     function applyTheme(themeKey) {
@@ -2125,7 +2466,7 @@
       const rawOilEvery = parseInt(c && c.oilChangeEveryN, 10) || 0;
       const oilEveryVal = [1, 2, 3].includes(rawOilEvery) ? rawOilEvery : 0;
       return {
-        id: (c && typeof c.id === 'string' && c.id) ? c.id : generateUid('c'),
+        id: (c && typeof c.id === 'string' && c.id) ? c.id : ('c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
         name: (c && typeof c.name === 'string' && c.name.trim()) ? c.name.trim() : '消耗品',
         interval: kmVal,
         intervalMonths: monthsVal,
@@ -2147,9 +2488,14 @@
       const updatedAtVal = (rec && typeof rec.updatedAt === 'number' && !isNaN(rec.updatedAt))
         ? Math.max(0, rec.updatedAt)
         : 0;
+      const jsonFileNameVal = (rec && typeof rec.jsonFileName === 'string') ? rec.jsonFileName.trim() : '';
+      const jsonActiveVal = Boolean(rec && rec.jsonActive && jsonFileNameVal);
+
       return {
         updatedAt: updatedAtVal,
         theme: validTheme,
+        jsonFileName: jsonFileNameVal,
+        jsonActive: jsonActiveVal,
         bike: {
           name: typeof bikeObj.name === 'string' && bikeObj.name.trim() ? bikeObj.name.trim() : 'Kawasaki Ninja ZX-4RR',
           kind: kindVal,
@@ -2164,7 +2510,7 @@
         },
         consumables: Array.isArray(rec && rec.consumables) ? rec.consumables.map(normalizeConsumableItem) : [],
         maintenance: Array.isArray(rec && rec.maintenance) ? rec.maintenance : [],
-        fuel: Array.isArray(rec && rec.fuel) ? rec.fuel : []
+        fuel: Array.isArray(rec && rec.fuel) ? rec.fuel.map((f, i) => normalizeFuelItem(f, i)) : []
       };
     }
 
@@ -2295,14 +2641,14 @@
       });
     }
 
-    async function idbPut(key, val) {
+    async function saveToIDB(serialized) {
       const db = await openIDB();
       if (!db) return false;
       return new Promise((resolve) => {
         try {
           const tx = db.transaction(IDB_STORE, 'readwrite');
           const store = tx.objectStore(IDB_STORE);
-          store.put(val, key);
+          store.put(serialized, IDB_RECORD_KEY);
           tx.oncomplete = () => resolve(true);
           tx.onerror = () => resolve(false);
         } catch (e) {
@@ -2311,14 +2657,14 @@
       });
     }
 
-    async function idbGet(key) {
+    async function loadFromIDB() {
       const db = await openIDB();
       if (!db) return null;
       return new Promise((resolve) => {
         try {
           const tx = db.transaction(IDB_STORE, 'readonly');
           const store = tx.objectStore(IDB_STORE);
-          const req = store.get(key);
+          const req = store.get(IDB_RECORD_KEY);
           req.onsuccess = () => resolve(req.result || null);
           req.onerror = () => resolve(null);
         } catch (e) {
@@ -2327,84 +2673,11 @@
       });
     }
 
-    async function saveToIDB(serialized) {
-      return idbPut(IDB_RECORD_KEY, serialized);
-    }
-
-    async function loadFromIDB() {
-      return idbGet(IDB_RECORD_KEY);
-    }
-
-    async function saveJsonSnapshot(serialized, fileName = '') {
-      const payload = {
-        savedAt: new Date().toISOString(),
-        savedAtLabel: new Date().toLocaleString('ja-JP'),
-        fileName: fileName || buildBackupFileName(),
-        jsonText: serialized
-      };
-      latestSnapshotMeta = {
-        savedAtLabel: payload.savedAtLabel,
-        fileName: payload.fileName
-      };
-      memoryStore[IDB_JSON_SNAPSHOT_KEY] = payload;
-      await idbPut(IDB_JSON_SNAPSHOT_KEY, payload);
-      renderSnapshotStatus();
-    }
-
-    async function loadJsonSnapshot() {
-      if (memoryStore[IDB_JSON_SNAPSHOT_KEY]) {
-        return memoryStore[IDB_JSON_SNAPSHOT_KEY];
-      }
-      const snap = await idbGet(IDB_JSON_SNAPSHOT_KEY);
-      if (snap && typeof snap === 'object' && typeof snap.jsonText === 'string') {
-        memoryStore[IDB_JSON_SNAPSHOT_KEY] = snap;
-        latestSnapshotMeta = {
-          savedAtLabel: snap.savedAtLabel || '',
-          fileName: snap.fileName || ''
-        };
-        return snap;
-      }
-      return null;
-    }
-
-    async function saveLinkedFileHandle(handle) {
-      linkedFileHandle = handle || null;
-      if (handle) {
-        await idbPut(IDB_FILE_HANDLE_KEY, handle);
-      }
-      renderSnapshotStatus();
-    }
-
-    async function loadLinkedFileHandle() {
-      if (linkedFileHandle) return linkedFileHandle;
-      const h = await idbGet(IDB_FILE_HANDLE_KEY);
-      if (h && typeof h.getFile === 'function') {
-        linkedFileHandle = h;
-        return h;
-      }
-      return null;
-    }
-
-    function renderSnapshotStatus() {
-      const box = document.getElementById('jsonSnapshotStatus');
-      const reloadBtn = document.getElementById('reloadLinkedJsonBtn');
-      if (reloadBtn) {
-        reloadBtn.style.display = linkedFileHandle ? 'inline-flex' : 'none';
-      }
-      if (!box) return;
-      if (latestSnapshotMeta && latestSnapshotMeta.savedAtLabel) {
-        const linkedText = linkedFileHandle ? ` / 紐づけファイル: ${escapeHtml(linkedFileHandle.name || 'あり')}` : '';
-        box.innerHTML = `最新JSONスナップショット: <strong>${escapeHtml(latestSnapshotMeta.savedAtLabel)}</strong> (${escapeHtml(latestSnapshotMeta.fileName || 'JSON')})${linkedText}`;
-      } else {
-        box.textContent = '最新JSONスナップショット: 未作成（「バックアップ保存 (JSON形式)」を実行すると自動保存されます）';
-      }
-    }
-
     function readLocalStorageRaw() {
       try {
         if (!window.localStorage) return null;
-        const rawV11 = window.localStorage.getItem(STORAGE_KEY);
-        if (rawV11) return rawV11;
+        const rawV8 = window.localStorage.getItem(STORAGE_KEY);
+        if (rawV8) return rawV8;
         for (const oldKey of PREV_STORAGE_KEYS) {
           const rawOld = window.localStorage.getItem(oldKey);
           if (rawOld) return rawOld;
@@ -2433,15 +2706,12 @@
     function applyHashMetaFallback(record, meta, hadPersistentStorage) {
       if (!meta || typeof meta !== 'object') return record;
       const next = normalizeSingleRecord(record, record.theme);
-      if (hadPersistentStorage || meta.sd) {
+      if (hadPersistentStorage) {
         if (!next.bike.shakenDate && typeof meta.sd === 'string' && meta.sd) {
           next.bike.shakenDate = meta.sd;
         }
         if (typeof meta.k === 'string' && meta.k.trim() && (!next.bike.kind || next.bike.kind === 'バイク')) {
           next.bike.kind = meta.k.trim();
-        }
-        if (typeof meta.n === 'string' && meta.n.trim() && !hadPersistentStorage) {
-          next.bike.name = meta.n.trim();
         }
       }
       return next;
@@ -2482,50 +2752,11 @@
       return `moto_pit_log_${safeBike}_${y}-${m}-${d}_${hh}${mm}.json`;
     }
 
-    async function triggerJsonBackupDownload(silent = false) {
-      const serialized = JSON.stringify(appData, null, 2);
-      const fileName = buildBackupFileName();
-
-      if (typeof window.showSaveFilePicker === 'function') {
-        try {
-          const handle = await window.showSaveFilePicker({
-            suggestedName: fileName,
-            types: [{
-              description: 'JSON Backup File',
-              accept: { 'application/json': ['.json'] }
-            }]
-          });
-          const writable = await handle.createWritable();
-          await writable.write(serialized);
-          await writable.close();
-          await saveJsonSnapshot(serialized, handle.name || fileName);
-          await saveLinkedFileHandle(handle);
-          if (!silent) {
-            const badge = document.getElementById('odoSavedBadge');
-            if (badge) {
-              badge.style.color = 'var(--accent)';
-              badge.textContent = 'JSON保存＆連携 ✓';
-              setTimeout(() => { badge.textContent = '保存済み'; }, 1800);
-            }
-          }
-          return;
-        } catch (errPicker) {
-          if (errPicker && errPicker.name === 'AbortError') {
-            return;
-          }
-        }
-      }
-
-      await saveJsonSnapshot(serialized, fileName);
-      const blob = new Blob([serialized], { type: 'application/json' });
-      downloadBlob(blob, fileName);
+    function triggerJsonBackupDownload(silent = false) {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      downloadBlob(blob, buildBackupFileName());
       if (!silent) {
-        const badge = document.getElementById('odoSavedBadge');
-        if (badge) {
-          badge.style.color = 'var(--accent)';
-          badge.textContent = '保存＆JSON出力 ✓';
-          setTimeout(() => { badge.textContent = '保存済み'; }, 1800);
-        }
+        setOdoBadgeTemporary('保存＆JSON出力 ✓', 1800);
       }
     }
 
@@ -2537,6 +2768,10 @@
       const quotaExceeded = writeLocalStorageSafe(serialized);
       const badge = document.getElementById('odoSavedBadge');
       if (quotaExceeded) {
+        if (odoBadgeTimerId) {
+          clearTimeout(odoBadgeTimerId);
+          odoBadgeTimerId = null;
+        }
         if (badge) {
           badge.style.color = 'var(--danger)';
           badge.textContent = '保存容量上限 ⚠️';
@@ -2549,102 +2784,15 @@
       memoryStore[STORAGE_KEY] = JSON.parse(serialized);
       void saveToIDB(serialized);
       writeHashMeta(appData);
-      if (badge) {
-        badge.style.color = 'var(--accent)';
-        badge.textContent = '自動保存完了 ✓';
-        setTimeout(() => { badge.textContent = '保存済み'; }, 1500);
-      }
+      setOdoBadgeTemporary('自動保存完了 ✓', 1500);
       return true;
     }
 
-    function syncWithoutTimestampBump(record) {
-      const ser = JSON.stringify(record);
-      writeLocalStorageSafe(ser);
-      memoryStore[STORAGE_KEY] = JSON.parse(ser);
-      void saveToIDB(ser);
-      writeHashMeta(record);
-    }
-
-    async function restoreFromLatestSnapshot(isAutoOnStartup = false) {
-      const snap = await loadJsonSnapshot();
-      if (!snap || !snap.jsonText) {
-        if (!isAutoOnStartup) {
-          alert('保存されている最新JSONスナップショットが見つかりませんでした。');
-        }
-        return false;
-      }
-      try {
-        const parsed = JSON.parse(snap.jsonText);
-        if (!isValidMultiData(parsed) && !isValidSingleData(parsed)) {
-          if (!isAutoOnStartup) alert('スナップショットのデータ形式が正しくありません。');
-          return false;
-        }
-        appData = normalizeStoreData(parsed);
-        applyTheme(appData.theme);
-        previousOdo = null;
-        saveData();
-        renderAll();
-        renderSnapshotStatus();
-        if (isAutoOnStartup) {
-          showRecoveryNotice(`最新JSONスナップショット（${snap.savedAtLabel || '保存済み'}）からデータを自動復元しました。`);
-        } else {
-          closeModal('settingsModal');
-          alert(`最新JSONスナップショット（${snap.savedAtLabel || '保存済み'}）から復元しました。`);
-        }
-        return true;
-      } catch (e) {
-        if (!isAutoOnStartup) alert('スナップショットの復元に失敗しました。');
-        return false;
-      }
-    }
-
-    async function reloadLinkedJsonFile() {
-      const handle = await loadLinkedFileHandle();
-      if (!handle || typeof handle.getFile !== 'function') {
-        alert('紐づけられたJSONファイルがありません。JSONファイルを選択して読み込んでください。');
-        return;
-      }
-      try {
-        if (typeof handle.queryPermission === 'function') {
-          let perm = await handle.queryPermission({ mode: 'read' });
-          if (perm !== 'granted' && typeof handle.requestPermission === 'function') {
-            perm = await handle.requestPermission({ mode: 'read' });
-          }
-          if (perm !== 'granted') {
-            alert('ファイルの読み取り許可が得られませんでした。');
-            return;
-          }
-        }
-        const file = await handle.getFile();
-        const text = await file.text();
-        const parsed = JSON.parse(text);
-        if (!isValidMultiData(parsed) && !isValidSingleData(parsed)) {
-          alert('不正なJSONファイル形式です。');
-          return;
-        }
-        appData = normalizeStoreData(parsed);
-        applyTheme(appData.theme);
-        previousOdo = null;
-        saveData();
-        await saveJsonSnapshot(JSON.stringify(appData, null, 2), file.name);
-        renderAll();
-        closeModal('settingsModal');
-        alert(`紐づけJSON（${file.name}）を再読み込みしました。`);
-      } catch (e) {
-        alert('紐づけたJSONファイルの再読み込みに失敗しました。');
-      }
-    }
-
-    async function hydrateFromMultiStorageOnStartup() {
+    async function findLatestAutoBackupRecord() {
       const rawLs = readLocalStorageRaw();
       const rawIdb = await loadFromIDB();
-      const snap = await loadJsonSnapshot();
-      await loadLinkedFileHandle();
-      const hashMeta = readHashMeta();
-
       let lsRec = null;
       let idbRec = null;
-      let snapRec = null;
 
       if (rawLs) {
         try {
@@ -2660,34 +2808,53 @@
           idbRec = null;
         }
       }
-      if (snap && snap.jsonText) {
+
+      if (lsRec && idbRec) {
+        return (idbRec.updatedAt || 0) > (lsRec.updatedAt || 0) ? idbRec : lsRec;
+      }
+      return lsRec || idbRec || null;
+    }
+
+    async function restoreLatestAutoBackup() {
+      const restored = await findLatestAutoBackupRecord();
+      if (!restored) {
+        alert('復元できる自動保存データが見つかりませんでした。');
+        return;
+      }
+      appData = normalizeSingleRecord(restored, restored.theme);
+      applyTheme(appData.theme);
+      previousOdo = null;
+      saveData();
+      renderAll();
+      closeModal('settingsModal');
+      alert('最新の自動保存データから復元しました。');
+    }
+
+    async function hydrateFromMultiStorageOnStartup() {
+      const rawLs = readLocalStorageRaw();
+      const rawIdb = await loadFromIDB();
+      const hashMeta = readHashMeta();
+
+      let lsRec = null;
+      let idbRec = null;
+
+      if (rawLs) {
         try {
-          snapRec = normalizeStoreData(JSON.parse(snap.jsonText));
+          lsRec = normalizeStoreData(JSON.parse(rawLs));
         } catch (e) {
-          snapRec = null;
+          lsRec = null;
         }
       }
-
-      const hadStorage = Boolean(lsRec || idbRec);
-      const beforeJson = JSON.stringify(appData);
-
-      if (!hadStorage && snapRec) {
-        if ((snapRec.updatedAt || 0) >= lastExplicitSaveAt) {
-          const merged = applyHashMetaFallback(snapRec, hashMeta, true);
-          appData = merged;
-          applyTheme(appData.theme);
-          if (JSON.stringify(appData) !== beforeJson) {
-            saveData();
-          } else {
-            syncWithoutTimestampBump(appData);
-          }
-          renderAll();
-          showRecoveryNotice(`最新JSONスナップショット（${snap.savedAtLabel || '保存済み'}）から車検情報・記録を自動復元しました。`);
+      if (rawIdb) {
+        try {
+          idbRec = normalizeStoreData(JSON.parse(rawIdb));
+        } catch (e) {
+          idbRec = null;
         }
-        return;
       }
 
       let restored = null;
+      const hadStorage = Boolean(lsRec || idbRec);
       if (lsRec && idbRec) {
         restored = (idbRec.updatedAt || 0) > (lsRec.updatedAt || 0) ? idbRec : lsRec;
       } else {
@@ -2695,22 +2862,19 @@
       }
 
       if (restored && (restored.updatedAt || 0) >= lastExplicitSaveAt) {
-        const merged = applyHashMetaFallback(restored, hashMeta, hadStorage);
-        appData = merged;
+        restored = applyHashMetaFallback(restored, hashMeta, hadStorage);
+        appData = restored;
         applyTheme(appData.theme);
-        if (JSON.stringify(appData) !== beforeJson) {
-          saveData();
-        } else {
-          syncWithoutTimestampBump(appData);
-        }
+        const ser = JSON.stringify(appData);
+        writeLocalStorageSafe(ser);
+        memoryStore[STORAGE_KEY] = JSON.parse(ser);
+        await saveToIDB(ser);
+        writeHashMeta(appData);
         renderAll();
       } else if (!hadStorage && hashMeta) {
-        const merged = applyHashMetaFallback(appData, hashMeta, false);
-        appData = merged;
+        appData = applyHashMetaFallback(appData, hashMeta, false);
         applyTheme(appData.theme);
-        if (JSON.stringify(appData) !== beforeJson) {
-          saveData();
-        }
+        saveData();
         renderAll();
       }
     }
@@ -2898,6 +3062,7 @@
       document.querySelectorAll('.tab-btn, .bottom-nav-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === tabName);
       });
+      renderJsonStatusBar();
     }
 
     function toggleSpecPanel() {
@@ -3120,19 +3285,13 @@
       let timePct = -1;
       let dayRatioRemaining = Infinity;
       const dueDateStr = addMonthsToDateStr(item.lastDate, intervalMonths);
-      const dueDateObj = dueDateStr ? parseLocalDateStart(dueDateStr) : null;
 
       if (intervalMonths > 0 && lastDateObj && nowDateObj) {
         hasTimeCycle = true;
         elapsedDays = Math.max(0, Math.floor((nowDateObj.getTime() - lastDateObj.getTime()) / 86400000));
-        if (dueDateObj) {
-          remainingDays = Math.round((dueDateObj.getTime() - nowDateObj.getTime()) / 86400000);
-          totalCycleDays = Math.max(1, Math.round((dueDateObj.getTime() - lastDateObj.getTime()) / 86400000));
-        } else {
-          totalCycleDays = Math.max(1, Math.round(intervalMonths * DAYS_PER_MONTH));
-          remainingDays = totalCycleDays - elapsedDays;
-        }
-        timePct = ((totalCycleDays - remainingDays) / totalCycleDays) * 100;
+        totalCycleDays = Math.max(1, Math.round(intervalMonths * DAYS_PER_MONTH));
+        remainingDays = totalCycleDays - elapsedDays;
+        timePct = (elapsedDays / totalCycleDays) * 100;
         dayRatioRemaining = remainingDays / totalCycleDays;
       }
 
@@ -3339,8 +3498,12 @@
           ? `オイル: ${m.oilChangesCount}/${m.oilChangeEveryN}回目`
           : 'オイル連動: なし';
 
-        const remKmLabel = m.hasDistCycle ? `残 ${m.remainingKm.toLocaleString()}km` : '距離判定なし';
-        const remDayLabel = m.hasTimeCycle ? `残 ${Math.max(0, m.remainingDays)}日` : '';
+        const remKmLabel = !m.hasDistCycle
+          ? '距離判定なし'
+          : (m.remainingKm >= 0 ? `残 ${m.remainingKm.toLocaleString()}km` : `超過 ${Math.abs(m.remainingKm).toLocaleString()}km`);
+        const remDayLabel = m.hasTimeCycle
+          ? (m.remainingDays >= 0 ? `残 ${m.remainingDays}日` : `超過 ${Math.abs(m.remainingDays)}日`)
+          : '';
 
         let statusText = '';
         let detailHintText = '';
@@ -3495,7 +3658,7 @@
 
       if (addLog) {
         appData.maintenance.unshift({
-          id: generateUid('m'),
+          id: 'm_' + Date.now(),
           date: doneDate,
           odo: doneOdo,
           category: category,
@@ -3544,11 +3707,11 @@
       const existingNormalized = new Set(appData.consumables.map(c => normalizeName(c.name)));
       let addedCount = 0;
 
-      checked.forEach((chk) => {
+      checked.forEach((chk, i) => {
         const preset = CONSUMABLE_PRESETS[parseInt(chk.value, 10)];
         if (preset && !existingNormalized.has(normalizeName(preset.name))) {
           appData.consumables.push({
-            id: generateUid('c'),
+            id: 'c_' + Date.now() + '_' + i,
             name: preset.name,
             interval: preset.interval,
             intervalMonths: preset.intervalMonths || 0,
@@ -3673,9 +3836,9 @@
     }
 
     function renderFuel() {
+      renderFuelStationSuggestions();
       const container = document.getElementById('fuelList');
       const sortedAsc = appData.fuel
-        .slice()
         .map((entry, idx) => ({ entry, idx }))
         .sort((a, b) => {
           const dateCmp = String(a.entry.date || '').localeCompare(String(b.entry.date || ''));
@@ -3699,8 +3862,8 @@
       for (let i = 0; i < sortedAsc.length; i++) {
         const entry = sortedAsc[i];
         const isFull = String(entry.type || '').includes('満タン');
-        const liters = Math.max(0, Number(entry.liters) || 0);
-        const odo = Math.max(0, Number(entry.odo) || 0);
+        const liters = Number(entry.liters) || 0;
+        const odo = Number(entry.odo) || 0;
 
         if (prevOdo !== null && odo < prevOdo) {
           anomalyMap[entry.id] = 'ODO逆転';
@@ -3719,7 +3882,7 @@
         if (isFull) {
           const dist = odo - (Number(anchorFull.odo) || 0);
           const spanLiters = pendingLiters + liters;
-          if (dist > 0 && spanLiters > 0 && !anomalyMap[entry.id]) {
+          if (dist > 0 && spanLiters > 0) {
             const eco = dist / spanLiters;
             economyMap[entry.id] = { eco, dist, partialCount };
             totalDist += dist;
@@ -3743,7 +3906,7 @@
         ? economyMap[latestWithEco.id].eco.toFixed(2) + ' km/L'
         : '-- km/L';
 
-      const totalFuelPrice = appData.fuel.reduce((sum, f) => sum + Math.max(0, Number(f.price) || 0), 0);
+      const totalFuelPrice = appData.fuel.reduce((sum, f) => sum + (Number(f.price) || 0), 0);
       const totalFuelCostSubEl = document.getElementById('totalFuelCostSub');
       if (totalFuelCostSubEl) {
         totalFuelCostSubEl.textContent = `累計燃料代: ¥${totalFuelPrice.toLocaleString()}`;
@@ -3768,8 +3931,9 @@
       container.innerHTML = sortedDesc.map(f => {
         const info = economyMap[f.id];
         const anomaly = anomalyMap[f.id];
-        const liters = Math.max(0, Number(f.liters) || 0);
-        const price = Math.max(0, Number(f.price) || 0);
+        const liters = Number(f.liters) || 0;
+        const price = Number(f.price) || 0;
+        const stationName = String(f.station || '').trim();
         const partialNote = info && info.partialCount > 0 ? ` / 一部${info.partialCount}回合算` : '';
         let ecoBadge = `<span class="cat-tag">${escapeHtml(f.type)}</span>`;
         if (anomaly) {
@@ -3778,6 +3942,7 @@
           ecoBadge = `<span class="status-badge status-ok">${info.eco.toFixed(2)} km/L (+${info.dist}km${partialNote})</span>`;
         }
         const safeId = escapeJsSingleAttr(f.id);
+        const stationChip = stationName ? `<span class="station-tag">⛽ ${escapeHtml(stationName)}</span>` : '';
 
         return `
           <div class="log-item">
@@ -3786,6 +3951,7 @@
                 <div class="log-date-cat">
                   <span>${escapeHtml(f.date || '-')}</span>
                   <span>ODO: ${(Number(f.odo) || 0).toLocaleString()} km</span>
+                  ${stationChip}
                 </div>
                 <div class="log-title">${liters.toFixed(2)} L ${price > 0 ? `/ ¥${price.toLocaleString()}` : ''}</div>
               </div>
@@ -3804,6 +3970,7 @@
     }
 
     function renderAll() {
+      renderJsonStatusBar();
       renderBike();
       renderConsumables();
       renderMaintenance();
@@ -3841,7 +4008,7 @@
       openModal('bikeModal');
     }
 
-    async function saveBikeSpec() {
+    function saveBikeSpec() {
       const shakenDateInput = document.getElementById('editShakenDate');
       if (shakenDateInput) shakenDateInput.blur();
 
@@ -3865,12 +4032,14 @@
       closeModal('bikeModal');
 
       if (shouldExportJson) {
-        await triggerJsonBackupDownload(false);
+        setTimeout(() => {
+          triggerJsonBackupDownload(false);
+        }, 60);
       }
 
       const updatedStatus = computeShakenStatus(appData.bike);
       if (updatedStatus.alertMessage) {
-        alert(updatedStatus.alertMessage);
+        setTimeout(() => alert(updatedStatus.alertMessage), shouldExportJson ? 240 : 80);
       }
     }
 
@@ -3944,7 +4113,7 @@
         }
       } else {
         appData.consumables.push({
-          id: generateUid('c'),
+          id: 'c_' + Date.now(),
           name,
           interval,
           intervalMonths,
@@ -4014,7 +4183,7 @@
         }
       } else {
         appData.maintenance.unshift({
-          id: generateUid('m'),
+          id: 'm_' + Date.now(),
           date,
           odo,
           category,
@@ -4041,6 +4210,7 @@
     }
 
     function openFuelModal(editId = '') {
+      renderFuelStationSuggestions();
       document.getElementById('editFuelId').value = editId;
       if (editId) {
         const f = appData.fuel.find(x => x.id === editId);
@@ -4048,6 +4218,7 @@
         document.getElementById('fuelModalTitle').textContent = '給油記録編集';
         document.getElementById('fuelDate').value = f.date;
         document.getElementById('fuelOdo').value = f.odo;
+        document.getElementById('fuelStation').value = f.station || '';
         document.getElementById('fuelLiters').value = f.liters;
         document.getElementById('fuelPrice').value = f.price || '';
         document.getElementById('fuelType').value = f.type;
@@ -4055,6 +4226,7 @@
         document.getElementById('fuelModalTitle').textContent = '給油記録追加';
         document.getElementById('fuelDate').value = todayStr();
         document.getElementById('fuelOdo').value = appData.bike.odometer;
+        document.getElementById('fuelStation').value = '';
         document.getElementById('fuelLiters').value = '';
         document.getElementById('fuelPrice').value = '';
         document.getElementById('fuelType').value = 'ハイオク (満タン)';
@@ -4067,6 +4239,7 @@
       const date = document.getElementById('fuelDate').value || todayStr();
       const rawOdo = parseInt(document.getElementById('fuelOdo').value, 10);
       const odo = isNaN(rawOdo) ? NaN : Math.max(0, rawOdo);
+      const station = document.getElementById('fuelStation').value.trim();
       const liters = parseFloat(document.getElementById('fuelLiters').value);
       const rawPrice = parseInt(document.getElementById('fuelPrice').value, 10);
       const price = isNaN(rawPrice) ? 0 : Math.max(0, rawPrice);
@@ -4080,13 +4253,14 @@
       if (editId) {
         const f = appData.fuel.find(x => x.id === editId);
         if (f) {
-          Object.assign(f, { date, odo, liters, price, type });
+          Object.assign(f, { date, odo, station, liters, price, type });
         }
       } else {
         appData.fuel.push({
-          id: generateUid('f'),
+          id: 'f_' + Date.now(),
           date,
           odo,
+          station,
           liters,
           price,
           type
@@ -4111,7 +4285,7 @@
 
     async function copyBuildFingerprint() {
       const previewEl = document.getElementById('buildHashPreview');
-      const payload = `MOTO PIT LOG|Creator:マコト🏍|Created:${BUILD_DATE}|App:moto_pit_log_v11_single_bike`;
+      const payload = `MOTO PIT LOG|Creator:マコト🏍|Created:${BUILD_DATE}|App:moto_pit_log_v8_single_bike`;
       let digestHex = '';
       try {
         if (window.crypto && window.crypto.subtle) {
@@ -4144,16 +4318,13 @@
       }
     }
 
-    async function openSettingsModal() {
+    function openSettingsModal() {
       renderThemeSelector();
-      await loadJsonSnapshot();
-      await loadLinkedFileHandle();
-      renderSnapshotStatus();
       openModal('settingsModal');
     }
 
     function exportJSON() {
-      void triggerJsonBackupDownload(false);
+      triggerJsonBackupDownload(false);
     }
 
     function csvCell(val) {
@@ -4190,19 +4361,22 @@
     function importJSON(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
+      const actualFileName = String(file.name || '').trim();
       const reader = new FileReader();
-      reader.onload = async function(e) {
+      reader.onload = function(e) {
         try {
           const parsed = JSON.parse(e.target.result);
           if (isValidMultiData(parsed) || isValidSingleData(parsed)) {
-            appData = normalizeStoreData(parsed);
+            const nextData = normalizeStoreData(parsed);
+            nextData.jsonFileName = actualFileName;
+            nextData.jsonActive = Boolean(actualFileName);
+            appData = nextData;
             applyTheme(appData.theme);
             previousOdo = null;
             saveData();
-            await saveJsonSnapshot(JSON.stringify(appData, null, 2), file.name);
             renderAll();
             closeModal('settingsModal');
-            alert('バックアップデータを復元し、スナップショットも更新しました。');
+            alert(`バックアップデータ「${actualFileName}」を復元しました。`);
           } else {
             alert('不正なファイル形式です。');
           }
@@ -4217,8 +4391,10 @@
     function resetAllData() {
       if (!confirm('データを初期状態（Ninja ZX-4RR プリセット）に戻しますか？')) return;
       appData = JSON.parse(JSON.stringify(defaultData));
-      applyTheme(appData.theme);
+      appData.jsonFileName = '';
+      appData.jsonActive = false;
       previousOdo = null;
+      applyTheme(appData.theme);
       saveData();
       renderAll();
       closeModal('settingsModal');
