@@ -721,14 +721,14 @@
     .data-action-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .data-action-item {
       display: flex;
       flex-direction: column;
       gap: 5px;
-      padding: 10px 12px;
+      padding: 11px 12px;
       background: #12151a;
       border: 1px solid var(--border-color);
       border-radius: 12px;
@@ -737,20 +737,43 @@
     .data-action-btn {
       width: 100%;
       white-space: nowrap;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       padding: 0 12px;
     }
 
     .data-action-desc {
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       color: var(--text-secondary);
-      line-height: 1.4;
+      line-height: 1.45;
       padding-left: 2px;
+    }
+
+    .secondary-actions-divider {
+      margin-top: 6px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-color);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .btn-subtle-utility {
+      width: 100%;
+      min-height: 40px;
+      background: #12151a;
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+    }
+
+    .btn-subtle-utility:active {
+      background: var(--bg-input);
+      color: var(--text-primary);
     }
 
     @media (max-width: 420px) {
       .data-action-btn {
-        font-size: 0.82rem;
+        font-size: 0.84rem;
         padding: 0 10px;
       }
     }
@@ -2064,29 +2087,32 @@
 
       <div class="data-action-list">
         <div class="data-action-item">
-          <button type="button" class="btn btn-primary data-action-btn" onclick="exportJSON()">📥 データをバックアップする</button>
-          <p class="data-action-desc">現在の登録データをJSONファイルとして保存します。</p>
-        </div>
-
-        <div class="data-action-item">
-          <button type="button" class="btn btn-restore data-action-btn" onclick="restoreLatestAutoBackup()">↩ 最新の自動保存データに戻す</button>
-          <p class="data-action-desc">最後に保存されたバックアップからデータを復元します。</p>
-        </div>
-
-        <div class="data-action-item">
-          <button type="button" class="btn btn-export data-action-btn" onclick="exportCSV()">📊 整備履歴をExcel用CSVで出力</button>
-          <p class="data-action-desc">整備記録をExcelで開けるファイルとして保存します。</p>
+          <button type="button" class="btn btn-primary data-action-btn" onclick="exportJSON()">📥 バックアップを保存する</button>
+          <p class="data-action-desc">今の記録をスマホやPCにファイルとして保存します（機種変更や万が一の備えに）。</p>
         </div>
 
         <div class="data-action-item">
           <label class="btn btn-restore data-action-btn" style="cursor:pointer;">
-            📂 バックアップファイルからデータを復元
-            <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)">
+            📂 バックアップから読み込む
+            <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event)">
           </label>
-          <p class="data-action-desc">以前保存したJSONファイルを選択して読み込みます。</p>
+          <p class="data-action-desc">保存しておいたバックアップファイルを選び、今の記録に戻します。</p>
         </div>
 
-        <button type="button" class="btn btn-danger" style="margin-top:4px;" onclick="resetAllData()">⚠️ データを初期状態にリセット</button>
+        <div class="data-action-item">
+          <button type="button" class="btn btn-export data-action-btn" onclick="exportCSV()">📊 整備履歴をExcel用CSVで出力</button>
+          <p class="data-action-desc">整備・カスタムの記録をExcelや表計算アプリで開けるファイルにします。</p>
+        </div>
+
+        <div class="secondary-actions-divider">その他の操作</div>
+
+        <div class="data-action-item">
+          <button type="button" class="btn btn-subtle-utility" onclick="restoreLatestAutoBackup()">↩ ブラウザの自動保存から戻す</button>
+          <p class="data-action-desc">このブラウザ内に自動で残っている直近の記録へ戻します（※ブラウザの履歴やサイトデータを消去した場合は戻らないことがあります）。</p>
+        </div>
+
+        <button type="button" class="btn btn-danger" style="margin-top:2px;" onclick="resetAllData()">⚠️ 初期状態にリセット</button>
+        <p class="data-action-desc">すべての記録を最初の状態に戻します（必要な場合は先に「バックアップを保存する」をおすすめします）。</p>
       </div>
 
       <div class="terms-box">
@@ -2122,7 +2148,7 @@
     const UNLOADED_BACKUP_WARNING_TEXT = '⚠️ バックアップデータが読み込まれていません。';
     const memoryStore = {};
     let idbInstance = null;
-    let previousOdo = null;
+    let previousManualOdo = null;
     let startupShakenAlertShown = false;
     let lastExplicitSaveAt = 0;
     let odoBadgeTimerId = null;
@@ -2810,11 +2836,14 @@
     }
 
     function triggerJsonBackupDownload(silent = false) {
+      const fileName = buildBackupFileName();
+      appData.jsonFileName = fileName;
+      appData.jsonActive = true;
       markBackupRecorded();
       const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
-      downloadBlob(blob, buildBackupFileName());
+      downloadBlob(blob, fileName);
       if (!silent) {
-        setOdoBadgeTemporary('保存＆JSON出力 ✓', 1800);
+        setOdoBadgeTemporary('保存＆バックアップ出力 ✓', 1800);
       }
       return true;
     }
@@ -2877,16 +2906,19 @@
     async function restoreLatestAutoBackup() {
       const restored = await findLatestAutoBackupRecord();
       if (!restored) {
-        alert('復元できる自動保存データが見つかりませんでした。');
+        alert('ブラウザ内に復元できる自動保存データが見つかりませんでした。\nブラウザの履歴やサイトデータを消去した場合は戻らないことがあります。バックアップファイルがある場合は「バックアップから読み込む」をお試しください。');
+        return;
+      }
+      if (!confirm('ブラウザ内に残っている直近の記録へ戻します。\n現在の画面の内容は上書きされますがよろしいですか？')) {
         return;
       }
       appData = normalizeSingleRecord(restored, restored.theme);
       applyTheme(appData.theme);
-      previousOdo = null;
+      previousManualOdo = null;
       saveData();
       renderAll();
       closeModal('settingsModal');
-      alert('最新の自動保存データから復元しました。');
+      alert('ブラウザの自動保存データから復元しました。');
     }
 
     async function hydrateFromMultiStorageOnStartup() {
@@ -2978,9 +3010,11 @@
       const note = String(log.note || '');
       const cat = String(log.category || '');
       const combined = (title + ' ' + note).normalize('NFKC').toLowerCase();
+      if (combined.includes('点検') && !combined.includes('交換')) return false;
+      const hasOilChangeWord = combined.includes('オイル交換') || combined.includes('oil change') || combined.includes('オイル＆フィルター交換');
       const hasOilWord = combined.includes('オイル') || combined.includes('oil');
-      const isFilterOnly = combined.includes('フィルター') && !combined.includes('エンジンオイル') && !combined.includes('オイル交換');
-      return hasOilWord && !isFilterOnly && (cat === 'オイル・油脂類' || combined.includes('オイル交換'));
+      const isFilterOnly = combined.includes('フィルター') && !hasOilChangeWord;
+      return !isFilterOnly && (hasOilChangeWord || (cat === 'オイル・油脂類' && hasOilWord && combined.includes('交換')));
     }
 
     function countOilChangesSince(lastDateStr, lastOdoNum) {
@@ -3140,9 +3174,9 @@
     function updateUndoButton() {
       const btn = document.getElementById('undoOdoBtn');
       if (!btn) return;
-      if (typeof previousOdo === 'number' && previousOdo !== appData.bike.odometer) {
+      if (typeof previousManualOdo === 'number' && previousManualOdo !== appData.bike.odometer) {
         btn.style.display = 'inline-block';
-        btn.textContent = `↩ ${previousOdo.toLocaleString()}km に戻す`;
+        btn.textContent = `↩ ${previousManualOdo.toLocaleString()}km に戻す`;
       } else {
         btn.style.display = 'none';
       }
@@ -3284,7 +3318,7 @@
       updateUndoButton();
     }
 
-    function setOdometerSafely(newVal, skipConfirmDecrease = false) {
+    function setOdometerSafely(newVal, skipConfirmDecrease = false, recordManualUndo = true) {
       const current = Math.max(0, parseInt(appData.bike.odometer, 10) || 0);
       if (isNaN(newVal) || newVal < 0) {
         document.getElementById('odoInput').value = current;
@@ -3299,7 +3333,9 @@
         }
       }
 
-      previousOdo = current;
+      if (recordManualUndo) {
+        previousManualOdo = current;
+      }
       appData.bike.odometer = newVal;
       saveData();
       renderAll();
@@ -3307,18 +3343,18 @@
 
     function updateOdometerFromInput() {
       const val = parseInt(document.getElementById('odoInput').value, 10);
-      setOdometerSafely(val, false);
+      setOdometerSafely(val, false, true);
     }
 
     function addOdometer(km) {
       const current = Math.max(0, parseInt(appData.bike.odometer, 10) || 0);
-      setOdometerSafely(current + km, true);
+      setOdometerSafely(current + km, true, true);
     }
 
     function undoOdometer() {
-      if (typeof previousOdo !== 'number') return;
-      const snap = previousOdo;
-      previousOdo = null;
+      if (typeof previousManualOdo !== 'number') return;
+      const snap = previousManualOdo;
+      previousManualOdo = null;
       appData.bike.odometer = snap;
       saveData();
       renderAll();
@@ -3705,7 +3741,9 @@
       item.lastDate = doneDate;
 
       if (shouldRenewShaken) {
-        const baseShaken = appData.bike.shakenDate && parseLocalDateStart(appData.bike.shakenDate)
+        const currentShakenObj = parseLocalDateStart(appData.bike.shakenDate);
+        const doneObj = parseLocalDateStart(doneDate) || parseLocalDateStart(todayStr());
+        const baseShaken = (currentShakenObj && doneObj && currentShakenObj.getTime() > doneObj.getTime())
           ? appData.bike.shakenDate
           : doneDate;
         const nextShaken = addMonthsToDateStr(baseShaken, 24);
@@ -3715,7 +3753,6 @@
       }
 
       if (doneOdo > appData.bike.odometer) {
-        previousOdo = appData.bike.odometer;
         appData.bike.odometer = doneOdo;
       }
 
@@ -4246,7 +4283,6 @@
           note
         });
         if (odo > appData.bike.odometer) {
-          previousOdo = appData.bike.odometer;
           appData.bike.odometer = odo;
         }
       }
@@ -4320,7 +4356,6 @@
           type
         });
         if (odo > appData.bike.odometer) {
-          previousOdo = appData.bike.odometer;
           appData.bike.odometer = odo;
         }
       }
@@ -4432,13 +4467,13 @@
             }
             appData = nextData;
             applyTheme(appData.theme);
-            previousOdo = null;
+            previousManualOdo = null;
             saveData();
             renderAll();
             closeModal('settingsModal');
-            alert(`バックアップデータ「${actualFileName}」を復元しました。`);
+            alert(`バックアップデータ「${actualFileName}」を読み込みました。`);
           } else {
-            alert('不正なファイル形式です。');
+            alert('対応していないバックアップファイルです。');
           }
         } catch (err) {
           alert('ファイルの読み込みに失敗しました。');
@@ -4449,12 +4484,12 @@
     }
 
     function resetAllData() {
-      if (!confirm('データを初期状態（Ninja ZX-4RR プリセット）に戻しますか？')) return;
+      if (!confirm('すべての記録を最初の状態に戻します。\n現在のデータは消去されますがよろしいですか？（必要なら先に「バックアップを保存する」をおすすめします）')) return;
       appData = JSON.parse(JSON.stringify(defaultData));
       appData.jsonFileName = '';
       appData.jsonActive = false;
       appData.lastBackupAt = 0;
-      previousOdo = null;
+      previousManualOdo = null;
       applyTheme(appData.theme);
       saveData();
       renderAll();
