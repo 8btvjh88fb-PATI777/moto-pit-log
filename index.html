@@ -2,7 +2,7 @@
 ================================================================================
   MOTO PIT LOG - GARAGE EDITION
   Created by : マコト🏍
-  Updated at : 2026-12-13 (Debug Pass 11: Show date only in JSON filename display)
+  Updated at : 2026-12-13 (Debug Pass 16: Backup elapsed reminder & quick export)
   Distribution: Free distribution permitted (Credit to マコト🏍 appreciated)
 ================================================================================
 -->
@@ -596,6 +596,46 @@
       background: rgba(148, 163, 184, 0.14);
       color: var(--text-secondary);
       border: 1px solid var(--border-color);
+    }
+
+    .json-backup-alert {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.13);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .json-backup-alert.visible {
+      display: flex;
+    }
+
+    .json-backup-alert.overdue {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.72);
+      color: #fecaca;
+      box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.2);
+    }
+
+    .backup-alert-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .backup-meta-line {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      font-variant-numeric: tabular-nums;
     }
 
     .bottom-nav {
@@ -1642,12 +1682,20 @@
 
     <div class="json-status-bar" id="jsonStatusBar" aria-live="polite">
       <div class="json-status-file">
-        <span class="json-status-label">現在のJSONファイル（日付）：</span>
-        <span id="jsonStatusFileName">JSON未読み込み</span>
+        <span class="json-status-label">読み込み中のデータ日時：</span>
+        <span id="jsonStatusFileName">未読み込み</span>
       </div>
       <div class="json-status-right">
-        <span class="json-status-label">ステータス：</span>
-        <span class="json-status-badge unloaded" id="jsonStatusBadge">JSON未読み込み</span>
+        <span class="json-status-label">状態：</span>
+        <span class="json-status-badge unloaded" id="jsonStatusBadge">未読み込み</span>
+      </div>
+    </div>
+
+    <div class="json-backup-alert visible" id="jsonBackupAlert" role="alert">
+      <span id="jsonBackupAlertText">⚠️ バックアップの記録がありません。ブラウザの履歴削除や不具合に備えて、JSONバックアップを保存してください。</span>
+      <div class="backup-alert-actions">
+        <button type="button" class="btn btn-primary btn-sm" onclick="exportJSON()">📥 今すぐJSON出力</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="openSettingsModal()">設定へ</button>
       </div>
     </div>
 
@@ -2097,6 +2145,16 @@
 
       <div class="backup-guide-panel">
         <div class="backup-guide-header">⚠️ 【重要】データの保存・バックアップ</div>
+        <div class="backup-meta-line" id="backupLastInfoText">最終バックアップ: 未実施</div>
+        <div class="form-group" style="margin-bottom:4px;">
+          <label for="backupReminderDaysSelect">バックアップ注意喚起の経過日数</label>
+          <select id="backupReminderDaysSelect" onchange="changeBackupReminderDays(this.value)">
+            <option value="3">3日経過したら注意喚起</option>
+            <option value="7">7日（1週間）経過したら注意喚起</option>
+            <option value="14">14日（2週間）経過したら注意喚起</option>
+            <option value="30">30日経過したら注意喚起</option>
+          </select>
+        </div>
         <div>
           <div class="backup-guide-section-title">■ 消える原因</div>
           <p class="backup-guide-text">
@@ -2179,10 +2237,13 @@
     const DAYS_PER_MONTH = 30.4375;
     const SHAKEN_ALERT_DAYS = 30;
     const SHAKEN_CYCLE_HORIZON_DAYS = 730;
+    const DEFAULT_BACKUP_REMINDER_DAYS = 7;
+    const ALLOWED_BACKUP_REMINDER_DAYS = [3, 7, 14, 30];
     const memoryStore = {};
     let idbInstance = null;
     let previousOdo = null;
     let startupShakenAlertShown = false;
+    let startupBackupAlertShown = false;
     let lastExplicitSaveAt = 0;
     let odoBadgeTimerId = null;
 
@@ -2263,6 +2324,8 @@
 
     const defaultData = {
       updatedAt: 0,
+      lastBackupAt: 0,
+      backupReminderDays: DEFAULT_BACKUP_REMINDER_DAYS,
       theme: 'kawasaki',
       jsonFileName: '',
       jsonActive: false,
@@ -2335,29 +2398,174 @@
       return escapeHtml(inner);
     }
 
-    function extractDateOnlyFromFileName(fileName) {
+    function formatDateTimeJa(ts) {
+      const n = Number(ts) || 0;
+      if (!n || isNaN(n)) return '';
+      const d = new Date(n);
+      if (isNaN(d.getTime())) return '';
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${y}-${m}-${day} ${hh}:${mm}`;
+    }
+
+    function sanitizeReminderDays(val) {
+      const num = parseInt(val, 10);
+      return ALLOWED_BACKUP_REMINDER_DAYS.includes(num) ? num : DEFAULT_BACKUP_REMINDER_DAYS;
+    }
+
+    function computeBackupReminder(record = appData) {
+      const thresholdDays = sanitizeReminderDays(record && record.backupReminderDays);
+      const lastBackupAt = Math.max(0, Number(record && record.lastBackupAt) || 0);
+      const nowMs = Date.now();
+
+      if (!lastBackupAt) {
+        return {
+          shouldWarn: true,
+          isOverdue: true,
+          neverBackedUp: true,
+          thresholdDays,
+          elapsedDays: null,
+          lastBackupFormatted: '未実施',
+          bannerText: `⚠️ バックアップの記録がありません（注意喚起設定: ${thresholdDays}日ごと）。ブラウザの履歴削除に備えてJSON出力してください。`,
+          alertText: `【バックアップ注意喚起】まだJSONバックアップが記録されていません。\n大切な整備・給油データを守るため、JSONバックアップを保存することをおすすめします。`
+        };
+      }
+
+      const elapsedDays = Math.max(0, Math.floor((nowMs - lastBackupAt) / 86400000));
+      const formatted = formatDateTimeJa(lastBackupAt);
+      const shouldWarn = elapsedDays >= thresholdDays;
+
+      return {
+        shouldWarn,
+        isOverdue: shouldWarn,
+        neverBackedUp: false,
+        thresholdDays,
+        elapsedDays,
+        lastBackupFormatted: formatted,
+        bannerText: shouldWarn
+          ? `⚠️ 最終バックアップから ${elapsedDays} 日経過しています（設定: ${thresholdDays}日ごと / 最終: ${formatted}）。JSONバックアップをおすすめします。`
+          : `✅ 最終バックアップ: ${formatted}（経過 ${elapsedDays}日 / 注意喚起まであと ${Math.max(0, thresholdDays - elapsedDays)}日）`,
+        alertText: `【バックアップ注意喚起】最終バックアップ（${formatted}）から ${elapsedDays} 日が経過しています（設定: ${thresholdDays}日ごと）。\n最新のデータをJSONファイルにバックアップしますか？`
+      };
+    }
+
+    function renderBackupMetaUI() {
+      const rem = computeBackupReminder(appData);
+      const metaEl = document.getElementById('backupLastInfoText');
+      if (metaEl) {
+        metaEl.textContent = rem.neverBackedUp
+          ? `最終バックアップ: 未実施（${rem.thresholdDays}日経過で注意喚起）`
+          : `最終バックアップ: ${rem.lastBackupFormatted}（${rem.elapsedDays}日経過 / ${rem.thresholdDays}日ごとに注意喚起）`;
+      }
+      const selEl = document.getElementById('backupReminderDaysSelect');
+      if (selEl) {
+        selEl.value = String(rem.thresholdDays);
+      }
+    }
+
+    function changeBackupReminderDays(val) {
+      appData.backupReminderDays = sanitizeReminderDays(val);
+      saveData();
+      renderJsonStatusBar();
+      renderBackupMetaUI();
+    }
+
+    function checkStartupBackupAlert() {
+      if (startupBackupAlertShown) return;
+      startupBackupAlertShown = true;
+
+      const rem = computeBackupReminder(appData);
+      if (!rem.shouldWarn) return;
+
+      const todayKey = todayStr();
+      const noticeKey = 'moto_pit_log_backup_notice_date';
+      try {
+        if (window.localStorage && window.localStorage.getItem(noticeKey) === todayKey) {
+          return;
+        }
+        if (window.localStorage) {
+          window.localStorage.setItem(noticeKey, todayKey);
+        }
+      } catch (e) {
+        // ストレージ制限時は無視
+      }
+
+      setTimeout(() => {
+        const goExport = confirm(`${rem.alertText}\n\n今すぐJSONバックアップファイルを出力しますか？`);
+        if (goExport) {
+          exportJSON();
+        }
+      }, 260);
+    }
+
+    function extractDateTimeFromFileName(fileName) {
       const raw = String(fileName || '').trim();
       if (!raw) return '';
 
-      // 1) YYYY-MM-DD / YYYY_MM_DD / YYYY/MM/DD / YYYY.MM.DD
+      let datePart = '';
+      let afterDate = '';
+
       const sepMatch = raw.match(/(?:^|[^0-9])(\d{4})[-_/.](\d{1,2})[-_/.](\d{1,2})(?=$|[^0-9])/);
       if (sepMatch) {
         const y = sepMatch[1];
         const m = String(parseInt(sepMatch[2], 10)).padStart(2, '0');
         const d = String(parseInt(sepMatch[3], 10)).padStart(2, '0');
-        return `${y}-${m}-${d}`;
+        datePart = `${y}-${m}-${d}`;
+        afterDate = raw.slice((sepMatch.index || 0) + sepMatch[0].length);
+      } else {
+        const compactMatch = raw.match(/(?:^|[^0-9])(\d{4})(\d{2})(\d{2})(?=$|[^0-9])/);
+        if (compactMatch) {
+          const y = compactMatch[1];
+          const m = compactMatch[2];
+          const d = compactMatch[3];
+          datePart = `${y}-${m}-${d}`;
+          afterDate = raw.slice((compactMatch.index || 0) + compactMatch[0].length);
+        }
       }
 
-      // 2) YYYYMMDD (8桁連続数字)
-      const compactMatch = raw.match(/(?:^|[^0-9])(\d{4})(\d{2})(\d{2})(?=$|[^0-9])/);
-      if (compactMatch) {
-        const y = compactMatch[1];
-        const m = compactMatch[2];
-        const d = compactMatch[3];
-        return `${y}-${m}-${d}`;
+      if (!datePart) return '日時不明';
+
+      const colonTime = afterDate.match(/(?:^|[^0-9])(\d{1,2}):(\d{2})(?::(\d{2}))?(?=$|[^0-9])/);
+      if (colonTime) {
+        const hh = String(parseInt(colonTime[1], 10)).padStart(2, '0');
+        const mm = colonTime[2];
+        const ss = colonTime[3];
+        return ss ? `${datePart} ${hh}:${mm}:${ss}` : `${datePart} ${hh}:${mm}`;
       }
 
-      return '日付不明';
+      const sepTime = afterDate.match(/(?:^|[^0-9])(\d{2})[-_T](\d{2})(?:[-_]?(\d{2}))?(?=$|[^0-9])/);
+      if (sepTime) {
+        const hh = sepTime[1];
+        const mm = sepTime[2];
+        const ss = sepTime[3];
+        if (Number(hh) <= 23 && Number(mm) <= 59 && (!ss || Number(ss) <= 59)) {
+          return ss ? `${datePart} ${hh}:${mm}:${ss}` : `${datePart} ${hh}:${mm}`;
+        }
+      }
+
+      const hms6 = afterDate.match(/(?:^|[^0-9])(\d{2})(\d{2})(\d{2})(?=$|[^0-9])/);
+      if (hms6) {
+        const hh = hms6[1];
+        const mm = hms6[2];
+        const ss = hms6[3];
+        if (Number(hh) <= 23 && Number(mm) <= 59 && Number(ss) <= 59) {
+          return `${datePart} ${hh}:${mm}:${ss}`;
+        }
+      }
+
+      const hm4 = afterDate.match(/(?:^|[^0-9])(\d{2})(\d{2})(?=$|[^0-9])/);
+      if (hm4) {
+        const hh = hm4[1];
+        const mm = hm4[2];
+        if (Number(hh) <= 23 && Number(mm) <= 59) {
+          return `${datePart} ${hh}:${mm}`;
+        }
+      }
+
+      return datePart;
     }
 
     function normalizeFuelItem(f, idx = 0) {
@@ -2437,19 +2645,33 @@
     function renderJsonStatusBar() {
       const fileEl = document.getElementById('jsonStatusFileName');
       const badgeEl = document.getElementById('jsonStatusBadge');
+      const alertEl = document.getElementById('jsonBackupAlert');
+      const alertTextEl = document.getElementById('jsonBackupAlertText');
       if (!fileEl || !badgeEl) return;
 
       const fileName = (appData && typeof appData.jsonFileName === 'string') ? appData.jsonFileName.trim() : '';
       const isLoaded = Boolean(appData && appData.jsonActive && fileName);
 
       if (isLoaded) {
-        fileEl.textContent = extractDateOnlyFromFileName(fileName);
+        fileEl.textContent = extractDateTimeFromFileName(fileName);
         badgeEl.className = 'json-status-badge active';
-        badgeEl.textContent = '● 起動中';
+        badgeEl.textContent = '● 読み込み中';
       } else {
-        fileEl.textContent = 'JSON未読み込み';
+        fileEl.textContent = '未読み込み';
         badgeEl.className = 'json-status-badge unloaded';
-        badgeEl.textContent = 'JSON未読み込み';
+        badgeEl.textContent = '未読み込み';
+      }
+
+      const rem = computeBackupReminder(appData);
+      if (alertEl) {
+        if (rem.shouldWarn) {
+          alertEl.classList.add('visible');
+          alertEl.classList.add('overdue');
+          if (alertTextEl) alertTextEl.textContent = rem.bannerText;
+        } else {
+          alertEl.classList.remove('visible');
+          alertEl.classList.remove('overdue');
+        }
       }
     }
 
@@ -2514,11 +2736,17 @@
       const updatedAtVal = (rec && typeof rec.updatedAt === 'number' && !isNaN(rec.updatedAt))
         ? Math.max(0, rec.updatedAt)
         : 0;
+      const lastBackupAtVal = (rec && typeof rec.lastBackupAt === 'number' && !isNaN(rec.lastBackupAt))
+        ? Math.max(0, rec.lastBackupAt)
+        : 0;
+      const backupReminderDaysVal = sanitizeReminderDays(rec && rec.backupReminderDays);
       const jsonFileNameVal = (rec && typeof rec.jsonFileName === 'string') ? rec.jsonFileName.trim() : '';
       const jsonActiveVal = Boolean(rec && rec.jsonActive && jsonFileNameVal);
 
       return {
         updatedAt: updatedAtVal,
+        lastBackupAt: lastBackupAtVal,
+        backupReminderDays: backupReminderDaysVal,
         theme: validTheme,
         jsonFileName: jsonFileNameVal,
         jsonActive: jsonActiveVal,
@@ -2778,7 +3006,15 @@
       return `moto_pit_log_${safeBike}_${y}-${m}-${d}_${hh}${mm}.json`;
     }
 
+    function markBackupRecorded() {
+      appData.lastBackupAt = Date.now();
+      saveData();
+      renderJsonStatusBar();
+      renderBackupMetaUI();
+    }
+
     function triggerJsonBackupDownload(silent = false) {
+      markBackupRecorded();
       const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
       downloadBlob(blob, buildBackupFileName());
       if (!silent) {
@@ -3501,10 +3737,14 @@
         else if (m.colorTone === 'yellow') yellowCount++;
         else greenCount++;
 
-        let driverBadgeText = '📏 距離が近い';
-        if (m.activeDriver === 'shaken') driverBadgeText = '🏛️ 車検時が近い';
-        else if (m.activeDriver === 'oil') driverBadgeText = `🛢️ オイル${m.oilChangeEveryN}回目連動`;
-        else if (m.activeDriver === 'time') driverBadgeText = '📅 時期が近い';
+        let driverBadgeText = '📏 距離基準';
+        if (m.activeDriver === 'shaken') {
+          driverBadgeText = m.colorTone === 'green' ? '🏛️ 車検連動' : '🏛️ 車検時が近い';
+        } else if (m.activeDriver === 'oil') {
+          driverBadgeText = `🛢️ オイル${m.oilChangeEveryN}回目連動`;
+        } else if (m.activeDriver === 'time') {
+          driverBadgeText = m.colorTone === 'green' ? '📅 期間基準' : '📅 時期が近い';
+        }
 
         const oilSyncChip = m.hasOilCycle
           ? `<span class="oil-sync-chip">オイル${m.oilChangeEveryN}回目ごと (${m.oilChangesCount}/${m.oilChangeEveryN}回)</span>`
@@ -3567,7 +3807,7 @@
             detailHintText = `時期が80%超（期限目安: ${m.dueDateStr || '-'} / ${remKmLabel}）`;
           } else {
             statusText = `残 ${m.remainingDays}日${m.hasDistCycle ? ` / ${remKmLabel}` : ''}`;
-            detailHintText = `時期が近い（期限目安: ${m.dueDateStr || '-'} / ${remKmLabel}）`;
+            detailHintText = `期限目安: ${m.dueDateStr || '-'} / ${remKmLabel}`;
           }
         } else {
           if (!m.hasDistCycle) {
@@ -3582,7 +3822,7 @@
             detailHintText = `距離が80%超（目安: ${(m.lastOdo + m.intervalKm).toLocaleString()}km${m.hasShakenTarget ? ` / 車検まで${Math.max(0, m.daysUntilShaken)}日` : ''}）`;
           } else {
             statusText = `残 ${m.remainingKm.toLocaleString()}km${remDayLabel ? ` / ${remDayLabel}` : ''}`;
-            detailHintText = `距離が近い（目安: ${(m.lastOdo + m.intervalKm).toLocaleString()}km${m.hasShakenTarget ? ` / 車検まで${Math.max(0, m.daysUntilShaken)}日` : ''}）`;
+            detailHintText = `交換目安: ${(m.lastOdo + m.intervalKm).toLocaleString()}km${m.hasShakenTarget ? ` / 車検まで${Math.max(0, m.daysUntilShaken)}日` : ''}`;
           }
         }
 
@@ -3883,7 +4123,7 @@
       let anchorFull = null;
       let pendingLiters = 0;
       let partialCount = 0;
-      let prevOdo = null;
+      let maxValidOdo = null;
 
       for (let i = 0; i < sortedAsc.length; i++) {
         const entry = sortedAsc[i];
@@ -3891,10 +4131,11 @@
         const liters = Number(entry.liters) || 0;
         const odo = Number(entry.odo) || 0;
 
-        if (prevOdo !== null && odo < prevOdo) {
+        if (maxValidOdo !== null && odo < maxValidOdo) {
           anomalyMap[entry.id] = 'ODO逆転';
+        } else {
+          maxValidOdo = odo;
         }
-        prevOdo = odo;
 
         if (!anchorFull) {
           if (isFull) {
@@ -4058,14 +4299,12 @@
       closeModal('bikeModal');
 
       if (shouldExportJson) {
-        setTimeout(() => {
-          triggerJsonBackupDownload(false);
-        }, 60);
+        triggerJsonBackupDownload(false);
       }
 
       const updatedStatus = computeShakenStatus(appData.bike);
       if (updatedStatus.alertMessage) {
-        setTimeout(() => alert(updatedStatus.alertMessage), shouldExportJson ? 240 : 80);
+        setTimeout(() => alert(updatedStatus.alertMessage), 120);
       }
     }
 
@@ -4346,6 +4585,7 @@
 
     function openSettingsModal() {
       renderThemeSelector();
+      renderBackupMetaUI();
       openModal('settingsModal');
     }
 
@@ -4396,6 +4636,9 @@
             const nextData = normalizeStoreData(parsed);
             nextData.jsonFileName = actualFileName;
             nextData.jsonActive = Boolean(actualFileName);
+            if (!nextData.lastBackupAt) {
+              nextData.lastBackupAt = Date.now();
+            }
             appData = nextData;
             applyTheme(appData.theme);
             previousOdo = null;
@@ -4419,6 +4662,7 @@
       appData = JSON.parse(JSON.stringify(defaultData));
       appData.jsonFileName = '';
       appData.jsonActive = false;
+      appData.lastBackupAt = 0;
       previousOdo = null;
       applyTheme(appData.theme);
       saveData();
@@ -4453,6 +4697,7 @@
       renderAll();
       await hydrateFromMultiStorageOnStartup();
       checkStartupShakenAlert();
+      checkStartupBackupAlert();
     });
   </script>
 </body>
