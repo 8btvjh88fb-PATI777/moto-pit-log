@@ -2430,7 +2430,7 @@
 
     function selectTheme(themeKey) {
       applyTheme(themeKey);
-      saveData();
+      if (!saveData()) applyTheme(appData.theme);
       renderThemeSelector();
       renderShakenBanner();
       renderConsumables();
@@ -2648,6 +2648,7 @@
           tx.objectStore(IDB_STORE).put(serialized, IDB_RECORD_KEY);
           tx.oncomplete = () => resolve(true);
           tx.onerror = () => resolve(false);
+          tx.onabort = () => resolve(false);
         } catch (e) {
           resolve(false);
         }
@@ -2683,17 +2684,35 @@
     }
 
     function writeLocalStorageSafe(serialized) {
-      let quotaExceeded = false;
+      let storage = null;
+      let previousValue = null;
+      let previousValueRead = false;
+      let writeAttempted = false;
       try {
-        if (window.localStorage) {
-          window.localStorage.setItem(STORAGE_KEY, serialized);
-        }
+        storage = window.localStorage;
+        if (!storage) return false;
+        // 書き込み前の値を控え、検証失敗時に元へ戻せるようにする。
+        previousValue = storage.getItem(STORAGE_KEY);
+        previousValueRead = true;
+        writeAttempted = true;
+        storage.setItem(STORAGE_KEY, serialized);
+        // setItem が例外なく完了し、同じ値を読み戻せることまで確認する。
+        if (storage.getItem(STORAGE_KEY) === serialized) return true;
       } catch (e) {
-        if (e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22)) {
-          quotaExceeded = true;
+        // 下のロールバックを試みてから失敗を返す。
+      }
+
+      // 書き込み後の読み戻しに失敗した場合も、保存先だけ新しい状態に
+      // なってしまわないよう、可能な限り直前の値へ戻す。
+      if (storage && previousValueRead && writeAttempted) {
+        try {
+          if (previousValue === null) storage.removeItem(STORAGE_KEY);
+          else storage.setItem(STORAGE_KEY, previousValue);
+        } catch (rollbackError) {
+          // 保存領域自体が利用不能な場合は、失敗として上位へ返す。
         }
       }
-      return quotaExceeded;
+      return false;
     }
 
     function applyHashMetaFallback(record, meta, hadPersistentStorage) {
@@ -2725,6 +2744,8 @@
     }
 
     let appData = loadData();
+    // 最後に永続保存できた内容。保存失敗時はこの状態へ戻す。
+    let lastPersistedSnapshot = JSON.stringify(appData);
     applyTheme(appData.theme);
     writeHashMeta(appData);
 
@@ -2743,15 +2764,22 @@
 
     function markBackupRecorded() {
       appData.lastBackupAt = Date.now();
-      saveData();
+      const saved = saveData();
       renderJsonStatusBar();
+      return saved;
     }
 
     function triggerJsonBackupDownload(silent = false) {
       const fileName = buildBackupFileName();
+      const previousData = JSON.stringify(appData);
       appData.jsonFileName = fileName;
       appData.jsonActive = true;
-      markBackupRecorded();
+      if (!markBackupRecorded()) {
+        appData = JSON.parse(previousData);
+        renderJsonStatusBar();
+        alert('バックアップ情報を保存できなかったため、JSON出力を中止しました。');
+        return false;
+      }
       const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
       downloadBlob(blob, fileName);
       if (!silent) setOdoBadgeTemporary('保存＆出力 ✓', 1800);
@@ -2786,31 +2814,51 @@
 
     function saveData() {
       hideUndo();
-      const nowTs = Date.now();
-      const candidate = normalizeSingleRecord(appData, appData.theme);
-      candidate.updatedAt = Math.max(nowTs, (appData.updatedAt || 0) + 1);
-      const serialized = JSON.stringify(candidate);
-      const quotaExceeded = writeLocalStorageSafe(serialized);
       const badge = document.getElementById('odoSavedBadge');
-      if (quotaExceeded) {
+      try {
+        const nowTs = Date.now();
+        const candidate = normalizeSingleRecord(appData, appData.theme);
+        candidate.updatedAt = Math.max(nowTs, (Number(appData.updatedAt) || 0) + 1);
+        const serialized = JSON.stringify(candidate);
+
+        // localStorage は通常利用時の主保存先。利用不可・容量超過・書き込み失敗を
+        // すべて失敗として扱い、成功表示を出さない。
+        if (!writeLocalStorageSafe(serialized)) {
+          appData = JSON.parse(lastPersistedSnapshot);
+          if (odoBadgeTimerId) {
+            clearTimeout(odoBadgeTimerId);
+            odoBadgeTimerId = null;
+          }
+          if (badge) {
+            badge.style.color = 'var(--danger)';
+            badge.textContent = '保存失敗 ⚠️';
+          }
+          alert('ブラウザにデータを保存できませんでした。保存容量やブラウザのサイトデータ設定を確認してください。変更内容は取り消しました。');
+          return false;
+        }
+
+        appData = candidate;
+        lastPersistedSnapshot = serialized;
+        lastExplicitSaveAt = candidate.updatedAt;
+        memoryStore[STORAGE_KEY] = JSON.parse(serialized);
+        // IndexedDB は追加の自動バックアップ。主保存先の成功判定とは分ける。
+        void saveToIDB(serialized).catch(() => false);
+        writeHashMeta(appData);
+        setOdoBadgeTemporary('自動保存完了 ✓', 1500);
+        return true;
+      } catch (e) {
+        try { appData = JSON.parse(lastPersistedSnapshot); } catch (_) {}
         if (odoBadgeTimerId) {
           clearTimeout(odoBadgeTimerId);
           odoBadgeTimerId = null;
         }
         if (badge) {
           badge.style.color = 'var(--danger)';
-          badge.textContent = '容量上限 ⚠️';
+          badge.textContent = '保存失敗 ⚠️';
         }
-        alert('ブラウザの保存容量上限に達したため保存できませんでした。写真を削除するか別の画像をお試しください。');
+        alert('データの保存処理でエラーが発生しました。変更内容を取り消しました。');
         return false;
       }
-      appData = candidate;
-      lastExplicitSaveAt = candidate.updatedAt;
-      memoryStore[STORAGE_KEY] = JSON.parse(serialized);
-      void saveToIDB(serialized);
-      writeHashMeta(appData);
-      setOdoBadgeTemporary('自動保存完了 ✓', 1500);
-      return true;
     }
 
     async function findLatestAutoBackupRecord() {
@@ -2839,7 +2887,12 @@
       if (!confirm('ブラウザ内の直近の記録へ戻します。よろしいですか？')) return;
       appData = normalizeSingleRecord(restored, restored.theme);
       applyTheme(appData.theme);
-      saveData();
+      if (!saveData()) {
+        applyTheme(appData.theme);
+        renderAll();
+        alert('保存に失敗したため、自動保存データの復元を取り消しました。');
+        return;
+      }
       renderAll();
       closeModal('settingsModal');
       alert('自動保存データから復元しました。');
@@ -2863,14 +2916,29 @@
         : (lsRec || idbRec);
 
       if (restored && (restored.updatedAt || 0) > lastExplicitSaveAt) {
-        appData = applyHashMetaFallback(restored, hashMeta, hadStorage);
-        applyTheme(appData.theme);
-        const ser = JSON.stringify(appData);
-        writeLocalStorageSafe(ser);
-        memoryStore[STORAGE_KEY] = JSON.parse(ser);
-        await saveToIDB(ser);
-        writeHashMeta(appData);
-        renderAll();
+        const previousSnapshot = lastPersistedSnapshot;
+        const previousData = appData;
+        const restoredData = applyHashMetaFallback(restored, hashMeta, hadStorage);
+        const ser = JSON.stringify(restoredData);
+
+        // 起動時の復元は、localStorage または IndexedDB のどちらかに
+        // 書き込みが確認できた場合だけ確定する。両方失敗した場合は
+        // 画面だけ新しいデータになることを防ぎ、直前の状態へ戻す。
+        const localSaved = writeLocalStorageSafe(ser);
+        const idbSaved = await saveToIDB(ser);
+        if (localSaved || idbSaved) {
+          appData = restoredData;
+          lastPersistedSnapshot = ser;
+          memoryStore[STORAGE_KEY] = JSON.parse(ser);
+          applyTheme(appData.theme);
+          writeHashMeta(appData);
+          renderAll();
+        } else {
+          appData = previousData;
+          lastPersistedSnapshot = previousSnapshot;
+          applyTheme(appData.theme);
+          renderAll();
+        }
       } else if (!hadStorage && hashMeta) {
         appData = applyHashMetaFallback(appData, hashMeta, false);
         applyTheme(appData.theme);
@@ -3185,8 +3253,10 @@
           return;
         }
         appData.bike.odometer = newVal;
-        odoEl.value = String(newVal);
-        saveData();
+        if (!saveData()) {
+          odoEl.value = String(appData.bike.odometer);
+          renderBike();
+        }
         renderConsumables();
       } finally {
         isUpdatingOdo = false;
@@ -3451,7 +3521,11 @@
         });
       }
 
-      if (saveData()) showUndo('完了を記録しました', before);
+      if (!saveData()) {
+        renderAll();
+        return;
+      }
+      showUndo('完了を記録しました', before);
       renderAll();
       closeModal('completeConsModal');
     }
@@ -3504,7 +3578,12 @@
       });
 
       if (addedCount > 0) {
-        saveData();
+        // 保存に失敗した場合は saveData() が直前のデータへ戻す。
+        // モーダルを閉じず、登録内容を確認して再操作できるようにする。
+        if (!saveData()) {
+          renderConsumables();
+          return;
+        }
         renderConsumables();
       }
       closeModal('presetModal');
@@ -3872,24 +3951,38 @@
         return;
       }
 
+      // 保存に失敗した場合に編集内容が画面上だけ残らないよう、変更前の状態を保持する。
+      const before = JSON.stringify(appData);
       if (editId) {
         const item = appData.consumables.find(c => c.id === editId);
-        if (item) Object.assign(item, { name, interval, intervalMonths, oilChangeEveryN, syncWithShaken, lastOdo, lastDate });
+        if (!item) {
+          alert('編集対象の消耗品が見つかりません。画面を更新してやり直してください。');
+          return;
+        }
+        Object.assign(item, { name, interval, intervalMonths, oilChangeEveryN, syncWithShaken, lastOdo, lastDate });
       } else {
         appData.consumables.push({ id: 'c_' + Date.now(), name, interval, intervalMonths, oilChangeEveryN, syncWithShaken, lastOdo, lastDate });
       }
-      saveData();
+      if (!saveData()) {
+        appData = JSON.parse(before);
+        renderConsumables();
+        return;
+      }
       renderConsumables();
       closeModal('consumableModal');
     }
 
     function deleteConsumable(id) {
       if (!confirm('この消耗品項目を削除しますか？')) return;
-      closeModal('consumableModal');
       const before = JSON.stringify(appData);
       appData.consumables = appData.consumables.filter(c => c.id !== id);
-      if (saveData()) showUndo('消耗品項目を削除しました', before);
+      if (!saveData()) {
+        renderConsumables();
+        return;
+      }
+      showUndo('消耗品項目を削除しました', before);
       renderConsumables();
+      closeModal('consumableModal');
     }
 
     function openMaintModal(editId = '') {
@@ -3963,17 +4056,22 @@
       }
       const saved = saveData();
       renderAll();
+      if (!saved) return;
       closeModal('maintModal');
-      if (saved && resetCount) showUndo(`記録を追加し、消耗品${resetCount}件をリセットしました`, before);
+      if (resetCount) showUndo(`記録を追加し、消耗品${resetCount}件をリセットしました`, before);
     }
 
     function deleteMaintenance(id) {
       if (!confirm('この整備記録を削除しますか？')) return;
-      closeModal('maintModal');
       const before = JSON.stringify(appData);
       appData.maintenance = appData.maintenance.filter(m => m.id !== id);
-      if (saveData()) showUndo('整備記録を削除しました', before);
+      if (!saveData()) {
+        renderAll();
+        return;
+      }
+      showUndo('整備記録を削除しました', before);
       renderAll();
+      closeModal('maintModal');
     }
 
     function fuelGrade(type) {
@@ -4136,19 +4234,27 @@
       }
       const saved = saveData();
       renderAll();
+      if (!saved) {
+        setFuelMessage('保存に失敗しました。入力内容を確認して、もう一度お試しください。');
+        return;
+      }
       closeModal('fuelModal');
       switchTab('fuel');
-      if (saved) showUndo(editId ? '給油記録を更新しました' : `給油を記録しました（${date}）`, before);
+      showUndo(editId ? '給油記録を更新しました' : `給油を記録しました（${date}）`, before);
       setTimeout(() => revealFuelItem(savedId), 400);
     }
 
     function deleteFuel(id) {
       if (!confirm('この給油記録を削除しますか？')) return;
-      closeModal('fuelModal');
       const before = JSON.stringify(appData);
       appData.fuel = appData.fuel.filter(f => f.id !== id);
-      if (saveData()) showUndo('給油記録を削除しました', before);
+      if (!saveData()) {
+        renderAll();
+        return;
+      }
+      showUndo('給油記録を削除しました', before);
       renderAll();
+      closeModal('fuelModal');
     }
 
     async function copyBuildFingerprint() {
@@ -4238,9 +4344,17 @@
             nextData.jsonFileName = actualFileName;
             nextData.jsonActive = Boolean(actualFileName);
             if (!nextData.lastBackupAt) nextData.lastBackupAt = Date.now();
+            const previousData = JSON.stringify(appData);
             appData = nextData;
             applyTheme(appData.theme);
-            saveData();
+            if (!saveData()) {
+              appData = JSON.parse(previousData);
+              applyTheme(appData.theme);
+              renderAll();
+              alert('保存に失敗したため、バックアップの読み込みを取り消しました。ブラウザの保存容量を確認してください。');
+              event.target.value = '';
+              return;
+            }
             renderAll();
             closeModal('settingsModal');
             alert(`「${actualFileName}」を読み込みました。`);
@@ -4257,12 +4371,19 @@
 
     function resetAllData() {
       if (!confirm('すべての記録を最初の状態に戻します。\nブラウザの自動保存からは元に戻せません。\n\nバックアップを保存していない場合は「キャンセル」を押して、先に保存してください。\n\nリセットしますか？')) return;
+      const previousData = JSON.stringify(appData);
       appData = JSON.parse(JSON.stringify(defaultData));
       appData.jsonFileName = '';
       appData.jsonActive = false;
       appData.lastBackupAt = 0;
       applyTheme(appData.theme);
-      saveData();
+      if (!saveData()) {
+        appData = JSON.parse(previousData);
+        applyTheme(appData.theme);
+        renderAll();
+        alert('保存に失敗したため、初期化を取り消しました。元の記録は画面上に戻しています。ブラウザの保存容量を確認してください。');
+        return;
+      }
       renderAll();
       closeModal('settingsModal');
     }
