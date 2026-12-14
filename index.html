@@ -1,6 +1,6 @@
 <!--
 ================================================================================
-  MOTO PIT LOG - GARAGE EDITION
+  MOTO PIT LOG - GARAGE EDITION (PWA)
   Created by : マコト🏍
   Distribution: Free distribution permitted (Credit to マコト🏍 appreciated)
 ================================================================================
@@ -9,13 +9,15 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="MOTO PIT LOG">
   <meta name="theme-color" content="#0f1115">
   <meta name="author" content="マコト🏍">
   <meta name="copyright" content="Copyright (c) マコト🏍. Free to distribute (Non-commercial / Attribution requested).">
+  <link id="pwaManifestLink" rel="manifest">
   <title>MOTO PIT LOG - バイク整備・消耗品・燃費管理</title>
   <style>
     :root {
@@ -1546,7 +1548,7 @@
       <div class="brand">
         <div class="brand-title">
           <span>MOTO PIT LOG</span>
-          <span class="brand-badge">GARAGE</span>
+          <span class="brand-badge">GARAGE · PWA</span>
         </div>
         <div class="created-date" id="headerCreatedDate">作成者: マコト🏍</div>
       </div>
@@ -2075,14 +2077,18 @@
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-box">
       <div class="modal-header">
-        <div class="modal-title">テーマ・バックアップ・設定</div>
+        <div class="modal-title">テーマ・PWA・バックアップ設定</div>
         <button type="button" class="icon-btn" onclick="closeModal('settingsModal')">✕</button>
       </div>
 
       <div class="info-guide-card">
         <div>
           <div class="info-guide-block-title">【概要】</div>
-          <p class="info-guide-text">愛車登録・ODO管理・消耗品サイクル・整備履歴・燃費と維持費の記録をブラウザ上で使えます。</p>
+          <p class="info-guide-text">愛車登録・ODO管理・消耗品サイクル・整備履歴・燃費と維持費の記録をブラウザ・オフライン環境で使えます。</p>
+        </div>
+        <div id="pwaInstallRow">
+          <button type="button" class="btn btn-secondary data-action-btn" id="pwaInstallBtn" onclick="triggerPwaInstall()">📲 ホーム画面に追加 / インストール</button>
+          <p class="data-action-desc" id="pwaStatusDesc" style="margin-top:4px;">HTTPS環境（GitHub Pages等）でアプリとしてインストールできます。</p>
         </div>
       </div>
 
@@ -2152,6 +2158,138 @@
     let lastExplicitSaveAt = 0;
     let odoBadgeTimerId = null;
     let isUpdatingOdo = false;
+    let deferredInstallPrompt = null;
+
+    function buildPwaIconSvgDataUrl(accentHex = '#84cc16') {
+      const safeColor = /^#[0-9a-fA-F]{6}$/.test(accentHex) ? accentHex : '#84cc16';
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+        <rect width="192" height="192" rx="40" fill="#0f1115"/>
+        <rect x="10" y="10" width="172" height="172" rx="32" fill="none" stroke="${safeColor}" stroke-width="4" stroke-opacity="0.45"/>
+        <circle cx="52" cy="128" r="24" fill="none" stroke="${safeColor}" stroke-width="8"/>
+        <circle cx="140" cy="128" r="24" fill="none" stroke="${safeColor}" stroke-width="8"/>
+        <path d="M52 128 L88 128 L112 92 L140 128 M88 128 L76 86 L108 86 L124 72 L142 74" fill="none" stroke="#f1f5f9" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="96" y="48" text-anchor="middle" fill="${safeColor}" font-family="sans-serif" font-size="22" font-weight="800">PIT LOG</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function syncPwaManifest(accentHex = '#84cc16') {
+      const linkEl = document.getElementById('pwaManifestLink');
+      if (!linkEl) return;
+      const iconUrl = buildPwaIconSvgDataUrl(accentHex);
+      const manifest = {
+        name: 'MOTO PIT LOG - GARAGE EDITION',
+        short_name: 'MOTO PIT LOG',
+        description: 'バイク整備・消耗品サイクル・給油燃費・維持費管理アプリ',
+        start_url: window.location.pathname || './',
+        scope: window.location.pathname ? new URL('./', window.location.href).pathname : './',
+        display: 'standalone',
+        background_color: '#0f1115',
+        theme_color: '#0f1115',
+        lang: 'ja',
+        icons: [
+          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+      if (linkEl.dataset.blobUrl) {
+        try { URL.revokeObjectURL(linkEl.dataset.blobUrl); } catch (_) {}
+      }
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const blobUrl = URL.createObjectURL(blob);
+      linkEl.href = blobUrl;
+      linkEl.dataset.blobUrl = blobUrl;
+    }
+
+    function updatePwaInstallUi() {
+      const btn = document.getElementById('pwaInstallBtn');
+      const desc = document.getElementById('pwaStatusDesc');
+      if (!btn || !desc) return;
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone) {
+        btn.textContent = '✓ アプリとして起動中';
+        btn.disabled = true;
+        desc.textContent = 'ホーム画面・アプリウィンドウで動作しています。';
+        return;
+      }
+      btn.disabled = false;
+      if (deferredInstallPrompt) {
+        btn.textContent = '📲 この端末にインストール';
+        desc.textContent = 'タップするとインストール確認ダイアログを表示します。';
+      } else {
+        btn.textContent = '📲 ホーム画面への追加方法を表示';
+        desc.textContent = 'iPhoneは共有ボタン→「ホーム画面に追加」、PC/Androidはブラウザメニューから追加できます。';
+      }
+    }
+
+    async function triggerPwaInstall() {
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+        } catch (_) {}
+        deferredInstallPrompt = null;
+        updatePwaInstallUi();
+        return;
+      }
+      alert(
+        '【ホーム画面・アプリへの追加方法】\n' +
+        '・iPhone / iPad (Safari): 下部または上部の「共有」ボタン →「ホーム画面に追加」\n' +
+        '・Android (Chrome): 右上の「︙」→「ホーム画面に追加」または「アプリをインストール」\n' +
+        '・PC (Chrome / Edge): アドレスバー右側のインストールアイコン、またはメニューから追加\n\n' +
+        '※ HTTPS（GitHub Pages等）で開くとオフライン利用にも対応します。'
+      );
+    }
+
+    function registerServiceWorkerIfSupported() {
+      if (!('serviceWorker' in navigator)) return;
+      if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+        return;
+      }
+      const swCode = `
+        const CACHE_NAME = 'moto-pit-log-pwa-v1';
+        self.addEventListener('install', (event) => {
+          event.waitUntil(
+            caches.open(CACHE_NAME).then((cache) => cache.add(self.registration.scope || './')).catch(() => {})
+          );
+          self.skipWaiting();
+        });
+        self.addEventListener('activate', (event) => {
+          event.waitUntil(
+            caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).catch(() => {})
+          );
+          self.clients.claim();
+        });
+        self.addEventListener('fetch', (event) => {
+          if (event.request.method !== 'GET') return;
+          event.respondWith(
+            fetch(event.request).then((res) => {
+              if (res && res.ok && new URL(event.request.url).origin === self.location.origin) {
+                const copy = res.clone();
+                caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+              }
+              return res;
+            }).catch(() => caches.match(event.request).then((cached) => cached || caches.match(self.registration.scope || './')))
+          );
+        });
+      `;
+      try {
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      } catch (_) {}
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updatePwaInstallUi();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      updatePwaInstallUi();
+    });
 
     function formatCurrentDateTime(dateObj = new Date()) {
       const d = dateObj instanceof Date ? dateObj : new Date();
@@ -2426,6 +2564,7 @@
       root.style.setProperty('--accent-soft-bg', t.softBg);
       root.style.setProperty('--accent-on-text', t.onText);
       if (appData) appData.theme = key;
+      syncPwaManifest(t.accent);
     }
 
     function selectTheme(themeKey) {
@@ -2691,26 +2830,18 @@
       try {
         storage = window.localStorage;
         if (!storage) return false;
-        // 書き込み前の値を控え、検証失敗時に元へ戻せるようにする。
         previousValue = storage.getItem(STORAGE_KEY);
         previousValueRead = true;
         writeAttempted = true;
         storage.setItem(STORAGE_KEY, serialized);
-        // setItem が例外なく完了し、同じ値を読み戻せることまで確認する。
         if (storage.getItem(STORAGE_KEY) === serialized) return true;
-      } catch (e) {
-        // 下のロールバックを試みてから失敗を返す。
-      }
+      } catch (e) {}
 
-      // 書き込み後の読み戻しに失敗した場合も、保存先だけ新しい状態に
-      // なってしまわないよう、可能な限り直前の値へ戻す。
       if (storage && previousValueRead && writeAttempted) {
         try {
           if (previousValue === null) storage.removeItem(STORAGE_KEY);
           else storage.setItem(STORAGE_KEY, previousValue);
-        } catch (rollbackError) {
-          // 保存領域自体が利用不能な場合は、失敗として上位へ返す。
-        }
+        } catch (rollbackError) {}
       }
       return false;
     }
@@ -2744,7 +2875,6 @@
     }
 
     let appData = loadData();
-    // 最後に永続保存できた内容。保存失敗時はこの状態へ戻す。
     let lastPersistedSnapshot = JSON.stringify(appData);
     applyTheme(appData.theme);
     writeHashMeta(appData);
@@ -2821,8 +2951,6 @@
         candidate.updatedAt = Math.max(nowTs, (Number(appData.updatedAt) || 0) + 1);
         const serialized = JSON.stringify(candidate);
 
-        // localStorage は通常利用時の主保存先。利用不可・容量超過・書き込み失敗を
-        // すべて失敗として扱い、成功表示を出さない。
         if (!writeLocalStorageSafe(serialized)) {
           appData = JSON.parse(lastPersistedSnapshot);
           if (odoBadgeTimerId) {
@@ -2841,7 +2969,6 @@
         lastPersistedSnapshot = serialized;
         lastExplicitSaveAt = candidate.updatedAt;
         memoryStore[STORAGE_KEY] = JSON.parse(serialized);
-        // IndexedDB は追加の自動バックアップ。主保存先の成功判定とは分ける。
         void saveToIDB(serialized).catch(() => false);
         writeHashMeta(appData);
         setOdoBadgeTemporary('自動保存完了 ✓', 1500);
@@ -2921,9 +3048,6 @@
         const restoredData = applyHashMetaFallback(restored, hashMeta, hadStorage);
         const ser = JSON.stringify(restoredData);
 
-        // 起動時の復元は、localStorage または IndexedDB のどちらかに
-        // 書き込みが確認できた場合だけ確定する。両方失敗した場合は
-        // 画面だけ新しいデータになることを防ぎ、直前の状態へ戻す。
         const localSaved = writeLocalStorageSafe(ser);
         const idbSaved = await saveToIDB(ser);
         if (localSaved || idbSaved) {
@@ -3578,8 +3702,6 @@
       });
 
       if (addedCount > 0) {
-        // 保存に失敗した場合は saveData() が直前のデータへ戻す。
-        // モーダルを閉じず、登録内容を確認して再操作できるようにする。
         if (!saveData()) {
           renderConsumables();
           return;
@@ -3835,6 +3957,7 @@
       renderConsumables();
       renderMaintenance();
       renderFuel();
+      updatePwaInstallUi();
     }
 
     function openModal(id) {
@@ -3951,7 +4074,6 @@
         return;
       }
 
-      // 保存に失敗した場合に編集内容が画面上だけ残らないよう、変更前の状態を保持する。
       const before = JSON.stringify(appData);
       if (editId) {
         const item = appData.consumables.find(c => c.id === editId);
@@ -4261,7 +4383,7 @@
       const nowStr = formatCurrentDateTime(new Date());
       renderCreatedDateLabels();
       const previewEl = document.getElementById('buildHashPreview');
-      const payload = `MOTO PIT LOG|Creator:マコト🏍|Created:${nowStr}|App:moto_pit_log_v8_single_bike`;
+      const payload = `MOTO PIT LOG|Creator:マコト🏍|Created:${nowStr}|App:moto_pit_log_v8_single_bike_pwa`;
       let digestHex = '';
       try {
         if (window.crypto && window.crypto.subtle) {
@@ -4294,6 +4416,7 @@
     function openSettingsModal() {
       renderThemeSelector();
       renderCreatedDateLabels();
+      updatePwaInstallUi();
       openModal('settingsModal');
     }
 
@@ -4408,6 +4531,7 @@
     });
 
     document.addEventListener('DOMContentLoaded', async () => {
+      registerServiceWorkerIfSupported();
       renderAll();
       await hydrateFromMultiStorageOnStartup();
       checkStartupShakenAlert();
