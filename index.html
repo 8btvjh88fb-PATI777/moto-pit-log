@@ -454,7 +454,7 @@
 
     .desktop-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: 76px repeat(3, 1fr);
       gap: 8px;
     }
 
@@ -473,6 +473,17 @@
       background: var(--accent-dim);
       border-color: var(--accent);
       color: var(--accent);
+    }
+
+    .tab-btn.settings-tab-btn {
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      padding: 0 8px;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
     }
 
     @media (max-width: 640px) {
@@ -559,7 +570,7 @@
         background: #13161b;
         border-top: 1px solid var(--border-color);
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(4, 1fr);
         padding-bottom: var(--safe-bottom);
         z-index: 60;
       }
@@ -574,7 +585,7 @@
         align-items: center;
         justify-content: center;
         gap: 2px;
-        font-size: 0.8rem;
+        font-size: 0.76rem;
         font-weight: 800;
         cursor: pointer;
       }
@@ -1552,7 +1563,6 @@
         </div>
         <div class="created-date" id="headerCreatedDate">作成者: マコト🏍</div>
       </div>
-      <button type="button" class="icon-btn" onclick="openSettingsModal()" aria-label="設定">⚙️</button>
     </div>
   </header>
 
@@ -1625,6 +1635,7 @@
     </section>
 
     <div class="desktop-tabs">
+      <button type="button" class="tab-btn settings-tab-btn" onclick="openSettingsModal()" aria-label="設定">⚙ 設定</button>
       <button type="button" class="tab-btn active" data-tab="consumables" onclick="switchTab('consumables')">🔧 消耗品</button>
       <button type="button" class="tab-btn" data-tab="maintenance" onclick="switchTab('maintenance')">📝 整備履歴</button>
       <button type="button" class="tab-btn" data-tab="fuel" onclick="switchTab('fuel')">⛽ 給油・燃費</button>
@@ -1732,6 +1743,10 @@
   </div>
 
   <nav class="bottom-nav">
+    <button type="button" class="bottom-nav-btn" onclick="openSettingsModal()" aria-label="設定">
+      <span class="bottom-nav-icon">⚙</span>
+      <span>設定</span>
+    </button>
     <button type="button" class="bottom-nav-btn active" data-tab="consumables" onclick="switchTab('consumables')">
       <span class="bottom-nav-icon">🔧</span>
       <span>消耗品</span>
@@ -3207,7 +3222,7 @@
       document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
       const target = document.getElementById('tab-' + tabName);
       if (target) target.classList.add('active');
-      document.querySelectorAll('.tab-btn, .bottom-nav-btn').forEach(btn => {
+      document.querySelectorAll('.tab-btn[data-tab], .bottom-nav-btn[data-tab]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tab === tabName);
       });
       renderJsonStatusBar();
