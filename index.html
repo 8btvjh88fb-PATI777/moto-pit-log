@@ -2145,7 +2145,7 @@
       <div class="data-action-list">
         <div class="data-action-item">
           <button type="button" class="btn btn-primary data-action-btn" onclick="exportJSON()">📥 バックアップを保存する</button>
-          <p class="data-action-desc">今の記録をJSONファイルとして保存します。</p>
+          <p class="data-action-desc" id="backupSaveDesc">今の記録をJSONファイルとして保存します。</p>
         </div>
 
         <div class="data-action-item">
@@ -2197,6 +2197,7 @@
 
   <script>
     const CREATED_AT_LABEL = '2026-12-15 12:33';
+    const APP_BACKUP_SKIP_MESSAGE = 'アプリ版は自動保存されるので、バックアップはいりません';
     const STORAGE_KEY = 'moto_pit_log_v8';
     const PREV_STORAGE_KEYS = ['moto_pit_log_v7', 'moto_pit_log_v6', 'moto_pit_log_v5', 'moto_pit_log_v4', 'moto_pit_log_v3'];
     const IDB_NAME = 'MotoPitLogDB';
@@ -2225,6 +2226,21 @@
     let undoSnapshot = null;
     let undoTimerId = null;
     const openFolds = new Set();
+
+    function isStandaloneAppMode() {
+      return Boolean(
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true
+      );
+    }
+
+    function updateStandaloneBackupUi() {
+      const descEl = document.getElementById('backupSaveDesc');
+      if (!descEl) return;
+      descEl.textContent = isStandaloneAppMode()
+        ? APP_BACKUP_SKIP_MESSAGE
+        : '今の記録をJSONファイルとして保存します。';
+    }
 
     function normalizeFullWidthDigits(raw) {
       return String(raw || '')
@@ -2369,8 +2385,9 @@
     function updatePwaInstallUi() {
       const btn = document.getElementById('pwaInstallBtn');
       const desc = document.getElementById('pwaStatusDesc');
+      updateStandaloneBackupUi();
       if (!btn || !desc) return;
-      const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+      const isStandalone = isStandaloneAppMode();
       if (isStandalone) {
         btn.textContent = '✓ アプリとして起動中';
         btn.disabled = true;
@@ -4891,6 +4908,10 @@
     }
 
     function exportJSON() {
+      if (isStandaloneAppMode()) {
+        alert(APP_BACKUP_SKIP_MESSAGE);
+        return;
+      }
       triggerJsonBackupDownload(false);
     }
 
