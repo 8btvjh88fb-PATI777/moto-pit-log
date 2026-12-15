@@ -2406,11 +2406,24 @@
     function registerServiceWorkerIfSupported() {
       // HTTPS（または localhost）で公開した場合のみ。同じ場所に sw.js が必要
       if (!('serviceWorker' in navigator) || !window.isSecureContext || !/^https?:$/.test(window.location.protocol)) return;
-      navigator.serviceWorker.register('./sw.js')
-        .then(() => navigator.serviceWorker.ready)
+      const pageKey = window.location.origin + window.location.pathname;
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+        .then((reg) => {
+          const checkUpdate = () => {
+            if (navigator.onLine && typeof reg.update === 'function') {
+              reg.update().catch(() => {});
+            }
+          };
+          checkUpdate();
+          window.addEventListener('online', checkUpdate);
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') checkUpdate();
+          });
+          return navigator.serviceWorker.ready;
+        })
         // 初回表示は Service Worker を通らないので、このページをここで保存する
         .then(() => window.caches.open(SW_CACHE_NAME))
-        .then(cache => cache.add(window.location.pathname))
+        .then(cache => cache.add(pageKey))
         .catch(() => {});
     }
 
