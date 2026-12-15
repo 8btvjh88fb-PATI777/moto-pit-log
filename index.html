@@ -1148,6 +1148,14 @@
       border-color: var(--accent);
     }
 
+    /* input[type="number"] の共通指定より優先させる */
+    input.odo-input[type="number"] {
+      color: var(--accent);
+      font-size: 1.45rem;
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+
     .form-group {
       margin-bottom: 12px;
     }
@@ -1188,6 +1196,15 @@
       height: 18px;
       accent-color: var(--accent);
       flex-shrink: 0;
+    }
+
+    /* .form-group label の指定より優先させ、チェックと文字を横並びにする */
+    .form-group label.checkbox-inline {
+      display: flex;
+      font-size: 0.84rem;
+      font-weight: 400;
+      color: var(--text-primary);
+      margin-bottom: 0;
     }
 
     .fuel-fill-choice-group {
@@ -1345,6 +1362,13 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+    }
+
+    .history-row {
+      width: 100%;
+      text-align: left;
+      color: var(--text-primary);
+      font-family: inherit;
     }
 
     .modal-delete-btn {
@@ -2139,7 +2163,7 @@
 
         <div class="data-action-item">
           <button type="button" class="btn btn-subtle-utility" onclick="restoreLatestAutoBackup()">↩ ブラウザの自動保存から戻す</button>
-          <p class="data-action-desc">ブラウザ内に残っている直近の記録へ戻します。</p>
+          <p class="data-action-desc">ブラウザ内に残っている過去の記録（最大20件）から選んで戻します。</p>
         </div>
 
       </div>
@@ -2159,12 +2183,25 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">↩ 戻す記録を選ぶ</div>
+        <button type="button" class="icon-btn" onclick="closeModal('historyModal')">✕</button>
+      </div>
+      <div class="preset-list" id="historyList"></div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'moto_pit_log_v8';
     const PREV_STORAGE_KEYS = ['moto_pit_log_v7', 'moto_pit_log_v6', 'moto_pit_log_v5', 'moto_pit_log_v4', 'moto_pit_log_v3'];
     const IDB_NAME = 'MotoPitLogDB';
     const IDB_STORE = 'pit_store';
     const IDB_RECORD_KEY = 'current_state';
+    const IDB_HISTORY_KEY = 'history';
+    const HISTORY_LIMIT = 20;
+    const SW_CACHE_NAME = 'moto-pit-log-v1';
     const HASH_PREFIX = '#mpl=';
     const SHAKEN_ALERT_DAYS = 30;
     const BACKUP_REMIND_DAYS = 30;
@@ -2362,12 +2399,19 @@
         '・iPhone / iPad (Safari): 下部または上部の「共有」ボタン →「ホーム画面に追加」\n' +
         '・Android (Chrome): 右上の「︙」→「ホーム画面に追加」または「アプリをインストール」\n' +
         '・PC (Chrome / Edge): アドレスバー右側のインストールアイコン、またはメニューから追加\n\n' +
-        '※ HTTPS（GitHub Pages等）で開くとオフライン利用にも対応します。'
+        '※ HTTPS（GitHub Pages等）で sw.js を同じ場所に置いて公開すると、オフラインでも起動できます。'
       );
     }
 
     function registerServiceWorkerIfSupported() {
-      return;
+      // HTTPS（または localhost）で公開した場合のみ。同じ場所に sw.js が必要
+      if (!('serviceWorker' in navigator) || !window.isSecureContext || !/^https?:$/.test(window.location.protocol)) return;
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => navigator.serviceWorker.ready)
+        // 初回表示は Service Worker を通らないので、このページをここで保存する
+        .then(() => window.caches.open(SW_CACHE_NAME))
+        .then(cache => cache.add(window.location.pathname))
+        .catch(() => {});
     }
 
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -2958,6 +3002,37 @@
       });
     }
 
+    // 過去の記録（新しい順）。読み出しと書き込みを1つのトランザクションで行う
+    async function updateHistory(change) {
+      const db = await openIDB();
+      if (!db) return false;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          const store = tx.objectStore(IDB_STORE);
+          const req = store.get(IDB_HISTORY_KEY);
+          req.onsuccess = () => store.put(change(Array.isArray(req.result) ? req.result : []), IDB_HISTORY_KEY);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+          tx.onabort = () => resolve(false);
+        } catch (e) {
+          resolve(false);
+        }
+      });
+    }
+
+    async function loadHistory() {
+      let entries = [];
+      await updateHistory(list => (entries = list));
+      return entries;
+    }
+
+    // 記録の中身だけを比較する（保存時刻などは無視する）
+    function contentKey(record) {
+      const r = normalizeSingleRecord(record, record && record.theme);
+      return JSON.stringify([r.bike, r.consumables, r.maintenance, r.fuel]);
+    }
+
     function readLocalStorageRaw() {
       try {
         if (!window.localStorage) return null;
@@ -3101,7 +3176,7 @@
       updateModalPhotoStatus();
     }
 
-    function saveData({ silent = false } = {}) {
+    function saveData({ silent = false, keepHistory = true } = {}) {
       hideUndo();
       const badge = document.getElementById('odoSavedBadge');
       try {
@@ -3122,6 +3197,12 @@
           }
           if (!silent) alert('ブラウザにデータを保存できませんでした。保存容量やブラウザのサイトデータ設定を確認してください。変更内容は取り消しました。');
           return false;
+        }
+
+        const previous = parseStoredRecord(lastPersistedSnapshot);
+        if (keepHistory && previous && previous.updatedAt > 0 && contentKey(previous) !== contentKey(candidate)) {
+          const previousJson = lastPersistedSnapshot;
+          void updateHistory(list => [previousJson, ...list].slice(0, HISTORY_LIMIT));
         }
 
         appData = candidate;
@@ -3158,24 +3239,49 @@
       return lsRec || idbRec || null;
     }
 
+    let historyChoices = [];
+
     async function restoreLatestAutoBackup() {
-      const restored = await findLatestAutoBackupRecord();
-      if (!restored) {
-        alert('復元できる自動保存データが見つかりませんでした。');
+      const latest = await findLatestAutoBackupRecord();
+      const older = (await loadHistory()).map(parseStoredRecord);
+      const seen = new Set([contentKey(appData)]);
+      historyChoices = [latest, ...older].filter(record => {
+        if (!record) return false;
+        const key = contentKey(record);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      if (!historyChoices.length) {
+        alert('戻せる過去の記録がありません。記録を変更すると、変更前の内容がここに残ります。');
         return;
       }
-      if (!confirm('ブラウザ内の直近の記録へ戻します。よろしいですか？')) return;
+      document.getElementById('historyList').innerHTML = historyChoices.map((r, i) => `
+        <button type="button" class="preset-row history-row" onclick="restoreFromHistory(${i})">
+          <div>
+            <div class="preset-title">${escapeHtml(formatCurrentDateTime(new Date(r.updatedAt)))} の記録</div>
+            <div class="preset-sub">${escapeHtml(r.bike.name)} · ODO ${r.bike.odometer.toLocaleString()} km</div>
+            <div class="preset-sub">整備 ${r.maintenance.length}件 · 給油 ${r.fuel.length}件 · 消耗品 ${r.consumables.length}件</div>
+          </div>
+        </button>`).join('');
+      openModal('historyModal');
+    }
+
+    function restoreFromHistory(index) {
+      const record = historyChoices[index];
+      if (!record) return;
+      if (!confirm(`${formatCurrentDateTime(new Date(record.updatedAt))} の記録へ戻します。よろしいですか？`)) return;
       const previousSnapshot = JSON.stringify(appData);
-      appData = normalizeSingleRecord(restored, restored.theme);
+      appData = normalizeSingleRecord(record, record.theme);
       applyTheme(appData.theme);
       if (!saveData()) {
         rollbackFromSnapshot(previousSnapshot, { render: true });
-        alert('保存に失敗したため、自動保存データの復元を取り消しました。');
         return;
       }
       renderAll();
+      closeModal('historyModal');
       closeModal('settingsModal');
-      alert('自動保存データから復元しました。');
+      showUndo('過去の記録に戻しました', previousSnapshot);
     }
 
     async function hydrateFromMultiStorageOnStartup() {
@@ -3503,8 +3609,9 @@
       document.getElementById('displayVehicleKind').textContent = appData.bike.kind || 'バイク';
       renderBikePhoto();
       const odoEl = document.getElementById('odoInput');
-      if (odoEl && document.activeElement !== odoEl) {
-        odoEl.value = String(Math.max(0, parseSafeInt(appData.bike.odometer, 0) || 0));
+      // 入力中（値を書き換えた後）でなければ最新の値を表示する。defaultValue は最後に表示した値
+      if (odoEl && (document.activeElement !== odoEl || odoEl.value === odoEl.defaultValue)) {
+        odoEl.defaultValue = odoEl.value = String(Math.max(0, parseSafeInt(appData.bike.odometer, 0) || 0));
       }
       document.getElementById('specTire').textContent = appData.bike.specTire || '-';
       document.getElementById('specOil').textContent = appData.bike.specOil || '-';
@@ -3522,7 +3629,8 @@
         odoEl.value = String(current);
         return;
       }
-      if (newVal === current) {
+      // 利用者が書き換えていない値は保存しない
+      if (newVal === current || odoEl.value === odoEl.defaultValue) {
         odoEl.value = String(current);
         return;
       }
@@ -3538,6 +3646,7 @@
           rollbackFromSnapshot(before, { render: true });
           return;
         }
+        odoEl.defaultValue = odoEl.value = String(newVal);
         renderConsumables();
       } finally {
         isUpdatingOdo = false;
@@ -3759,6 +3868,24 @@
       openModal('completeConsModal');
     }
 
+    // 満了日の2か月前〜満了日に受けた場合は満了日から2年、それ以外は受検日から2年（の前日）
+    function computeRenewedShakenDate(currentStr, doneStr) {
+      const done = parseLocalDateStart(doneStr);
+      if (!done) return '';
+      const fromDone = parseLocalDateStart(addMonthsToDateStr(doneStr, 24));
+      fromDone.setDate(fromDone.getDate() - 1);
+      const current = parseLocalDateStart(currentStr);
+      if (current) {
+        const y = current.getFullYear();
+        const m = current.getMonth() - 2;
+        const windowStart = new Date(y, m, Math.min(current.getDate(), new Date(y, m + 1, 0).getDate()));
+        if (done >= windowStart && done <= current) return addMonthsToDateStr(currentStr, 24);
+        // すでに更新済みの日付は縮めない（同じ車検で複数の項目を完了した場合）
+        if (current >= fromDone) return currentStr;
+      }
+      return formatCurrentDateTime(fromDone).slice(0, 10);
+    }
+
     function submitCompleteConsumable() {
       if (isBlankInput('completeConsOdo')) return;
       const id = document.getElementById('completeConsId').value;
@@ -3780,13 +3907,8 @@
 
       let renewedDateStr = '';
       if (shouldRenewShaken) {
-        const currentShakenObj = parseLocalDateStart(appData.bike.shakenDate);
-        const doneObj = parseLocalDateStart(doneDate) || parseLocalDateStart(todayStr());
-        const baseShaken = (currentShakenObj && doneObj && currentShakenObj.getTime() > doneObj.getTime())
-          ? appData.bike.shakenDate
-          : doneDate;
-        const nextShaken = addMonthsToDateStr(baseShaken, 24);
-        if (nextShaken) {
+        const nextShaken = computeRenewedShakenDate(appData.bike.shakenDate, doneDate);
+        if (nextShaken && nextShaken !== appData.bike.shakenDate) {
           appData.bike.shakenDate = nextShaken;
           renewedDateStr = nextShaken;
         }
@@ -4802,6 +4924,10 @@
             if (!nextData.lastBackupAt && nextData.updatedAt) {
               nextData.lastBackupAt = nextData.updatedAt;
             }
+            if (!confirm(`「${actualFileName}」を読み込むと、今の記録は置き換わります。\n（整備 ${nextData.maintenance.length}件・給油 ${nextData.fuel.length}件・消耗品 ${nextData.consumables.length}件）\n\n読み込みますか？`)) {
+              event.target.value = '';
+              return;
+            }
             const previousData = JSON.stringify(appData);
             appData = nextData;
             applyTheme(appData.theme);
@@ -4814,6 +4940,7 @@
             renderAll();
             closeModal('settingsModal');
             alert(`「${actualFileName}」を読み込みました。`);
+            showUndo('バックアップを読み込みました', previousData);
           } else {
             alert('対応していないバックアップファイルです。');
           }
@@ -4833,11 +4960,13 @@
       appData.jsonActive = false;
       appData.lastBackupAt = 0;
       applyTheme(appData.theme);
-      if (!saveData()) {
+      if (!saveData({ keepHistory: false })) {
         rollbackFromSnapshot(previousData, { render: true });
         alert('保存に失敗したため、初期化を取り消しました。元の記録は画面上に戻しています。ブラウザの保存容量を確認してください。');
         return;
       }
+      void updateHistory(() => []);
+      try { window.localStorage.removeItem(STORAGE_KEY + '_unreadable'); } catch (e) {}
       renderAll();
       closeModal('settingsModal');
     }
