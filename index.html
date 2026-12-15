@@ -1591,6 +1591,13 @@
       border-color: var(--accent);
       background: var(--accent-dim);
     }
+    .rain-prob {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      padding: 0 2px;
+    }
   </style>
 </head>
 <body>
@@ -1608,6 +1615,8 @@
   </header>
 
   <main>
+    <div class="rain-prob" id="rainProb" role="status">半径10kmの雨確率 --%</div>
+
     <section class="card">
       <button type="button" class="shaken-banner shaken-none" id="shakenBanner" onclick="openBikeModal('shaken')">
         <span class="shaken-headline" id="shakenHeadline">
@@ -2432,6 +2441,125 @@
         '・PC (Chrome / Edge): アドレスバー右側のインストールアイコン、またはメニューから追加\n\n' +
         '※ HTTPS（GitHub Pages等）で sw.js を同じ場所に置いて公開すると、オフラインでも起動できます。'
       );
+    }
+
+    // ===== 半径10kmの雨確率（気象庁 降水ナウキャスト）=====
+    // 現在〜約1時間先までのどこかで雨域になる面積の割合を、現在地の半径10km圏内で求める。
+    // 位置情報は端末内で計算に使うだけで、保存も送信もしない。
+    const RAIN_RADIUS_M = 10000;
+    const RAIN_ZOOM = 9;
+    const RAIN_BASE = 'https://www.jma.go.jp/bosai/jmatile/data/nowc/';
+    const RAIN_REFRESH_MS = 10 * 60 * 1000;
+    let rainBusy = false;
+    let rainLastAt = 0;
+
+    function setRainText(pct) {
+      const el = document.getElementById('rainProb');
+      if (el) el.textContent = `半径10kmの雨確率 ${pct === null ? '--' : pct}%`;
+    }
+
+    async function fetchRainSteps() {
+      const res = await fetch(RAIN_BASE + 'targetTimes_N2.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error('targetTimes');
+      const list = await res.json();
+      const items = (Array.isArray(list) ? list : []).filter(t =>
+        t && t.basetime && t.validtime && Array.isArray(t.elements) && t.elements.includes('hrpns'));
+      if (!items.length) throw new Error('no times');
+      const base = items.reduce((m, t) => (t.basetime > m ? t.basetime : m), '');
+      const steps = items
+        .filter(t => t.basetime === base)
+        .sort((a, b) => a.validtime.localeCompare(b.validtime));
+      // 5分刻みのうち15分おきに使う（通信量を抑える）
+      return steps.filter((_, i) => i % 3 === 0 || i === steps.length - 1);
+    }
+
+    async function loadRainTile(step, x, y) {
+      try {
+        const url = `${RAIN_BASE}${step.basetime}/none/${step.validtime}/surf/hrpns/${RAIN_ZOOM}/${x}/${y}.png`;
+        const res = await fetch(url);
+        if (res.status === 404) return { ok: true, bmp: null }; // 雨のないタイルは存在しない
+        if (!res.ok) return { ok: false, bmp: null };
+        return { ok: true, bmp: await createImageBitmap(await res.blob()) };
+      } catch (e) {
+        return { ok: false, bmp: null };
+      }
+    }
+
+    async function calcRainProbability(lat, lon) {
+      const steps = await fetchRainSteps();
+      const n = Math.pow(2, RAIN_ZOOM);
+      const latRad = lat * Math.PI / 180;
+      const gx = ((lon + 180) / 360) * n * 256;
+      const gy = (1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2 * n * 256;
+      const r = RAIN_RADIUS_M / (156543.03392 * Math.cos(latRad) / n);
+      const x0 = Math.floor((gx - r) / 256), x1 = Math.floor((gx + r) / 256);
+      const y0 = Math.floor((gy - r) / 256), y1 = Math.floor((gy + r) / 256);
+      const W = (x1 - x0 + 1) * 256, H = (y1 - y0 + 1) * 256;
+      const cx = gx - x0 * 256, cy = gy - y0 * 256;
+
+      const inside = [];
+      for (let py = Math.max(0, Math.floor(cy - r)); py <= Math.min(H - 1, Math.ceil(cy + r)); py++) {
+        for (let px = Math.max(0, Math.floor(cx - r)); px <= Math.min(W - 1, Math.ceil(cx + r)); px++) {
+          const dx = px + 0.5 - cx, dy = py + 0.5 - cy;
+          if (dx * dx + dy * dy <= r * r) inside.push(py * W + px);
+        }
+      }
+      if (!inside.length) throw new Error('empty area');
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const rained = new Uint8Array(W * H);
+      let okTiles = 0;
+
+      for (const step of steps) {
+        ctx.clearRect(0, 0, W, H);
+        const jobs = [];
+        for (let ty = y0; ty <= y1; ty++) {
+          for (let tx = x0; tx <= x1; tx++) {
+            if (ty < 0 || ty >= n) continue;
+            jobs.push(loadRainTile(step, ((tx % n) + n) % n, ty).then(t => ({ ...t, tx, ty })));
+          }
+        }
+        const tiles = await Promise.all(jobs);
+        tiles.forEach(t => {
+          if (t.ok) okTiles++;
+          if (t.bmp) ctx.drawImage(t.bmp, (t.tx - x0) * 256, (t.ty - y0) * 256);
+        });
+        const data = ctx.getImageData(0, 0, W, H).data;
+        for (const i of inside) {
+          if (data[i * 4 + 3] > 0) rained[i] = 1;
+        }
+      }
+      if (!okTiles) throw new Error('no tiles');
+
+      let wet = 0;
+      for (const i of inside) if (rained[i]) wet++;
+      return Math.round((wet / inside.length) * 100);
+    }
+
+    function updateRainProbability(force = false) {
+      if (rainBusy) return;
+      if (!force && Date.now() - rainLastAt < RAIN_REFRESH_MS) return;
+      if (!navigator.geolocation) {
+        setRainText(null);
+        return;
+      }
+      rainBusy = true;
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        try {
+          setRainText(await calcRainProbability(pos.coords.latitude, pos.coords.longitude));
+          rainLastAt = Date.now();
+        } catch (e) {
+          setRainText(null);
+        } finally {
+          rainBusy = false;
+        }
+      }, () => {
+        setRainText(null);
+        rainBusy = false;
+      }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
     }
 
     function registerServiceWorkerIfSupported() {
@@ -5096,10 +5224,12 @@
       const dayChanged = renderedDay !== todayStr();
       renderedDay = todayStr();
       if (!syncFromOtherTab() && dayChanged) renderAll();
+      updateRainProbability();
     });
 
     document.addEventListener('DOMContentLoaded', async () => {
       registerServiceWorkerIfSupported();
+      updateRainProbability(true);
       renderAll();
       await hydrateFromMultiStorageOnStartup();
       if (lastExplicitSaveAt === 0) {
