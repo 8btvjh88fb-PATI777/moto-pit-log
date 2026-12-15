@@ -56,14 +56,25 @@
 
     html, body {
       max-width: 100%;
-      overflow-x: hidden;
       background-color: var(--bg-primary);
       color: var(--text-primary);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
       line-height: 1.45;
+    }
+
+    /* 横スクロール防止は html だけに指定する。
+       html と body の両方に指定すると body がスクロール領域になり、
+       position: sticky のヘッダーが固定されなくなる */
+    html {
+      overflow-x: hidden;
+    }
+
+    body {
       padding-bottom: calc(74px + var(--safe-bottom));
     }
 
+    /* html に overflow 指定があるため、スクロールのロックは html 側にも必要 */
+    html.modal-open,
     body.modal-open {
       overflow: hidden;
     }
@@ -3104,6 +3115,20 @@
       return false;
     }
 
+    // localStorage が使えない環境（サイトデータのブロック等）かどうかを調べる
+    function isLocalStorageUsable() {
+      try {
+        const probeKey = STORAGE_KEY + '_probe';
+        window.localStorage.setItem(probeKey, '1');
+        window.localStorage.removeItem(probeKey);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    let idbFailureAlerted = false;
+
     function applyHashMetaFallback(record, meta, hadPersistentStorage) {
       if (!meta || typeof meta !== 'object') return record;
       const next = normalizeSingleRecord(record, record.theme);
@@ -3219,7 +3244,15 @@
         candidate.updatedAt = Math.max(nowTs, (Number(appData.updatedAt) || 0) + 1, lastExplicitSaveAt + 1);
         const serialized = JSON.stringify(candidate);
 
-        if (!writeLocalStorageSafe(serialized)) {
+        // localStorage が使えない環境では IndexedDB への保存だけで続ける（起動時に IndexedDB から復元できる）
+        let idbOnly = false;
+        let persisted = writeLocalStorageSafe(serialized);
+        if (!persisted && window.indexedDB && !isLocalStorageUsable()) {
+          idbOnly = true;
+          persisted = true;
+        }
+
+        if (!persisted) {
           rollbackFromSnapshot(lastPersistedSnapshot, { render: false });
           if (odoBadgeTimerId) {
             clearTimeout(odoBadgeTimerId);
@@ -3243,9 +3276,25 @@
         lastPersistedSnapshot = serialized;
         lastExplicitSaveAt = candidate.updatedAt;
         memoryStore[STORAGE_KEY] = JSON.parse(serialized);
-        void saveToIDB(serialized).catch(() => false);
+        saveToIDB(serialized).catch(() => false).then(idbSaved => {
+          if (idbSaved || !idbOnly) return;
+          // 保存先が両方とも使えなかった場合は、必ず利用者に知らせる
+          const badgeEl = document.getElementById('odoSavedBadge');
+          if (odoBadgeTimerId) {
+            clearTimeout(odoBadgeTimerId);
+            odoBadgeTimerId = null;
+          }
+          if (badgeEl) {
+            badgeEl.style.color = 'var(--danger)';
+            badgeEl.textContent = '保存失敗 ⚠️';
+          }
+          if (!idbFailureAlerted) {
+            idbFailureAlerted = true;
+            alert('ブラウザにデータを保存できませんでした。サイトデータの設定を確認し、「設定」からバックアップを保存してください。');
+          }
+        });
         writeHashMeta(appData);
-        setOdoBadgeTemporary('自動保存完了 ✓', 1500);
+        setOdoBadgeTemporary(idbOnly ? '保存完了 (IDB) ✓' : '自動保存完了 ✓', 1500);
         return true;
       } catch (e) {
         rollbackFromSnapshot(lastPersistedSnapshot, { render: false });
@@ -3354,12 +3403,9 @@
             applyTheme(appData.theme);
             renderAll();
           }
-        } else if (!hadStorage && hashMeta && lastExplicitSaveAt === 0) {
-          appData = applyHashMetaFallback(appData, hashMeta, false);
-          applyTheme(appData.theme);
-          saveData();
-          renderAll();
         }
+        // 保存データが無い場合は、初期データを保存しない（保存してしまうと
+        // 「記録が消えた」ことに気づけず、読み込めなかった旧データの警告も出なくなる）
       } finally {
         isHydratingFromStorage = false;
       }
@@ -3846,7 +3892,7 @@
             </div>
             <div class="consumable-actions">
               <button type="button" class="btn btn-secondary btn-sm" onclick="openConsumableModal('${safeId}')">編集</button>
-              <button type="button" class="btn btn-primary btn-sm" onclick="openCompleteConsModal('${safeId}')">✓ 完了</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openCompleteConsModal('${safeId}')">交換完了</button>
             </div>
           </div>
         `;
@@ -4309,6 +4355,7 @@
         renderConsumables();
         renderMaintenance();
         renderFuel();
+        renderThemeSelector();
         updatePwaInstallUi();
       } finally {
         isRenderingAll = false;
@@ -4328,6 +4375,7 @@
     function syncBodyModalLock() {
       const anyOpen = Boolean(document.querySelector('.modal-backdrop.open, .lightbox-backdrop.open'));
       document.body.classList.toggle('modal-open', anyOpen);
+      document.documentElement.classList.toggle('modal-open', anyOpen);
     }
 
     function openModal(id) {
@@ -5054,8 +5102,12 @@
       registerServiceWorkerIfSupported();
       renderAll();
       await hydrateFromMultiStorageOnStartup();
-      if (unreadableStorageFound && lastExplicitSaveAt === 0) {
-        alert('保存されていた記録を読み込めなかったため、初期データを表示しています。バックアップがあれば「設定」から読み込んでください。');
+      if (lastExplicitSaveAt === 0) {
+        if (unreadableStorageFound) {
+          alert('保存されていた記録を読み込めなかったため、初期データを表示しています。バックアップがあれば「設定」から読み込んでください。');
+        } else if (startupHashMeta && Number(startupHashMeta.u) > 0) {
+          alert('以前の記録がこのブラウザに見つかりません（サイトデータが消去された可能性があります）。初期データを表示しています。バックアップがあれば「設定」から読み込んでください。');
+        }
       }
       checkStartupShakenAlert();
     });
