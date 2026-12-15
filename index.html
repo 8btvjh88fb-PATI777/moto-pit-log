@@ -2,6 +2,7 @@
 ================================================================================
   MOTO PIT LOG - GARAGE EDITION (PWA)
   Created by : マコト🏍
+  Created at : 2026-12-15 12:33
   Distribution: Free distribution permitted (Credit to マコト🏍 appreciated)
 ================================================================================
 -->
@@ -16,6 +17,7 @@
   <meta name="apple-mobile-web-app-title" content="MOTO PIT LOG">
   <meta name="theme-color" content="#0f1115">
   <meta name="author" content="マコト🏍">
+  <meta name="dcterms.created" content="2026-12-15T12:33:00+09:00">
   <meta name="copyright" content="Copyright (c) マコト🏍. Free to distribute (Non-commercial / Attribution requested).">
   <link id="pwaManifestLink" rel="manifest">
   <title>MOTO PIT LOG - バイク整備・消耗品・燃費管理</title>
@@ -1589,7 +1591,7 @@
           <span>MOTO PIT LOG</span>
           <span class="brand-badge">GARAGE · PWA</span>
         </div>
-        <div class="created-date" id="headerCreatedDate">作成者: マコト🏍</div>
+        <div class="created-date" id="headerCreatedDate">作成者: マコト🏍 · 作成: 2026-12-15 12:33</div>
       </div>
     </div>
   </header>
@@ -1761,7 +1763,7 @@
   </main>
 
   <footer>
-    <div id="footerCreatedDate">MOTO PIT LOG | Created by <strong>マコト🏍</strong></div>
+    <div id="footerCreatedDate">MOTO PIT LOG | Created by <strong>マコト🏍</strong> · 作成: 2026-12-15 12:33</div>
     <div>個人利用のみ（商用不可）／データ消失等の損害について開発者は責任を負いません。</div>
   </footer>
 
@@ -2169,7 +2171,7 @@
       </div>
 
       <div style="margin-top:14px; padding-top:10px; border-top:1px solid var(--border-color); font-size:0.74rem; color:var(--text-secondary);">
-        <div id="modalCreatedDate">作成者: <strong>マコト🏍</strong></div>
+        <div id="modalCreatedDate">作成者: <strong>マコト🏍</strong> · 作成: <strong>2026-12-15 12:33</strong> / 確認日時: <strong>2026-12-15 12:33</strong></div>
         <div style="margin-top:6px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary btn-sm" onclick="copyBuildFingerprint()">🔑 SHA-256指紋コピー</button>
           <span id="buildHashPreview" style="font-family:monospace; font-size:0.68rem; color:var(--accent); word-break:break-all;"></span>
@@ -2194,6 +2196,7 @@
   </div>
 
   <script>
+    const CREATED_AT_LABEL = '2026-12-15 12:33';
     const STORAGE_KEY = 'moto_pit_log_v8';
     const PREV_STORAGE_KEYS = ['moto_pit_log_v7', 'moto_pit_log_v6', 'moto_pit_log_v5', 'moto_pit_log_v4', 'moto_pit_log_v3'];
     const IDB_NAME = 'MotoPitLogDB';
@@ -2453,12 +2456,13 @@
       const headerEl = document.getElementById('headerCreatedDate');
       const footerEl = document.getElementById('footerCreatedDate');
       const modalEl = document.getElementById('modalCreatedDate');
-      if (headerEl && headerEl.textContent !== '作成者: マコト🏍') headerEl.textContent = '作成者: マコト🏍';
+      const expectedHeader = `作成者: マコト🏍 · 作成: ${CREATED_AT_LABEL}`;
+      if (headerEl && headerEl.textContent !== expectedHeader) headerEl.textContent = expectedHeader;
       if (footerEl && footerEl.dataset.rendered !== '1') {
-        footerEl.innerHTML = 'MOTO PIT LOG | Created by <strong>マコト🏍</strong>';
+        footerEl.innerHTML = `MOTO PIT LOG | Created by <strong>マコト🏍</strong> · 作成: <strong>${CREATED_AT_LABEL}</strong>`;
         footerEl.dataset.rendered = '1';
       }
-      if (modalEl) modalEl.innerHTML = `作成者: <strong>マコト🏍</strong> / 確認日時: <strong>${nowStr}</strong>`;
+      if (modalEl) modalEl.innerHTML = `作成者: <strong>マコト🏍</strong> · 作成: <strong>${CREATED_AT_LABEL}</strong> / 確認日時: <strong>${nowStr}</strong>`;
     }
 
     const THEME_PRESETS = {
@@ -4849,7 +4853,7 @@
       const nowStr = formatCurrentDateTime(new Date());
       renderCreatedDateLabels();
       const previewEl = document.getElementById('buildHashPreview');
-      const payload = `MOTO PIT LOG|Creator:マコト🏍|Created:${nowStr}|App:moto_pit_log_v8_single_bike_pwa`;
+      const payload = `MOTO PIT LOG|Creator:マコト🏍|CreatedAt:${CREATED_AT_LABEL}|CheckedAt:${nowStr}|App:moto_pit_log_v8_single_bike_pwa`;
       let digestHex = '';
       try {
         if (window.crypto && window.crypto.subtle && window.TextEncoder) {
@@ -4865,7 +4869,7 @@
         }
         digestHex = 'fnv1a-' + (h >>> 0).toString(16);
       }
-      const proofText = `作成者: マコト🏍 | SHA-256: ${digestHex}`;
+      const proofText = `作成者: マコト🏍 · 作成: ${CREATED_AT_LABEL} | SHA-256: ${digestHex}`;
       if (previewEl) previewEl.textContent = proofText;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
