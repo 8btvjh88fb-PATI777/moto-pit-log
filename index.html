@@ -2217,6 +2217,8 @@
 
     function parseLocalDateStart(dateStr) {
       if (!dateStr || typeof dateStr !== 'string') return null;
+      // parseInt は末尾の余分な文字を無視するため、形式を先に確認する
+      if (!/^\s*\d{4}-\d{1,2}-\d{1,2}\s*$/.test(dateStr)) return null;
       const parts = dateStr.split('-').map(n => parseInt(n, 10));
       if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
       const dt = new Date(parts[0], parts[1] - 1, parts[2]);
@@ -2287,18 +2289,19 @@
       const linkEl = document.getElementById('pwaManifestLink');
       if (!linkEl || typeof URL === 'undefined' || !URL.createObjectURL) return;
       const iconUrl = buildPwaIconSvgDataUrl(accentHex);
-      let scopePath = './';
+      // manifest は blob: URL なので、相対パスは解決できない。絶対URLで指定する
+      let scopeUrl = './';
+      let startUrl = './';
       try {
-        scopePath = new URL('./', window.location.href).pathname || './';
-      } catch (_) {
-        scopePath = './';
-      }
+        scopeUrl = new URL('./', window.location.href).href;
+        startUrl = new URL(window.location.pathname, window.location.href).href;
+      } catch (_) {}
       const manifest = {
         name: 'MOTO PIT LOG - GARAGE EDITION',
         short_name: 'MOTO PIT LOG',
         description: 'バイク整備・消耗品サイクル・給油燃費・維持費管理アプリ',
-        start_url: window.location.pathname || './',
-        scope: scopePath,
+        start_url: startUrl,
+        scope: scopeUrl,
         display: 'standalone',
         background_color: '#0f1115',
         theme_color: '#0f1115',
@@ -2809,6 +2812,17 @@
       return JSON.parse(JSON.stringify(defaultData));
     }
 
+    // 読めない・形式が違うデータは null を返す（初期データにすり替えない）
+    function parseStoredRecord(raw) {
+      if (!raw) return null;
+      try {
+        const obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        return (isValidMultiData(obj) || isValidSingleData(obj)) ? normalizeStoreData(obj) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
     function rollbackFromSnapshot(snapshotJson, { render = true, photoStatus = false } = {}) {
       try {
         const baseJson = snapshotJson || lastPersistedSnapshot || JSON.stringify(defaultData);
@@ -2861,8 +2875,10 @@
 
     function writeHashMeta(record) {
       try {
+        // 一度も保存していない初期データはハッシュに書かない
+        if (!(Number(record && record.updatedAt) > 0)) return;
         const meta = {
-          u: Number(record && record.updatedAt) || Date.now(),
+          u: Number(record.updatedAt),
           t: record.theme || 'kawasaki',
           n: (record.bike && record.bike.name) || '',
           k: (record.bike && record.bike.kind) || 'バイク',
@@ -2982,7 +2998,8 @@
     function applyHashMetaFallback(record, meta, hadPersistentStorage) {
       if (!meta || typeof meta !== 'object') return record;
       const next = normalizeSingleRecord(record, record.theme);
-      if (hadPersistentStorage) {
+      // 古いURL（ブックマーク等）のハッシュで、保存済みの値を上書きしない
+      if (hadPersistentStorage && (Number(meta.u) || 0) > (Number(next.updatedAt) || 0)) {
         if (!next.bike.shakenDate && typeof meta.sd === 'string' && meta.sd) {
           next.bike.shakenDate = meta.sd;
         }
@@ -2994,19 +3011,20 @@
     }
 
     function loadData() {
-      const hashMeta = readHashMeta();
       const rawLs = readLocalStorageRaw();
       if (rawLs) {
-        try {
-          return applyHashMetaFallback(normalizeStoreData(JSON.parse(rawLs)), hashMeta, true);
-        } catch (e) {}
+        const rec = parseStoredRecord(rawLs);
+        if (rec) return applyHashMetaFallback(rec, startupHashMeta, true);
+        // 読めないデータは、次の保存で上書きされる前に退避する
+        unreadableStorageFound = true;
+        try { window.localStorage.setItem(STORAGE_KEY + '_unreadable', rawLs); } catch (e) {}
       }
-      if (memoryStore[STORAGE_KEY]) {
-        return applyHashMetaFallback(normalizeStoreData(memoryStore[STORAGE_KEY]), hashMeta, true);
-      }
-      return applyHashMetaFallback(JSON.parse(JSON.stringify(defaultData)), hashMeta, false);
+      return JSON.parse(JSON.stringify(defaultData));
     }
 
+    // 起動時のハッシュは、書き換える前に一度だけ読み取る
+    const startupHashMeta = readHashMeta();
+    let unreadableStorageFound = false;
     let appData = loadData();
     let lastPersistedSnapshot = JSON.stringify(appData);
     applyTheme(appData.theme);
@@ -3083,7 +3101,7 @@
       updateModalPhotoStatus();
     }
 
-    function saveData() {
+    function saveData({ silent = false } = {}) {
       hideUndo();
       const badge = document.getElementById('odoSavedBadge');
       try {
@@ -3102,7 +3120,7 @@
             badge.style.color = 'var(--danger)';
             badge.textContent = '保存失敗 ⚠️';
           }
-          alert('ブラウザにデータを保存できませんでした。保存容量やブラウザのサイトデータ設定を確認してください。変更内容は取り消しました。');
+          if (!silent) alert('ブラウザにデータを保存できませんでした。保存容量やブラウザのサイトデータ設定を確認してください。変更内容は取り消しました。');
           return false;
         }
 
@@ -3124,7 +3142,7 @@
           badge.style.color = 'var(--danger)';
           badge.textContent = '保存失敗 ⚠️';
         }
-        alert('データの保存処理でエラーが発生しました。変更内容を取り消しました。');
+        if (!silent) alert('データの保存処理でエラーが発生しました。変更内容を取り消しました。');
         return false;
       }
     }
@@ -3132,14 +3150,8 @@
     async function findLatestAutoBackupRecord() {
       const rawLs = readLocalStorageRaw();
       const rawIdb = await loadFromIDB();
-      let lsRec = null;
-      let idbRec = null;
-      if (rawLs) {
-        try { lsRec = normalizeStoreData(JSON.parse(rawLs)); } catch (e) {}
-      }
-      if (rawIdb) {
-        try { idbRec = normalizeStoreData(JSON.parse(rawIdb)); } catch (e) {}
-      }
+      const lsRec = parseStoredRecord(rawLs);
+      const idbRec = parseStoredRecord(rawIdb);
       if (lsRec && idbRec) {
         return (idbRec.updatedAt || 0) > (lsRec.updatedAt || 0) ? idbRec : lsRec;
       }
@@ -3172,15 +3184,9 @@
       try {
         const rawLs = readLocalStorageRaw();
         const rawIdb = await loadFromIDB();
-        const hashMeta = readHashMeta();
-        let lsRec = null;
-        let idbRec = null;
-        if (rawLs) {
-          try { lsRec = normalizeStoreData(JSON.parse(rawLs)); } catch (e) {}
-        }
-        if (rawIdb) {
-          try { idbRec = normalizeStoreData(JSON.parse(rawIdb)); } catch (e) {}
-        }
+        const hashMeta = startupHashMeta;
+        const lsRec = parseStoredRecord(rawLs);
+        const idbRec = parseStoredRecord(rawIdb);
         const hadStorage = Boolean(lsRec || idbRec);
         const restored = (lsRec && idbRec)
           ? ((idbRec.updatedAt || 0) > (lsRec.updatedAt || 0) ? idbRec : lsRec)
@@ -3217,6 +3223,22 @@
       } finally {
         isHydratingFromStorage = false;
       }
+    }
+
+    // 別のタブ・ウィンドウで保存された新しい記録を取り込む（古い内容での上書きを防ぐ）
+    function syncFromOtherTab() {
+      const raw = readLocalStorageRaw();
+      const rec = parseStoredRecord(raw);
+      if (!rec || rec.updatedAt <= (Number(appData.updatedAt) || 0)) return false;
+      appData = rec;
+      lastPersistedSnapshot = JSON.stringify(rec);
+      lastExplicitSaveAt = Math.max(lastExplicitSaveAt, rec.updatedAt);
+      memoryStore[STORAGE_KEY] = JSON.parse(lastPersistedSnapshot);
+      hideUndo();
+      applyTheme(appData.theme);
+      writeHashMeta(appData);
+      renderAll();
+      return true;
     }
 
     function isOilChangeMaintenanceLog(log) {
@@ -3397,8 +3419,6 @@
         return;
       }
       try {
-        const prevPhoto = appData.bike.photo || '';
-        const prevSnapshot = JSON.stringify(appData);
         const candidates = [
           await compressImageFile(file, 1024, 0.72),
           await compressImageFile(file, 720, 0.62),
@@ -3407,16 +3427,14 @@
         let savedOk = false;
         for (const dataUrl of candidates) {
           appData.bike.photo = dataUrl;
-          if (saveData()) {
+          // 失敗時は saveData 内で直前の保存内容に戻る
+          if (saveData({ silent: true })) {
             savedOk = true;
             break;
           }
-          rollbackFromSnapshot(prevSnapshot, { render: false });
         }
         if (!savedOk) {
-          rollbackFromSnapshot(prevSnapshot, { render: false });
-          appData.bike.photo = prevPhoto;
-          memoryStore[STORAGE_KEY] = JSON.parse(JSON.stringify(appData));
+          alert('写真を保存できませんでした。保存容量やブラウザのサイトデータ設定を確認してください。');
         }
         renderBikePhoto();
         updateModalPhotoStatus();
@@ -4025,11 +4043,16 @@
         }
 
         if (isInverted) {
+          // 逆転をはさむ区間は給油量が正しく合計できないため、計算から除く
+          anchorFull = null;
+          pendingLiters = 0;
+          partialCount = 0;
           continue;
         }
 
         if (entry.missedPrevious) {
-          anchorFull = null;
+          // 除くのは直前の区間だけ。満タンなら次の区間の起点にする
+          anchorFull = isFull ? entry : null;
           pendingLiters = 0;
           partialCount = 0;
           continue;
@@ -4208,7 +4231,10 @@
 
       const hasShaken = appData.bike.hasShaken !== false;
       document.getElementById('editBikeName').value = appData.bike.name || '';
-      document.getElementById('editVehicleKind').value = appData.bike.kind || 'バイク';
+      const kindEl = document.getElementById('editVehicleKind');
+      const kind = appData.bike.kind || 'バイク';
+      if (!Array.from(kindEl.options).some(o => o.value === kind)) kindEl.add(new Option(kind, kind));
+      kindEl.value = kind;
       document.getElementById('editHasShaken').value = hasShaken ? 'yes' : 'no';
       document.getElementById('editShakenDate').value = hasShaken ? (appData.bike.shakenDate || '') : '';
       toggleShakenDateInput();
@@ -4391,6 +4417,11 @@
       let syncedEditConsCount = 0;
       const checkedIds = new Set(Array.from(document.querySelectorAll('.maint-reset-chk:checked'), el => el.value));
 
+      if (editId && !appData.maintenance.some(x => x.id === editId)) {
+        alert('編集対象の整備記録が見つかりません。画面を閉じてやり直してください。');
+        return;
+      }
+
       if (editId) {
         const m = appData.maintenance.find(x => x.id === editId);
         if (m) {
@@ -4411,7 +4442,7 @@
               c.lastDate = date;
               c.lastOdo = odo;
               resetCount++;
-            } else if (odo !== prevOdo && c.lastDate === prevDate && (Number(c.lastOdo) || 0) === prevOdo) {
+            } else if ((odo !== prevOdo || date !== prevDate) && c.lastDate === prevDate && (Number(c.lastOdo) || 0) === prevOdo) {
               c.lastDate = date;
               c.lastOdo = odo;
               syncedEditConsCount++;
@@ -4446,7 +4477,7 @@
         alert('前回実施日より古い日付のため、一部の消耗品はリセットしませんでした。');
       }
       if (syncedEditConsCount > 0) {
-        alert(`走行距離の修正にあわせて、関連する消耗品 ${syncedEditConsCount} 件の前回走行距離も更新しました。`);
+        alert(`記録の修正にあわせて、関連する消耗品 ${syncedEditConsCount} 件の前回実施日・走行距離も更新しました。`);
       }
 
       renderAll();
@@ -4454,7 +4485,7 @@
       if (resetCount || syncedEditConsCount) {
         const parts = [];
         if (resetCount) parts.push(`消耗品${resetCount}件をリセット`);
-        if (syncedEditConsCount) parts.push(`消耗品${syncedEditConsCount}件の前回ODOを更新`);
+        if (syncedEditConsCount) parts.push(`消耗品${syncedEditConsCount}件の前回実施内容を更新`);
         showUndo(`記録を保存し、${parts.join('・')}しました`, before);
       }
     }
@@ -4630,6 +4661,11 @@
       if (odoWarning && confirmedOdoKey !== odoKey) {
         confirmedOdoKey = odoKey;
         setFuelMessage(`ODO ${odo.toLocaleString()} km は、${odoWarning}正しければ、もう一度ボタンを押してください。`, 'このまま保存');
+        return;
+      }
+
+      if (editId && !appData.fuel.some(f => f.id === editId)) {
+        setFuelMessage('編集対象の給油記録が見つかりません。画面を閉じてやり直してください。');
         return;
       }
 
@@ -4815,8 +4851,13 @@
     });
 
     document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      // 押し始めと離した位置の両方が背景のときだけ閉じる
+      let pressedOnBackdrop = false;
+      backdrop.addEventListener('pointerdown', (e) => {
+        pressedOnBackdrop = e.target === backdrop;
+      });
       backdrop.addEventListener('click', (e) => {
-        if (e.target === backdrop) {
+        if (e.target === backdrop && pressedOnBackdrop) {
           backdrop.classList.remove('open');
           if (backdrop.id) removeModalStack(backdrop.id);
           syncBodyModalLock();
@@ -4830,10 +4871,25 @@
       }
     });
 
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) syncFromOtherTab();
+    });
+
+    let renderedDay = todayStr();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      const dayChanged = renderedDay !== todayStr();
+      renderedDay = todayStr();
+      if (!syncFromOtherTab() && dayChanged) renderAll();
+    });
+
     document.addEventListener('DOMContentLoaded', async () => {
       registerServiceWorkerIfSupported();
       renderAll();
       await hydrateFromMultiStorageOnStartup();
+      if (unreadableStorageFound && lastExplicitSaveAt === 0) {
+        alert('保存されていた記録を読み込めなかったため、初期データを表示しています。バックアップがあれば「設定」から読み込んでください。');
+      }
       checkStartupShakenAlert();
     });
   </script>
