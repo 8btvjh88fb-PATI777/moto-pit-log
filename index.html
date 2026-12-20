@@ -2450,8 +2450,34 @@
     const RAIN_ZOOM = 9;
     const RAIN_BASE = 'https://www.jma.go.jp/bosai/jmatile/data/nowc/';
     const RAIN_REFRESH_MS = 10 * 60 * 1000;
+    // 降水確率API（気象庁タイルが取れない・雨域が無いときの補完。位置は丸めて送る）
+    const RAIN_API = 'https://api.open-meteo.com/v1/forecast';
+    const RAIN_FETCH_TIMEOUT_MS = 8000;
     let rainBusy = false;
     let rainLastAt = 0;
+
+    // 通信が固まっても rainBusy が戻らなくなる不具合を防ぐため、必ずタイムアウトを付ける
+    async function rainFetch(url, opts) {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), RAIN_FETCH_TIMEOUT_MS);
+      try {
+        return await fetch(url, Object.assign({}, opts || {}, { signal: ctl.signal }));
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function fetchRainChance(lat, lon) {
+      const url = `${RAIN_API}?latitude=${lat.toFixed(2)}&longitude=${lon.toFixed(2)}` +
+        '&hourly=precipitation_probability&forecast_hours=3&timezone=auto';
+      const res = await rainFetch(url);
+      if (!res.ok) throw new Error('rain api');
+      const j = await res.json();
+      const arr = j && j.hourly && j.hourly.precipitation_probability;
+      const vals = (Array.isArray(arr) ? arr.slice(0, 2) : []).filter(v => Number.isFinite(v));
+      if (!vals.length) throw new Error('rain api empty');
+      return Math.max.apply(null, vals);
+    }
 
     function setRainText(pct) {
       const el = document.getElementById('rainProb');
@@ -2459,7 +2485,7 @@
     }
 
     async function fetchRainSteps() {
-      const res = await fetch(RAIN_BASE + 'targetTimes_N2.json', { cache: 'no-store' });
+      const res = await rainFetch(RAIN_BASE + 'targetTimes_N2.json', { cache: 'no-store' });
       if (!res.ok) throw new Error('targetTimes');
       const list = await res.json();
       const items = (Array.isArray(list) ? list : []).filter(t =>
@@ -2476,7 +2502,7 @@
     async function loadRainTile(step, x, y) {
       try {
         const url = `${RAIN_BASE}${step.basetime}/none/${step.validtime}/surf/hrpns/${RAIN_ZOOM}/${x}/${y}.png`;
-        const res = await fetch(url);
+        const res = await rainFetch(url);
         if (res.status === 404) return { ok: true, bmp: null }; // 雨のないタイルは存在しない
         if (!res.ok) return { ok: false, bmp: null };
         return { ok: true, bmp: await createImageBitmap(await res.blob()) };
@@ -2549,7 +2575,11 @@
       rainBusy = true;
       navigator.geolocation.getCurrentPosition(async (pos) => {
         try {
-          setRainText(await calcRainProbability(pos.coords.latitude, pos.coords.longitude));
+          const lat = pos.coords.latitude, lon = pos.coords.longitude;
+          const rs = await Promise.allSettled([calcRainProbability(lat, lon), fetchRainChance(lat, lon)]);
+          const vals = rs.filter(r => r.status === 'fulfilled' && Number.isFinite(r.value)).map(r => r.value);
+          if (!vals.length) throw new Error('rain unavailable');
+          setRainText(Math.max.apply(null, vals));
           rainLastAt = Date.now();
         } catch (e) {
           setRainText(null);
