@@ -1597,6 +1597,14 @@
       color: var(--text-secondary);
       font-variant-numeric: tabular-nums;
       padding: 0 2px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 2px 14px;
+    }
+
+    .rain-prob span {
+      white-space: nowrap;
     }
   </style>
 </head>
@@ -1615,7 +1623,7 @@
   </header>
 
   <main>
-    <div class="rain-prob" id="rainProb" role="status">半径10kmの雨確率 --%</div>
+    <div class="rain-prob" id="rainProb" role="status"><span id="rainPct">半径10kmの雨確率 --%</span><span id="rainTemp">🌡 気温 --℃</span></div>
 
     <section class="card">
       <button type="button" class="shaken-banner shaken-none" id="shakenBanner" onclick="openBikeModal('shaken')">
@@ -2467,21 +2475,33 @@
       }
     }
 
-    async function fetchRainChance(lat, lon) {
+    // 降水確率と現在気温を、同じ1回の通信で取得する（どちらか欠けても、取れた方は使う）
+    async function fetchOpenMeteo(lat, lon) {
       const url = `${RAIN_API}?latitude=${lat.toFixed(2)}&longitude=${lon.toFixed(2)}` +
-        '&hourly=precipitation_probability&forecast_hours=3&timezone=auto';
+        '&current=temperature_2m&hourly=precipitation_probability&forecast_hours=3&timezone=auto';
       const res = await rainFetch(url);
-      if (!res.ok) throw new Error('rain api');
+      if (!res.ok) throw new Error('weather api');
       const j = await res.json();
       const arr = j && j.hourly && j.hourly.precipitation_probability;
       const vals = (Array.isArray(arr) ? arr.slice(0, 2) : []).filter(v => Number.isFinite(v));
-      if (!vals.length) throw new Error('rain api empty');
-      return Math.max.apply(null, vals);
+      const t = j && j.current ? j.current.temperature_2m : null;
+      return {
+        pct: vals.length ? Math.max.apply(null, vals) : null,
+        temp: typeof t === 'number' && Number.isFinite(t) ? t : null
+      };
     }
 
-    function setRainText(pct) {
-      const el = document.getElementById('rainProb');
-      if (el) el.textContent = `半径10kmの雨確率 ${pct === null ? '--' : pct}%`;
+    function formatTemp(temp) {
+      if (temp === null || temp === undefined || !Number.isFinite(temp)) return '--';
+      const v = Math.round(temp * 10) / 10;
+      return (Object.is(v, -0) ? 0 : v).toFixed(1);
+    }
+
+    function setRainText(pct, temp) {
+      const pctEl = document.getElementById('rainPct');
+      const tempEl = document.getElementById('rainTemp');
+      if (pctEl) pctEl.textContent = `半径10kmの雨確率 ${pct === null || pct === undefined ? '--' : pct}%`;
+      if (tempEl) tempEl.textContent = `🌡 気温 ${formatTemp(temp)}℃`;
     }
 
     async function fetchRainSteps() {
@@ -2576,10 +2596,13 @@
       navigator.geolocation.getCurrentPosition(async (pos) => {
         try {
           const lat = pos.coords.latitude, lon = pos.coords.longitude;
-          const rs = await Promise.allSettled([calcRainProbability(lat, lon), fetchRainChance(lat, lon)]);
-          const vals = rs.filter(r => r.status === 'fulfilled' && Number.isFinite(r.value)).map(r => r.value);
-          if (!vals.length) throw new Error('rain unavailable');
-          setRainText(Math.max.apply(null, vals));
+          const rs = await Promise.allSettled([calcRainProbability(lat, lon), fetchOpenMeteo(lat, lon)]);
+          const jma = rs[0].status === 'fulfilled' && Number.isFinite(rs[0].value) ? rs[0].value : null;
+          const om = rs[1].status === 'fulfilled' ? rs[1].value : null;
+          const vals = [jma, om && om.pct].filter(v => Number.isFinite(v));
+          const temp = om ? om.temp : null;
+          if (!vals.length && temp === null) throw new Error('weather unavailable');
+          setRainText(vals.length ? Math.max.apply(null, vals) : null, temp);
           rainLastAt = Date.now();
         } catch (e) {
           setRainText(null);
