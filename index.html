@@ -3163,8 +3163,15 @@
             }
           };
           req.onsuccess = (ev) => {
-            idbInstance = ev.target.result;
-            resolve(idbInstance);
+            const db = ev.target.result;
+            idbInstance = db;
+            // 接続が閉じられた後に古い接続を使い続けると、以後の保存がすべて失敗するため破棄する
+            db.onclose = () => { if (idbInstance === db) idbInstance = null; };
+            db.onversionchange = () => {
+              try { db.close(); } catch (e) {}
+              if (idbInstance === db) idbInstance = null;
+            };
+            resolve(db);
           };
           req.onerror = () => resolve(null);
           req.onblocked = () => resolve(null);
@@ -3405,7 +3412,9 @@
         // localStorage が使えない環境では IndexedDB への保存だけで続ける（起動時に IndexedDB から復元できる）
         let idbOnly = false;
         let persisted = writeLocalStorageSafe(serialized);
-        if (!persisted && window.indexedDB && !isLocalStorageUsable()) {
+        // localStorage が使えない（ブロック）／容量超過のときも、IndexedDB が使えれば保存を続ける
+        // （起動時は更新時刻の新しい方を IndexedDB から復元する。IndexedDB まで失敗したら下で必ず知らせる）
+        if (!persisted && window.indexedDB) {
           idbOnly = true;
           persisted = true;
         }
@@ -5191,6 +5200,10 @@
         } catch (err) {
           alert('ファイルの読み込みに失敗しました。');
         }
+        event.target.value = '';
+      };
+      reader.onerror = () => {
+        alert('ファイルを読み取れませんでした。もう一度お試しください。');
         event.target.value = '';
       };
       reader.readAsText(file);
