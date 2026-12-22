@@ -2,7 +2,7 @@
 ================================================================================
   MOTO PIT LOG - GARAGE EDITION (PWA)
   Created by : マコト🏍
-  Updated at : 2026-12-22 18:28
+  Updated at : 2026-12-22 18:35
   Distribution: Free distribution permitted (Credit to マコト🏍 appreciated)
 ================================================================================
 -->
@@ -1608,6 +1608,9 @@
     .rain-prob .rain-low { color: var(--ok-text); }
     .rain-prob .rain-mid { color: #fde047; }
     .rain-prob .rain-high { color: #fca5a5; }
+
+    /* 気温2℃以下（凍結注意） */
+    .rain-prob .temp-cold { color: #7dd3fc; }
   </style>
 </head>
 <body>
@@ -1620,7 +1623,7 @@
           <span class="brand-badge">GARAGE · PWA</span>
         </div>
         <div class="created-date" id="headerCreatedDate">作成者: マコト🏍
-更新: 2026-12-22 18:28</div>
+更新: 2026-12-22 18:35</div>
       </div>
     </div>
   </header>
@@ -1794,7 +1797,7 @@
   </main>
 
   <footer>
-    <div id="footerCreatedDate">MOTO PIT LOG | Created by <strong>マコト🏍</strong> · 更新: 2026-12-22 18:28</div>
+    <div id="footerCreatedDate">MOTO PIT LOG | Created by <strong>マコト🏍</strong> · 更新: 2026-12-22 18:35</div>
     <div>個人利用のみ（商用不可）／データ消失等の損害について開発者は責任を負いません。</div>
   </footer>
 
@@ -2202,7 +2205,7 @@
       </div>
 
       <div style="margin-top:14px; padding-top:10px; border-top:1px solid var(--border-color); font-size:0.74rem; color:var(--text-secondary);">
-        <div id="modalCreatedDate">作成者: <strong>マコト🏍</strong> · 更新: <strong>2026-12-22 18:28</strong> / 確認日時: <strong>--</strong></div>
+        <div id="modalCreatedDate">作成者: <strong>マコト🏍</strong> · 更新: <strong>2026-12-22 18:35</strong> / 確認日時: <strong>--</strong></div>
         <div style="margin-top:6px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary btn-sm" onclick="copyBuildFingerprint()">🔑 SHA-256指紋コピー</button>
           <span id="buildHashPreview" style="font-family:monospace; font-size:0.68rem; color:var(--accent); word-break:break-all;"></span>
@@ -2227,7 +2230,7 @@
   </div>
 
   <script>
-    const UPDATED_AT_LABEL = '2026-12-22 18:28';
+    const UPDATED_AT_LABEL = '2026-12-22 18:35';
     const APP_BACKUP_SKIP_MESSAGE = 'アプリ版は自動保存されるので、バックアップはいりません';
     const STORAGE_KEY = 'moto_pit_log_v8';
     const PREV_STORAGE_KEYS = ['moto_pit_log_v7', 'moto_pit_log_v6', 'moto_pit_log_v5', 'moto_pit_log_v4', 'moto_pit_log_v3'];
@@ -2525,11 +2528,19 @@
       el.textContent = `☂ ${label} ${value}%（${word}）`;
     }
 
+    // 気温の文字色を変える区切り（この温度以下で水色）
+    const COLD_TEMP_C = 2;
+
     function setRainText(pct, temp, next) {
       setRainLevel('rainPct', '半径10kmの降水確率', pct);
       setRainLevel('rainNext', '1時間後の降水確率', next);
       const tempEl = document.getElementById('rainTemp');
-      if (tempEl) tempEl.textContent = `🌡 気温 ${formatTemp(temp)}℃`;
+      if (tempEl) {
+        tempEl.textContent = `🌡 気温 ${formatTemp(temp)}℃`;
+        // 表示と同じく小数第1位に丸めた値で判定する（取得できない時は通常の色）
+        const isCold = Number.isFinite(temp) && Math.round(temp * 10) / 10 <= COLD_TEMP_C;
+        tempEl.classList.toggle('temp-cold', isCold);
+      }
     }
 
     async function fetchRainSteps() {
