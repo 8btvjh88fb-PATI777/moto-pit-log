@@ -2,7 +2,7 @@
 ================================================================================
   MOTO PIT LOG - GARAGE EDITION (PWA)
   Created by : マコト🏍
-  Created at : 2026-12-15 12:33
+  Updated at : 2026-12-22 10:01
   Distribution: Free distribution permitted (Credit to マコト🏍 appreciated)
 ================================================================================
 -->
@@ -17,7 +17,6 @@
   <meta name="apple-mobile-web-app-title" content="MOTO PIT LOG">
   <meta name="theme-color" content="#0f1115">
   <meta name="author" content="マコト🏍">
-  <meta name="dcterms.created" content="2026-12-15T12:33:00+09:00">
   <meta name="copyright" content="Copyright (c) マコト🏍. Free to distribute (Non-commercial / Attribution requested).">
   <link id="pwaManifestLink" rel="manifest">
   <title>MOTO PIT LOG - バイク整備・消耗品・燃費管理</title>
@@ -125,12 +124,10 @@
     }
 
     .created-date {
+      white-space: pre-line;
       font-size: 0.78rem;
       color: var(--text-secondary);
       font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .icon-btn {
@@ -1617,13 +1614,14 @@
           <span>MOTO PIT LOG</span>
           <span class="brand-badge">GARAGE · PWA</span>
         </div>
-        <div class="created-date" id="headerCreatedDate">作成者: マコト🏍 · 作成: 2026-12-15 12:33</div>
+        <div class="created-date" id="headerCreatedDate">作成者: マコト🏍
+更新: 2026-12-22 10:01</div>
       </div>
     </div>
   </header>
 
   <main>
-    <div class="rain-prob" id="rainProb" role="status"><span id="rainPct">半径10kmの雨確率 --%</span><span id="rainTemp">🌡 気温 --℃</span></div>
+    <div class="rain-prob" id="rainProb" role="status"><span id="rainPct">☂ 半径10kmの降水確率 --%</span><span id="rainNext">☂ 1時間後の降水確率 --%</span><span id="rainTemp">🌡 気温 --℃</span></div>
 
     <section class="card">
       <button type="button" class="shaken-banner shaken-none" id="shakenBanner" onclick="openBikeModal('shaken')">
@@ -1791,7 +1789,7 @@
   </main>
 
   <footer>
-    <div id="footerCreatedDate">MOTO PIT LOG | Created by <strong>マコト🏍</strong> · 作成: 2026-12-15 12:33</div>
+    <div id="footerCreatedDate">MOTO PIT LOG | Created by <strong>マコト🏍</strong> · 更新: 2026-12-22 10:01</div>
     <div>個人利用のみ（商用不可）／データ消失等の損害について開発者は責任を負いません。</div>
   </footer>
 
@@ -2199,7 +2197,7 @@
       </div>
 
       <div style="margin-top:14px; padding-top:10px; border-top:1px solid var(--border-color); font-size:0.74rem; color:var(--text-secondary);">
-        <div id="modalCreatedDate">作成者: <strong>マコト🏍</strong> · 作成: <strong>2026-12-15 12:33</strong> / 確認日時: <strong>2026-12-15 12:33</strong></div>
+        <div id="modalCreatedDate">作成者: <strong>マコト🏍</strong> · 更新: <strong>2026-12-22 10:01</strong> / 確認日時: <strong>--</strong></div>
         <div style="margin-top:6px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary btn-sm" onclick="copyBuildFingerprint()">🔑 SHA-256指紋コピー</button>
           <span id="buildHashPreview" style="font-family:monospace; font-size:0.68rem; color:var(--accent); word-break:break-all;"></span>
@@ -2224,7 +2222,7 @@
   </div>
 
   <script>
-    const CREATED_AT_LABEL = '2026-12-15 12:33';
+    const UPDATED_AT_LABEL = '2026-12-22 10:01';
     const APP_BACKUP_SKIP_MESSAGE = 'アプリ版は自動保存されるので、バックアップはいりません';
     const STORAGE_KEY = 'moto_pit_log_v8';
     const PREV_STORAGE_KEYS = ['moto_pit_log_v7', 'moto_pit_log_v6', 'moto_pit_log_v5', 'moto_pit_log_v4', 'moto_pit_log_v3'];
@@ -2478,15 +2476,21 @@
     // 降水確率と現在気温を、同じ1回の通信で取得する（どちらか欠けても、取れた方は使う）
     async function fetchOpenMeteo(lat, lon) {
       const url = `${RAIN_API}?latitude=${lat.toFixed(2)}&longitude=${lon.toFixed(2)}` +
-        '&current=temperature_2m&hourly=precipitation_probability&forecast_hours=3&timezone=auto';
+        '&current=temperature_2m&hourly=precipitation_probability&forecast_hours=3&timeformat=unixtime&timezone=auto';
       const res = await rainFetch(url);
       if (!res.ok) throw new Error('weather api');
       const j = await res.json();
       const arr = j && j.hourly && j.hourly.precipitation_probability;
       const vals = (Array.isArray(arr) ? arr.slice(0, 2) : []).filter(v => Number.isFinite(v));
       const t = j && j.current ? j.current.temperature_2m : null;
+      // 各時刻の値は「直前1時間」の確率なので、1時間後を含む区間（1時間後以降で最初の時刻）を使う
+      const times = j && j.hourly && j.hourly.time;
+      const target = Date.now() / 1000 + 3600;
+      const idx = Array.isArray(times) ? times.findIndex(s => s >= target) : -1;
+      const next = idx >= 0 && Array.isArray(arr) ? arr[idx] : null;
       return {
         pct: vals.length ? Math.max.apply(null, vals) : null,
+        next: Number.isFinite(next) ? next : null,
         temp: typeof t === 'number' && Number.isFinite(t) ? t : null
       };
     }
@@ -2497,10 +2501,12 @@
       return (Object.is(v, -0) ? 0 : v).toFixed(1);
     }
 
-    function setRainText(pct, temp) {
+    function setRainText(pct, temp, next) {
       const pctEl = document.getElementById('rainPct');
       const tempEl = document.getElementById('rainTemp');
-      if (pctEl) pctEl.textContent = `半径10kmの雨確率 ${pct === null || pct === undefined ? '--' : pct}%`;
+      if (pctEl) pctEl.textContent = `☂ 半径10kmの降水確率 ${pct === null || pct === undefined ? '--' : pct}%`;
+      const nextEl = document.getElementById('rainNext');
+      if (nextEl) nextEl.textContent = `☂ 1時間後の降水確率 ${next === null || next === undefined ? '--' : next}%`;
       if (tempEl) tempEl.textContent = `🌡 気温 ${formatTemp(temp)}℃`;
     }
 
@@ -2601,8 +2607,9 @@
           const om = rs[1].status === 'fulfilled' ? rs[1].value : null;
           const vals = [jma, om && om.pct].filter(v => Number.isFinite(v));
           const temp = om ? om.temp : null;
-          if (!vals.length && temp === null) throw new Error('weather unavailable');
-          setRainText(vals.length ? Math.max.apply(null, vals) : null, temp);
+          const next = om ? om.next : null;
+          if (!vals.length && temp === null && next === null) throw new Error('weather unavailable');
+          setRainText(vals.length ? Math.max.apply(null, vals) : null, temp, next);
           rainLastAt = Date.now();
         } catch (e) {
           setRainText(null);
@@ -2665,13 +2672,13 @@
       const headerEl = document.getElementById('headerCreatedDate');
       const footerEl = document.getElementById('footerCreatedDate');
       const modalEl = document.getElementById('modalCreatedDate');
-      const expectedHeader = `作成者: マコト🏍 · 作成: ${CREATED_AT_LABEL}`;
+      const expectedHeader = `作成者: マコト🏍\n更新: ${UPDATED_AT_LABEL}`;
       if (headerEl && headerEl.textContent !== expectedHeader) headerEl.textContent = expectedHeader;
       if (footerEl && footerEl.dataset.rendered !== '1') {
-        footerEl.innerHTML = `MOTO PIT LOG | Created by <strong>マコト🏍</strong> · 作成: <strong>${CREATED_AT_LABEL}</strong>`;
+        footerEl.innerHTML = `MOTO PIT LOG | Created by <strong>マコト🏍</strong> · 更新: <strong>${UPDATED_AT_LABEL}</strong>`;
         footerEl.dataset.rendered = '1';
       }
-      if (modalEl) modalEl.innerHTML = `作成者: <strong>マコト🏍</strong> · 作成: <strong>${CREATED_AT_LABEL}</strong> / 確認日時: <strong>${nowStr}</strong>`;
+      if (modalEl) modalEl.innerHTML = `作成者: <strong>マコト🏍</strong> · 更新: <strong>${UPDATED_AT_LABEL}</strong> / 確認日時: <strong>${nowStr}</strong>`;
     }
 
     const THEME_PRESETS = {
@@ -3889,6 +3896,21 @@
       document.getElementById('specChain').textContent = appData.bike.specChain || '-';
     }
 
+    // 入力欄の blur / change は、次に押したボタンの click より先に起きる。
+    // その場で一覧を描き直すと押したボタンが消えて click が失われるため、押下中はクリック後まで待つ。
+    // （タッチ端末でも blur の前に mousedown が来るので、mouse イベントで判定する）
+    let isMousePressed = false;
+    document.addEventListener('mousedown', () => { isMousePressed = true; }, true);
+    document.addEventListener('mouseup', () => { isMousePressed = false; }, true);
+
+    function runAfterCurrentClick(task) {
+      if (!isMousePressed) {
+        task();
+        return;
+      }
+      document.addEventListener('mouseup', () => setTimeout(task, 0), { once: true, capture: true });
+    }
+
     function updateOdometerFromInput() {
       if (isUpdatingOdo) return;
       const odoEl = document.getElementById('odoInput');
@@ -3917,7 +3939,7 @@
           return;
         }
         odoEl.defaultValue = odoEl.value = String(newVal);
-        renderConsumables();
+        runAfterCurrentClick(renderConsumables);
       } finally {
         isUpdatingOdo = false;
       }
@@ -5108,7 +5130,7 @@
       const nowStr = formatCurrentDateTime(new Date());
       renderCreatedDateLabels();
       const previewEl = document.getElementById('buildHashPreview');
-      const payload = `MOTO PIT LOG|Creator:マコト🏍|CreatedAt:${CREATED_AT_LABEL}|CheckedAt:${nowStr}|App:moto_pit_log_v8_single_bike_pwa`;
+      const payload = `MOTO PIT LOG|Creator:マコト🏍|UpdatedAt:${UPDATED_AT_LABEL}|CheckedAt:${nowStr}|App:moto_pit_log_v8_single_bike_pwa`;
       let digestHex = '';
       try {
         if (window.crypto && window.crypto.subtle && window.TextEncoder) {
@@ -5124,7 +5146,7 @@
         }
         digestHex = 'fnv1a-' + (h >>> 0).toString(16);
       }
-      const proofText = `作成者: マコト🏍 · 作成: ${CREATED_AT_LABEL} | SHA-256: ${digestHex}`;
+      const proofText = `作成者: マコト🏍 · 更新: ${UPDATED_AT_LABEL} | SHA-256: ${digestHex}`;
       if (previewEl) previewEl.textContent = proofText;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -5297,6 +5319,11 @@
       registerServiceWorkerIfSupported();
       updateRainProbability(true);
       renderAll();
+      // 画面を開いたままでも予報が古くならないように更新する（間隔は RAIN_REFRESH_MS）。
+      // 一度も取得できていない場合は、位置情報の確認が繰り返し出ないよう何もしない
+      setInterval(() => {
+        if (rainLastAt && document.visibilityState === 'visible') updateRainProbability();
+      }, 60 * 1000);
       await hydrateFromMultiStorageOnStartup();
       if (lastExplicitSaveAt === 0) {
         if (unreadableStorageFound) {
